@@ -2945,3 +2945,7 @@ button.ft__btn { font: inherit; cursor: pointer; }
 .chr__item.is-new { animation: chrNew 1.8s ease-out both; }
 @keyframes chrNew { 0% { background: #F3F3F1; } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .chr__item.is-new { animation: none; } }
+/* 통일 썸네일 — 이미지 자체에 무드가 있으므로 회색 필터 · 덮개 · 이름표 없음 */
+.th-uni { background: #262626; }
+.th-uni img { filter: none !important; }
+.th-uni::before { display: none !important; }
