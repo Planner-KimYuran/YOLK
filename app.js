@@ -395,15 +395,19 @@
         if (inp.value.length < 4) { err.textContent = '네 자리를 모두 입력해 주세요.'; return; }
         sha('yolk-play:' + inp.value).then(function (h) {
           if (h !== H) { err.textContent = '비밀번호가 달라요. 다시 입력해 주세요.'; pin.classList.remove('shake'); void pin.offsetWidth; pin.classList.add('shake'); inp.value = ''; paintPin(); inp.focus(); return; }
-          try { sessionStorage.setItem('yolk-play', '1'); } catch (e) {}
-          gate.hidden = true;
-          var ld = document.createElement('div'); ld.className = 'loader'; ld.setAttribute('role', 'status'); ld.setAttribute('aria-label', '놀이터로 이동하는 중');
+          try { sessionStorage.setItem('yolk-play', '1'); sessionStorage.setItem('yolk-play-arrive', '1'); } catch (e) {}
+          /* 자연스러운 전환: 카드가 조용히 사라짐 → 흰 화면에 로더가 서서히 → 놀이터 첫 화면이 같은 로더로 이어받음 */
+          inp.blur(); gate.classList.add('pgate--ok');
+          var ld = document.createElement('div'); ld.className = 'loader loader--to-play'; ld.setAttribute('role', 'status'); ld.setAttribute('aria-label', '놀이터로 이동하는 중');
           ld.innerHTML = '<div class="loader__dots"><i></i><i></i><i></i><i></i><i></i></div><p class="loader__t">김유란의 놀이터</p>';
-          document.body.appendChild(ld);
-          setTimeout(function () { location.href = 'play/'; }, 1600);
+          setTimeout(function () {
+            document.body.appendChild(ld);
+            requestAnimationFrame(function () { requestAnimationFrame(function () { ld.classList.add('on'); }); });
+          }, 260);
+          setTimeout(function () { location.href = 'play/'; }, 1900);
         });
       }
-      function open() { if (!gate) build(); gate.hidden = false; inp.value = ''; paintPin(); err.textContent = ''; setTimeout(function () { inp.focus(); }, 30); }
+      function open() { if (!gate) build(); gate.classList.remove('pgate--ok'); gate.hidden = false; inp.value = ''; paintPin(); err.textContent = ''; setTimeout(function () { inp.focus(); }, 30); }
       function close() { gate.hidden = true; }
       document.addEventListener('click', function (e) { if (e.target.closest('[data-play]')) { e.preventDefault(); open(); } });
     })();

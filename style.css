@@ -2949,3 +2949,13 @@ button.ft__btn { font: inherit; cursor: pointer; }
 .th-uni { background: #262626; }
 .th-uni img { filter: none !important; }
 .th-uni::before { display: none !important; }
+/* 놀이터 입장 전환 — 카드 페이드아웃 → 로더 페이드인 (놀이터 페이지가 같은 로더로 이어받음) */
+.pgate { transition: opacity .28s ease; }
+.pgate--ok { opacity: 0; pointer-events: none; }
+.pgate--ok .pgate__card { transform: translateY(-6px) scale(.985); transition: transform .28s ease; }
+.loader.loader--to-play { opacity: 0; transition: opacity .42s ease !important; }
+.loader.loader--to-play.on { opacity: 1; }
+.loader--to-play .loader__dots, .loader--to-play .loader__t { opacity: 0; transform: translateY(6px); transition: opacity .45s ease .18s, transform .45s ease .18s !important; }
+.loader--to-play.on .loader__dots, .loader--to-play.on .loader__t { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .pgate, .loader.loader--to-play, .loader--to-play .loader__dots, .loader--to-play .loader__t { transition: none !important; } }
+.loader.loader--to-play { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
