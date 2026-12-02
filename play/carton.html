@@ -87,7 +87,7 @@
   'use strict';
   var $ = YP.$;
   YP.bar('EGG CARTON', 'index.html', '← 놀이터');
-  YP.gate(function () { $('start').hidden = false; YP.askNick(); showBest(); });
+  YP.gate(function () { $('start').hidden = false; showBest(); });
 
   var N = 12, cups = [], seq = [], pos = 0, level = 1, lives = 2, eggs = 0, replayLeft = 1, input = false, timers = [];
   function showBest() { var b = YP.best('carton'); $('bestStart').textContent = b ? (YP.nick() ? YP.nick() + '님 ' : '') + '최고 기록 ' + b + '단계' : ''; }

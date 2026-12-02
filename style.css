@@ -2952,3 +2952,11 @@ button.ft__btn { font: inherit; cursor: pointer; }
 
 /* 한 번 스크롤 = 한 화면 (app.js 페이징) — 브라우저 스냅과 부드러운 스크롤이 겹치지 않게 끔 */
 html.is-paged, html.is-paged.home-fit { scroll-snap-type: none !important; scroll-behavior: auto !important; }
+
+/* 놀이터 입장 — 비밀번호 창과 이동 로더가 툭 튀지 않고 부드럽게 등장 */
+.pgate:not([hidden]) { animation: pgFade .25s ease both; }
+.pgate:not([hidden]) .pgate__card { animation: pgRise .38s cubic-bezier(.2, .8, .2, 1) both; }
+.loader--go { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; animation: pgFade .28s ease both; }
+@keyframes pgFade { from { opacity: 0; } }
+@keyframes pgRise { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .pgate:not([hidden]), .pgate:not([hidden]) .pgate__card, .loader--go { animation: none; } }

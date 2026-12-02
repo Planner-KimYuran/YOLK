@@ -84,7 +84,7 @@
   'use strict';
   var $ = YP.$;
   YP.bar('YOLK POP', 'index.html', '← 놀이터');
-  YP.gate(function () { $('start').hidden = false; YP.askNick(); showBest(); });
+  YP.gate(function () { $('start').hidden = false; showBest(); });
   [].forEach.call(document.querySelectorAll('[data-ico]'), function (el) { YP.egg(el.getContext('2d'), 34, 34, el.dataset.ico === 'b' ? 22 : 17, el.dataset.ico, 0, 0.3); });
   function showBest() { var b = YP.best('pop'); $('bestStart').textContent = b ? (YP.nick() ? YP.nick() + '님 ' : '') + '최고 기록 ' + b + '점' : ''; }
 

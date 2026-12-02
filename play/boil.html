@@ -89,7 +89,7 @@
   'use strict';
   var $ = YP.$;
   YP.bar('PERFECT BOIL', 'index.html', '← 놀이터');
-  YP.gate(function () { $('start').hidden = false; YP.askNick(); showBest(); });
+  YP.gate(function () { $('start').hidden = false; showBest(); });
 
   var ROUNDS = 5, best = YP.best('boil');
   function showBest() { best = YP.best('boil'); $('bestStart').textContent = best ? (YP.nick() ? YP.nick() + '님 ' : '') + '최고 기록 ' + best + '점' : ''; }

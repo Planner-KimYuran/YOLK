@@ -18,6 +18,21 @@ html.hub, html.hub body { height: auto; overflow: auto; }
 .hub__head p { margin-top: 12px; font-size: 17px; color: var(--sub); line-height: 1.6; }
 .hub__me { flex: none; text-align: right; font-size: 15px; color: var(--sub); }
 .hub__me b { display: block; margin-top: 4px; font-size: 21px; color: var(--ink); }
+.hub__me button.lnk { margin-top: 6px; border: 0; background: none; padding: 0; font: inherit; font-size: 13px; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hello { width: 340px; padding: 18px 18px 16px; border: 1px solid var(--line); border-radius: 6px; background: #FFFDF5; text-align: left; }
+.hello p { font-size: 15px; color: var(--ink); font-weight: 600; }
+.hello small { display: block; margin-top: 4px; font-size: 13px; color: var(--sub); font-weight: 400; }
+.hello form { display: flex; gap: 8px; margin-top: 12px; }
+.hello input { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid #E3E3E3; border-radius: 6px; font: inherit; font-size: 15px; outline: none; background: #fff; }
+.hello input:focus { border-color: var(--ink); }
+.hello button { height: 42px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.hello .err { min-height: 0; margin-top: 8px; font-size: 13px; }
+.hello .err:empty { display: none; }
+.hubw.in .hub__head, .hubw.in .game, .hubw.in .ranks { animation: riseIn .55s cubic-bezier(.2, .8, .2, 1) both; }
+.hubw.in .game:nth-child(1) { animation-delay: .08s; } .hubw.in .game:nth-child(2) { animation-delay: .14s; } .hubw.in .game:nth-child(3) { animation-delay: .2s; } .hubw.in .game:nth-child(4) { animation-delay: .26s; }
+.hubw.in .ranks { animation-delay: .32s; }
+@media (prefers-reduced-motion: reduce) { .hubw.in .hub__head, .hubw.in .game, .hubw.in .ranks { animation: none; } }
+@media (max-width: 600px) { .hello { width: 100%; } }
 .games { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 36px; }
 .game { position: relative; display: flex; flex-direction: column; padding: 22px 22px 20px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: inherit; text-decoration: none; transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s, border-color .2s; }
 .game:hover, .game:focus-visible { transform: translateY(-6px); border-color: var(--ink); box-shadow: 0 22px 40px -26px rgba(0,0,0,.28); outline: none; }
@@ -65,7 +80,7 @@ html.hub, html.hub body { height: auto; overflow: auto; }
   </section>
 </main>
 
-<div class="loader" id="loader" role="status" aria-label="불러오는 중" hidden><div class="dots"><i></i><i></i><i></i><i></i><i></i></div><p>김유란의 놀이터</p></div>
+<div class="loader" id="loader" role="status" aria-label="불러오는 중"><div class="dots"><i></i><i></i><i></i><i></i><i></i></div><p>김유란의 놀이터</p></div>
 
 <script src="play.js?v=1"></script>
 <script>
@@ -83,7 +98,20 @@ html.hub, html.hub body { height: auto; overflow: auto; }
 
   function paint() {
     var n = YP.nick();
-    $('me').innerHTML = n ? '반가워요<b>' + n.replace(/[<>&]/g, '') + '님</b>' : '';
+    if (n) {
+      $('me').innerHTML = '반가워요<b>' + n.replace(/[<>&]/g, '') + '님</b><button type="button" class="lnk" id="chNick">닉네임 바꾸기</button>';
+      $('chNick').onclick = function () { YP.askNick(function () { paint(); tabs(); }, true); };
+    } else {
+      $('me').innerHTML = '<div class="hello"><p>처음 오셨네요<small>랭킹에 남길 닉네임을 정해 주세요. 나중에 정해도 돼요.</small></p>' +
+        '<form id="hiForm" novalidate><input id="hiIn" maxlength="10" placeholder="예) 노른자장인" aria-label="닉네임"><button type="submit">정하기</button></form><p class="err" id="hiErr" role="alert"></p></div>';
+      $('hiForm').onsubmit = function (e) {
+        e.preventDefault(); var v = $('hiIn').value.replace(/\s+/g, ' ').trim();
+        if (v.length < 2) { $('hiErr').textContent = '두 글자 이상 입력해 주세요.'; return; }
+        if (/[<>]/.test(v)) { $('hiErr').textContent = '< > 기호는 쓸 수 없어요.'; return; }
+        YP.set('yolk-nick', v); var nb = $('nickBtn'); if (nb) { nb.hidden = false; nb.querySelector('span').textContent = v; }
+        paint(); tabs(); YP.toast(v + '님, 반가워요!');
+      };
+    }
     $('games').innerHTML = LIST.map(function (g, i) {
       var G = YP.GAMES[g.id], b = YP.best(g.id);
       return '<a class="game" href="' + G.href + '">' + (g.isNew ? '<span class="game__new">NEW</span>' : '') +
@@ -142,12 +170,17 @@ html.hub, html.hub body { height: auto; overflow: auto; }
     [[110, 26, 110, 16], [94, 32, 86, 25], [126, 32, 134, 25]].forEach(function (l) { c.beginPath(); c.moveTo(l[0], l[1]); c.lineTo(l[2], l[3]); c.stroke(); });
   }
 
+  /* 입장 흐름 — 포트폴리오에서 넘어오면 같은 로더가 이어지다가 서서히 걷히고, 첫 화면이 차례로 떠오름 */
+  var ld = $('loader');
   YP.gate(function (fresh) {
-    function show() { $('hub').hidden = false; paint(); tabs(); YP.askNick(function () { paint(); tabs(); }); }
     var seen = false; try { seen = sessionStorage.getItem('yolk-play-hub') === '1'; sessionStorage.setItem('yolk-play-hub', '1'); } catch (e) {}
-    if (fresh || !seen) { var ld = $('loader'); ld.hidden = false; setTimeout(function () { ld.hidden = true; show(); }, 1400); }
-    else show();
+    var fromSite = /\/(index\.html)?$|\.html$/.test(document.referrer) && document.referrer.indexOf('/play/') < 0;
+    function show() { $('hub').hidden = false; paint(); tabs(); requestAnimationFrame(function () { $('hub').classList.add('in'); ld.classList.add('done'); }); }
+    if (fresh) { ld.classList.remove('done'); setTimeout(show, 700); }        /* 비밀번호를 방금 입력 */
+    else if (!seen || fromSite) setTimeout(show, 450);                          /* 포트폴리오 로더에서 이어짐 */
+    else { ld.classList.add('done'); show(); }                                   /* 게임에서 돌아옴 */
   });
+  if (document.getElementById('gate')) ld.classList.add('done');                /* 비밀번호 창이 뜨면 로더는 숨김 */
 })();
 </script>
 </body>

@@ -396,14 +396,18 @@
         sha('yolk-play:' + inp.value).then(function (h) {
           if (h !== H) { err.textContent = '비밀번호가 달라요. 다시 입력해 주세요.'; pin.classList.remove('shake'); void pin.offsetWidth; pin.classList.add('shake'); inp.value = ''; paintPin(); inp.focus(); return; }
           try { sessionStorage.setItem('yolk-play', '1'); } catch (e) {}
-          gate.hidden = true;
-          var ld = document.createElement('div'); ld.className = 'loader'; ld.setAttribute('role', 'status'); ld.setAttribute('aria-label', '놀이터로 이동하는 중');
-          ld.innerHTML = '<div class="loader__dots"><i></i><i></i><i></i><i></i><i></i></div><p class="loader__t">김유란의 놀이터</p>';
-          document.body.appendChild(ld);
-          setTimeout(function () { location.href = 'play/'; }, 1600);
+          go();
         });
       }
-      function open() { if (!gate) build(); gate.hidden = false; inp.value = ''; paintPin(); err.textContent = ''; setTimeout(function () { inp.focus(); }, 30); }
+      /* 놀이터로 넘어가는 로더 — 놀이터 첫 화면의 로더와 같은 모양 · 같은 자리라 한 장면처럼 이어짐 */
+      function go() {
+        if (gate) gate.hidden = true;
+        var ld = document.createElement('div'); ld.className = 'loader loader--go'; ld.setAttribute('role', 'status'); ld.setAttribute('aria-label', '놀이터로 이동하는 중');
+        ld.innerHTML = '<div class="loader__dots"><i></i><i></i><i></i><i></i><i></i></div><p class="loader__t">김유란의 놀이터</p>';
+        document.body.appendChild(ld);
+        setTimeout(function () { location.href = 'play/'; }, 900);
+      }
+      function open() { var ok = false; try { ok = sessionStorage.getItem('yolk-play') === '1'; } catch (e) {} if (ok) { go(); return; } if (!gate) build(); gate.hidden = false; inp.value = ''; paintPin(); err.textContent = ''; setTimeout(function () { inp.focus(); }, 30); }
       function close() { gate.hidden = true; }
       document.addEventListener('click', function (e) { if (e.target.closest('[data-play]')) { e.preventDefault(); open(); } });
     })();

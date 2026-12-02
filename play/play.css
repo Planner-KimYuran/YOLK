@@ -111,3 +111,14 @@ canvas { display: block; }
 .nick, .bar__back { white-space: nowrap; }
 .nick span { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 600px) { .bar__logo small { display: none; } .bar__right { gap: 12px; } .nick span { max-width: 84px; } .bar__back { font-size: 14px; } }
+
+/* ===== 등장 전환 — 로더는 서서히 걷히고, 카드 · 창은 살짝 떠오르며 나타남 ===== */
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(14px); } }
+.loader { transition: opacity .45s ease, visibility .45s; }
+.loader p { font-size: 15px; }
+.loader.done { opacity: 0; visibility: hidden; }
+.scr:not([hidden]) .card { animation: riseIn .45s cubic-bezier(.2, .8, .2, 1) both; }
+.gate:not([hidden]), .modal:not([hidden]) { animation: fadeIn .25s ease both; }
+.gate:not([hidden]) .card, .modal:not([hidden]) .card { animation: riseIn .38s cubic-bezier(.2, .8, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .scr .card, .gate, .modal, .gate .card, .modal .card { animation: none !important; } .loader { transition: none; } }
