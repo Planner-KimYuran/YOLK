@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>노른자 톡톡 — 김유란 놀이터</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="play.css?v=1">
+<style>
+.stage { position: fixed; inset: 76px 0 0; display: grid; place-items: center; padding: 20px; }
+.stage[hidden] { display: none; }
+.st { width: min(760px, 100%); }
+.tbar { height: 6px; border-radius: 99px; background: #F0F0F0; overflow: hidden; }
+.tbar i { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: left; }
+.tbar.low i { background: #E0A800; }
+.field2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 2.4vw, 28px); margin-top: 28px; }
+.hole { position: relative; aspect-ratio: 1 / .86; border: 0; padding: 0; background: none; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.hole::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: 4%; height: 26%; border-radius: 50%; background: #EFEDE6; box-shadow: inset 0 6px 10px -4px rgba(90,70,30,.25); z-index: 2; }
+.pp { position: absolute; left: 50%; bottom: 12%; width: 64%; aspect-ratio: 1; transform: translate(-50%, 115%); transition: transform .16s cubic-bezier(.3,1.5,.5,1); z-index: 1; pointer-events: none; }
+.hole.up .pp { transform: translate(-50%, 0); }
+.hole.hit .pp { transform: translate(-50%, 0) scale(1.15); opacity: 0; transition: transform .2s, opacity .2s; }
+.pp::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #fff 0 64%, #F3F1EA 100%); box-shadow: 0 4px 10px -4px rgba(0,0,0,.2); }
+.pp::after { content: ''; position: absolute; left: 50%; top: 50%; width: 58%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFF0B0 0 10%, #FFD54A 45%, #F5B400 100%); box-shadow: inset 0 -2px 3px rgba(170,90,0,.25); }
+.pp.g::after { background: radial-gradient(circle at 34% 30%, #FFE7A0 0 10%, #FFC233 32%, #F7A10C 70%, #E98A00 100%); }
+.pp.g::before { box-shadow: 0 0 0 3px #FFC21A, 0 0 18px 4px rgba(255,194,26,.55); }
+.pp.b::before { border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%; inset: -4% 10%; background: #333; }
+.pp.b::after { width: 50%; height: 14%; aspect-ratio: auto; top: 48%; border-radius: 0; background: none; border-top: 3px solid #777; border-radius: 40% 40% 0 0; box-shadow: none; }
+.fx { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); font-family: var(--en); font-weight: 800; font-size: 19px; pointer-events: none; z-index: 3; animation: up .7s forwards; }
+@keyframes up { to { transform: translate(-50%, -26px); opacity: 0; } }
+.field2.shake { animation: shake .3s; }
+@media (max-width: 600px) { .stage { inset: 64px 0 0; } .field2 { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+
+<div class="hud" id="hud" hidden>
+  <div><p class="hud__lb">SCORE</p><p class="hud__score" id="score">0</p><p class="hud__combo" id="combo"></p></div>
+  <div class="hud__right"><p class="hud__lb">TIME</p><p class="hud__score" id="time" style="font-size:31px">30</p></div>
+</div>
+
+<section class="scr" id="start" hidden>
+  <div class="card">
+    <span class="pill">미니게임</span>
+    <h1>노른자 톡톡</h1>
+    <p class="en-t">YOLK POP</p>
+    <p class="lead">30초 동안 둥지에서 튀어나오는 노른자를<br>빠르게 눌러 주세요.</p>
+    <div class="rules">
+      <div><canvas width="68" height="68" data-ico="y"></canvas><b>노른자</b>+1점</div>
+      <div><canvas width="68" height="68" data-ico="g"></canvas><b>반짝 노른자</b>+5점</div>
+      <div><canvas width="68" height="68" data-ico="b"></canvas><b>탄 달걀</b>누르면 −3점</div>
+    </div>
+    <button class="btn" id="go" type="button">시작하기</button>
+    <p class="best" id="bestStart"></p>
+    <p class="hint">연속으로 맞히면 점수가 ×2 · ×3으로 늘어나요</p>
+  </div>
+</section>
+
+<section class="stage" id="stage" hidden>
+  <div class="st">
+    <div class="tbar" id="tbar"><i id="tfill"></i></div>
+    <div class="field2" id="field"></div>
+  </div>
+</section>
+
+<section class="scr" id="over" hidden>
+  <div class="card card--wide over-scroll">
+    <span class="pill">TIME UP</span>
+    <p class="final" id="final">0</p>
+    <p class="rank" id="rank"></p>
+    <p id="nb" hidden><span class="newbest" id="nbT"></span></p>
+    <div class="stats"><div><small>HIT</small><b id="stHit">0</b></div><div><small>MAX COMBO</small><b id="stCombo">0</b></div><div><small>BEST</small><b id="stBest">0</b></div></div>
+    <div class="rk" id="rk"></div>
+    <div class="row2"><button class="btn" id="again" type="button">한 판 더</button><a class="btn btn--line" href="index.html" style="display:grid;place-items:center;text-decoration:none;margin-top:14px;height:54px">다른 게임</a></div>
+    <button class="btn btn--line" id="share" type="button">친구에게 점수 보내기</button>
+  </div>
+</section>
+
+<script src="play.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = YP.$;
+  YP.bar('YOLK POP', 'index.html', '← 놀이터');
+  YP.gate(function () { $('start').hidden = false; YP.askNick(); showBest(); });
+  [].forEach.call(document.querySelectorAll('[data-ico]'), function (el) { YP.egg(el.getContext('2d'), 34, 34, el.dataset.ico === 'b' ? 22 : 17, el.dataset.ico, 0, 0.3); });
+  function showBest() { var b = YP.best('pop'); $('bestStart').textContent = b ? (YP.nick() ? YP.nick() + '님 ' : '') + '최고 기록 ' + b + '점' : ''; }
+
+  var DUR = 30, N = 12, holes = [], S = 'start', score = 0, combo = 0, maxCombo = 0, hits = 0, left = DUR, spawnT = 0, last = 0;
+  var field = $('field');
+  for (var i = 0; i < N; i++) {
+    var h = document.createElement('button'); h.type = 'button'; h.className = 'hole'; h.setAttribute('aria-label', '둥지 ' + (i + 1));
+    h.innerHTML = '<span class="pp"></span>'; field.appendChild(h);
+    holes.push({ el: h, pp: h.firstChild, type: null, until: 0 });
+    h.addEventListener('pointerdown', hit.bind(null, i));
+  }
+  function mult() { return combo >= 10 ? 3 : combo >= 5 ? 2 : 1; }
+  function hud() { $('score').textContent = score; $('combo').textContent = combo >= 5 ? combo + ' COMBO ×' + mult() : ''; }
+  function fx(h, txt, col) { var f = document.createElement('span'); f.className = 'fx'; f.textContent = txt; f.style.color = col; h.el.appendChild(f); setTimeout(function () { f.remove(); }, 700); }
+  function down(h) { h.type = null; h.el.classList.remove('up'); }
+  function hit(i, e) {
+    e.preventDefault(); if (S !== 'play') return;
+    var h = holes[i]; if (!h.type) return;
+    var t = h.type; h.type = null; h.el.classList.add('hit'); h.el.classList.remove('up');
+    setTimeout(function () { h.el.classList.remove('hit'); }, 200);
+    if (t === 'b') { score = Math.max(0, score - 3); combo = 0; fx(h, '−3', '#C23333'); field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake'); }
+    else { combo++; hits++; maxCombo = Math.max(maxCombo, combo); var g = (t === 'g' ? 5 : 1) * mult(); score += g; fx(h, '+' + g, t === 'g' ? '#B88A00' : '#333'); }
+    hud();
+  }
+  function spawn(now) {
+    var free = holes.filter(function (h) { return !h.type; }); if (!free.length) return;
+    var h = free[Math.floor(Math.random() * free.length)], p = 1 - left / DUR, r = Math.random();
+    h.type = r < 0.1 ? 'g' : r < 0.3 + p * 0.12 ? 'b' : 'y';
+    var life = (h.type === 'g' ? 0.62 : 1.05) * (1 - p * 0.42);
+    h.until = now + life * 1000; h.pp.className = 'pp ' + h.type; h.el.classList.add('up');
+  }
+  function start() {
+    score = 0; combo = 0; maxCombo = 0; hits = 0; left = DUR; spawnT = 0.4; holes.forEach(down);
+    $('start').hidden = true; $('over').hidden = true; $('stage').hidden = false; $('hud').hidden = false; S = 'play'; hud(); last = performance.now();
+  }
+  function end() {
+    S = 'over'; holes.forEach(down);
+    setTimeout(function () {
+      $('stage').hidden = true; $('hud').hidden = true;
+      $('final').textContent = score; $('stHit').textContent = hits; $('stCombo').textContent = maxCombo;
+      $('rank').textContent = score >= 120 ? '손이 보이지 않아요' : score >= 80 ? '노른자 사냥꾼이에요' : score >= 45 ? '반사신경이 좋아요' : score >= 20 ? '조금만 더 빠르게!' : '노른자가 다 숨었어요';
+      YP.finish('pop', score, function (r) {
+        $('stBest').textContent = YP.best('pop');
+        YP.renderRank($('rk'), 'pop', r.rec);
+        $('nb').hidden = !(r.rank && score > 0); $('nbT').textContent = r.rank === 1 ? '이 기기 랭킹 1위예요' : '랭킹 ' + r.rank + '위에 올랐어요';
+        $('over').hidden = false; showBest();
+      });
+    }, 500);
+  }
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (S === 'play') {
+      left -= dt;
+      $('time').textContent = Math.max(0, Math.ceil(left));
+      $('tfill').style.transform = 'scaleX(' + Math.max(0, left / DUR) + ')'; $('tbar').classList.toggle('low', left < 8);
+      holes.forEach(function (h) { if (h.type && now > h.until) { if (h.type !== 'b') { combo = 0; hud(); } down(h); } });
+      spawnT -= dt; if (spawnT <= 0) { spawn(now); var p = 1 - left / DUR; spawnT = (0.62 - p * 0.34) * (0.6 + Math.random() * 0.8); if (Math.random() < p * 0.5) spawn(now); }
+      if (left <= 0) end();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  document.addEventListener('visibilitychange', function () { last = performance.now(); });
+  $('go').onclick = start; $('again').onclick = start;
+  $('share').onclick = function () { YP.share('pop', score); };
+})();
+</script>
+</body>
+</html>

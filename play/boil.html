@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>반숙 타이머 — 김유란 놀이터</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="play.css?v=1">
+<style>
+.stage { position: fixed; inset: 76px 0 0; display: grid; place-items: center; padding: 20px; }
+.stage[hidden] { display: none; }
+.st { width: min(560px, 100%); text-align: center; }
+.ticket { display: inline-flex; align-items: center; gap: 14px; padding: 12px 18px; border: 1px dashed #CFCFCF; border-radius: 6px; background: #FFFDF5; }
+.ticket small { font-family: var(--en); font-size: 11px; letter-spacing: .16em; color: var(--mute); }
+.ticket b { font-size: 21px; letter-spacing: -0.02em; }
+.ticket em { font-style: normal; padding: 3px 9px; border-radius: 99px; background: #FFF0C2; color: #8A6400; font-size: 13px; font-weight: 600; }
+.round { margin-top: 14px; font-family: var(--en); font-size: 12px; letter-spacing: .16em; color: var(--mute); }
+#pot { position: static; width: 360px; height: 250px; margin: 6px auto 0; display: block; cursor: pointer; }
+.clock { font-family: "Pretendard Variable", Pretendard, sans-serif; font-variant-numeric: tabular-nums; font-size: 61px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; min-height: 61px; }
+.clock.hide { color: #E3E3E3; }
+.cnote { min-height: 22px; margin-top: 8px; font-size: 15px; color: var(--sub); }
+.st .btn { width: min(320px, 100%); }
+.res { margin-top: 10px; display: flex; justify-content: center; gap: 22px; align-items: center; }
+#cut { position: static; width: 120px; height: 120px; }
+.res__t { text-align: left; }
+.res__t p { font-size: 15px; color: var(--sub); line-height: 1.7; }
+.res__t b { color: var(--ink); }
+.res__pts { font-family: var(--en); font-size: 31px; font-weight: 800; color: var(--ink); }
+.res__pts.pf { color: #B88A00; }
+.res[hidden] { display: none; }
+@media (max-width: 600px) { .stage { inset: 64px 0 0; } #pot { width: 300px; height: 208px; } .clock { font-size: 49px; } }
+</style>
+</head>
+<body>
+
+<div class="hud" id="hud" hidden>
+  <div><p class="hud__lb">SCORE</p><p class="hud__score" id="score">0</p><p class="hud__combo" id="combo"></p></div>
+  <div class="hud__right"><p class="hud__lb" id="rd">ROUND 1 / 5</p></div>
+</div>
+
+<section class="scr" id="start" hidden>
+  <div class="card">
+    <span class="pill">미니게임</span>
+    <h1>반숙 타이머</h1>
+    <p class="en-t">PERFECT BOIL</p>
+    <p class="lead">손님이 주문한 시간에 맞춰 달걀을 건져 주세요.<br>다섯 판의 점수를 더해요.</p>
+    <div class="rules">
+      <div><b>주문 확인</b>6분 30초 반숙처럼 시간이 정해져요</div>
+      <div><b>건지기</b>시계가 맞을 때 버튼 · 스페이스</div>
+      <div><b>뚜껑</b>3판부터는 시계가 가려져요</div>
+    </div>
+    <button class="btn" id="go" type="button">시작하기</button>
+    <p class="best" id="bestStart"></p>
+    <p class="hint">±3초 안에 건지면 PERFECT · 120점</p>
+  </div>
+</section>
+
+<section class="stage" id="stage" hidden>
+  <div class="st">
+    <div class="ticket"><small>ORDER</small><b id="ordT">6:30</b><em id="ordK">촉촉 반숙</em></div>
+    <p class="round" id="rdT">ROUND 1 / 5</p>
+    <canvas id="pot" width="720" height="500" aria-label="냄비 — 눌러서 건지기"></canvas>
+    <p class="clock" id="clock">0:00</p>
+    <p class="cnote" id="cnote"></p>
+    <button class="btn" id="pick" type="button">지금 건지기</button>
+    <div class="res" id="res" hidden><canvas id="cut" width="240" height="240" aria-hidden="true"></canvas><div class="res__t"><p class="res__pts" id="rPts">+0</p><p>주문 <b id="rOrd">6:30</b> · 내 달걀 <b id="rMine">6:30</b></p><p id="rMsg"></p></div></div>
+  </div>
+</section>
+
+<section class="scr" id="over" hidden>
+  <div class="card card--wide over-scroll">
+    <span class="pill">오늘의 주방 마감</span>
+    <p class="final" id="final">0</p>
+    <p class="rank" id="rank"></p>
+    <p id="nb" hidden><span class="newbest" id="nbT"></span></p>
+    <div class="stats"><div><small>PERFECT</small><b id="stPf">0</b></div><div><small>AVG ERROR</small><b id="stErr">0초</b></div><div><small>BEST</small><b id="stBest">0</b></div></div>
+    <div class="rk" id="rk"></div>
+    <div class="row2"><button class="btn" id="again" type="button">한 판 더</button><a class="btn btn--line" href="index.html" style="display:grid;place-items:center;text-decoration:none;margin-top:14px;height:54px">다른 게임</a></div>
+    <button class="btn btn--line" id="share" type="button">친구에게 점수 보내기</button>
+  </div>
+</section>
+
+<script src="play.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = YP.$;
+  YP.bar('PERFECT BOIL', 'index.html', '← 놀이터');
+  YP.gate(function () { $('start').hidden = false; YP.askNick(); showBest(); });
+
+  var ROUNDS = 5, best = YP.best('boil');
+  function showBest() { best = YP.best('boil'); $('bestStart').textContent = best ? (YP.nick() ? YP.nick() + '님 ' : '') + '최고 기록 ' + best + '점' : ''; }
+  function fmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function kind(s) { return s < 360 ? '줄줄 반숙' : s < 450 ? '촉촉 반숙' : s < 570 ? '쫀득 반숙' : '포슬 완숙'; }
+
+  var S = 'start', round = 0, total = 0, pf = 0, errs = [], target = 0, gt = 0, speed = 1, phase = 0, running = false, t0 = 0, waitT = null;
+  var pot = $('pot').getContext('2d'); pot.scale(2, 2);
+  var bubbles = [];
+
+  function startGame() { round = 0; total = 0; pf = 0; errs = []; $('start').hidden = true; $('over').hidden = true; $('stage').hidden = false; $('hud').hidden = false; S = 'play'; next(); }
+  function next() {
+    round++; if (round > ROUNDS) return end();
+    target = (30 + Math.floor(Math.random() * 40)) * 10;         /* 5:00 ~ 11:30, 10초 단위 */
+    gt = 0; speed = 62 + Math.random() * 30 + round * 6;          /* 게임 초 / 실제 초 */
+    phase = Math.random() * 6; running = true; t0 = performance.now();
+    $('ordT').textContent = fmt(target); $('ordK').textContent = kind(target);
+    $('rdT').textContent = $('rd').textContent = 'ROUND ' + round + ' / ' + ROUNDS;
+    $('res').hidden = true; $('pick').hidden = false; $('pick').disabled = false; $('clock').classList.remove('hide');
+    $('cnote').textContent = round >= 3 ? '3:00이 지나면 뚜껑을 덮어요. 감으로 건져 주세요.' : '';
+    hud();
+  }
+  function pick() {
+    if (!running) return; running = false; $('pick').disabled = true;
+    var e = Math.abs(gt - target), p = e <= 3 ? 120 : Math.max(0, Math.round(100 - e * 1.2));
+    if (e <= 3) pf++; errs.push(e); total += p; hud();
+    $('clock').classList.remove('hide'); $('clock').textContent = fmt(gt);
+    $('rPts').textContent = (e <= 3 ? 'PERFECT +' : '+') + p; $('rPts').classList.toggle('pf', e <= 3);
+    $('rOrd').textContent = fmt(target); $('rMine').textContent = fmt(gt);
+    $('rMsg').textContent = e <= 3 ? '손님이 감동했어요' : gt < target ? Math.round(target - gt) + '초 일찍 건졌어요' : Math.round(gt - target) + '초 늦게 건졌어요';
+    drawCut(gt); $('res').hidden = false; $('pick').hidden = true; $('cnote').textContent = '';
+    waitT = setTimeout(next, 1900);
+  }
+  function hud() { $('score').textContent = total; $('combo').textContent = pf ? 'PERFECT ×' + pf : ''; }
+  function end() {
+    S = 'over'; running = false; $('stage').hidden = true; $('hud').hidden = true;
+    var avg = errs.reduce(function (a, b) { return a + b; }, 0) / errs.length;
+    $('final').textContent = total; $('stPf').textContent = pf; $('stErr').textContent = avg.toFixed(1) + '초';
+    $('rank').textContent = total >= 520 ? '달걀 장인이에요' : total >= 420 ? '브런치 카페 사장님 실력' : total >= 300 ? '아침밥은 맡겨도 돼요' : total >= 150 ? '타이머가 필요해요' : '오늘은 라면으로 해요';
+    YP.finish('boil', total, function (r) {
+      $('stBest').textContent = YP.best('boil');
+      YP.renderRank($('rk'), 'boil', r.rec);
+      $('nb').hidden = !(r.rank && total > 0); $('nbT').textContent = r.rank === 1 ? '이 기기 랭킹 1위예요' : '랭킹 ' + r.rank + '위에 올랐어요';
+      $('over').hidden = false; showBest();
+    });
+  }
+
+  /* 단면: 시간에 따라 노른자가 흐르다 → 굳어감 */
+  function drawCut(s) {
+    var c = $('cut').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 120, 120);
+    var k = Math.max(0, Math.min(1, (s - 240) / 480));            /* 0 = 날것, 1 = 완숙 */
+    c.fillStyle = '#fff'; c.strokeStyle = '#E6E6E6'; c.beginPath(); c.ellipse(60, 60, 42, 52, 0, 0, 7); c.fill(); c.stroke();
+    var rr = 22;
+    if (k < 0.45) {                                                 /* 흐르는 노른자 */
+      c.fillStyle = '#FFB800'; c.beginPath(); c.arc(60, 58, rr, 0, 7); c.fill();
+      c.beginPath(); c.moveTo(48, 72); c.bezierCurveTo(46, 92 - k * 20, 60, 100 - k * 30, 64, 80); c.fill();
+    } else {
+      var g = c.createRadialGradient(60, 58, 2, 60, 58, rr);
+      var core = k < 0.75 ? '#FFB000' : '#FFD95A', rim = k < 0.75 ? '#FFD34D' : '#F7E08A';
+      g.addColorStop(0, core); g.addColorStop(Math.min(.95, 0.2 + k * 0.7), core); g.addColorStop(1, rim);
+      c.fillStyle = g; c.beginPath(); c.arc(60, 58, rr, 0, 7); c.fill();
+      if (k > 0.95) { c.strokeStyle = 'rgba(120,140,90,.35)'; c.lineWidth = 2; c.beginPath(); c.arc(60, 58, rr, 0, 7); c.stroke(); }
+    }
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(52, 50, 6, 3.5, -0.6, 0, 7); c.fill();
+  }
+
+  /* 냄비 */
+  function drawPot(now, dt) {
+    var c = pot; c.clearRect(0, 0, 360, 250);
+    var heat = S === 'play' ? 0.6 + 0.4 * Math.sin(now / 900 + phase) : 0.4;
+    c.fillStyle = '#F4F4F4'; c.beginPath(); c.ellipse(180, 228, 120, 10, 0, 0, 7); c.fill();
+    c.fillStyle = '#ECECEC'; c.fillRect(70, 96, 220, 124);
+    c.fillStyle = '#DCEBF5'; c.fillRect(78, 116, 204, 98);
+    if (Math.random() < dt * (10 + heat * 20)) bubbles.push({ x: 90 + Math.random() * 180, y: 212, r: 2 + Math.random() * 4, v: 30 + Math.random() * 40 });
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    bubbles = bubbles.filter(function (b) { b.y -= b.v * dt; if (b.y < 118) return false; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 7); c.fill(); return true; });
+    var bob = Math.sin(now / 260) * 3 * heat;
+    c.save(); c.translate(180, 168 + bob); c.rotate(Math.sin(now / 700) * 0.15);
+    c.fillStyle = '#fff'; c.strokeStyle = '#E0E0E0'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, 24, 31, 0, 0, 7); c.fill(); c.stroke(); c.restore();
+    c.fillStyle = '#333'; c.fillRect(62, 88, 236, 10); c.fillRect(42, 100, 28, 9); c.fillRect(290, 100, 28, 9);
+    var lid = S === 'play' && running && round >= 3 && gt > 180;
+    if (lid) { c.fillStyle = '#4A4A4A'; c.beginPath(); c.ellipse(180, 86, 122, 14, 0, Math.PI, 0); c.fill(); c.fillRect(170, 64, 20, 10); }
+    c.strokeStyle = 'rgba(200,200,200,' + (0.35 + heat * 0.4) + ')'; c.lineWidth = 3; c.lineCap = 'round';
+    for (var i = 0; i < 3; i++) { var x = 130 + i * 50, o = (now / 600 + i) % 1; c.globalAlpha = 1 - o; c.beginPath(); c.moveTo(x, 78 - o * 30); c.bezierCurveTo(x - 10, 64 - o * 30, x + 10, 52 - o * 30, x, 40 - o * 30); c.stroke(); }
+    c.globalAlpha = 1;
+  }
+
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (S === 'play' && running) {
+      var sp = speed * (round >= 3 ? 0.85 + 0.3 * (0.5 + 0.5 * Math.sin(now / 900 + phase)) : 1);
+      gt += sp * dt;
+      var hide = round >= 3 && gt > 180;
+      $('clock').classList.toggle('hide', hide);
+      $('clock').textContent = hide ? '?:??' : fmt(gt);
+      if (gt > 900) pick();
+    }
+    drawPot(now, dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  $('go').onclick = startGame; $('again').onclick = startGame; $('pick').onclick = pick; $('pot').onclick = pick;
+  $('share').onclick = function () { YP.share('boil', total); };
+  addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && S === 'play' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); pick(); } });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>달걀판 기억 — 김유란 놀이터</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="play.css?v=1">
+<style>
+.stage { position: fixed; inset: 76px 0 0; display: grid; place-items: center; padding: 20px; }
+.stage[hidden] { display: none; }
+.st { width: min(760px, 100%); text-align: center; }
+.msg { font-size: 23px; font-weight: 700; letter-spacing: -0.03em; min-height: 32px; }
+.msg small { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; color: var(--sub); letter-spacing: 0; }
+.carton { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(8px, 1.6vw, 16px); margin: 28px auto 0; padding: clamp(14px, 2.4vw, 26px); width: min(720px, 100%); background: #EEE8DA; border-radius: 14px; box-shadow: inset 0 -4px 0 #E0D8C6, 0 24px 40px -30px rgba(80,60,20,.45); }
+.cup { position: relative; aspect-ratio: 1; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 60%, #DCD3C0 0 55%, #E6DFCF 70%); cursor: pointer; display: grid; place-items: center; padding: 0; -webkit-tap-highlight-color: transparent; }
+.cup:disabled { cursor: default; }
+.cup:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.eg { position: relative; width: 66%; height: 80%; border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%; background: radial-gradient(circle at 36% 30%, #fff 0 40%, #F6F4EF 100%); box-shadow: 0 3px 6px -2px rgba(90,70,30,.25); transition: transform .15s; }
+.cup:not(:disabled):hover .eg { transform: translateY(-3px); }
+.cup:active .eg { transform: scale(.94); }
+.yk { position: absolute; left: 50%; top: 52%; width: 62%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%) scale(0); background: radial-gradient(circle at 34% 30%, #FFF0B0 0 10%, #FFD54A 45%, #F5B400 100%); box-shadow: inset 0 -2px 3px rgba(170,90,0,.25); transition: transform .22s cubic-bezier(.3,1.6,.5,1); }
+.cup.on .eg { background: radial-gradient(circle at 50% 50%, #fff 0 60%, #F3F1EA 100%); border-radius: 50%; width: 76%; height: 76%; }
+.cup.on .yk { transform: translate(-50%, -50%) scale(1); }
+.cup.bad .eg { background: #333; animation: shake .35s; }
+.cup.bad .yk { transform: translate(-50%, -50%) scale(0); }
+.prog { display: flex; justify-content: center; gap: 6px; margin-top: 22px; min-height: 10px; }
+.prog i { width: 10px; height: 10px; border-radius: 50%; background: #E6E6E6; transition: background .2s; }
+.prog i.done { background: var(--yolk); }
+.replay { margin-top: 18px; height: 40px; padding: 0 16px; border: 1px solid #E3E3E3; border-radius: 99px; background: #fff; color: var(--sub); font: inherit; font-size: 14px; cursor: pointer; }
+.replay:disabled { opacity: .4; cursor: default; }
+@media (max-width: 600px) { .stage { inset: 64px 0 0; } .carton { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+
+<div class="hud" id="hud" hidden>
+  <div><p class="hud__lb">LEVEL</p><p class="hud__score" id="score">1</p><p class="hud__combo" id="combo"></p></div>
+  <div class="hud__right"><div class="lives" id="lives" aria-label="남은 기회"><i></i><i></i></div></div>
+</div>
+
+<section class="scr" id="start" hidden>
+  <div class="card">
+    <span class="pill">미니게임</span>
+    <h1>달걀판 기억</h1>
+    <p class="en-t">EGG CARTON</p>
+    <p class="lead">달걀이 깨지며 노른자가 보이는 순서를 기억해서<br>똑같이 눌러 주세요. 단계마다 하나씩 늘어나요.</p>
+    <div class="rules">
+      <div><b>보기</b>노른자가 나온 순서를 외워요</div>
+      <div><b>누르기</b>같은 순서로 달걀을 눌러요</div>
+      <div><b>기회 2번</b>틀리면 같은 문제를 다시 봐요</div>
+    </div>
+    <button class="btn" id="go" type="button">시작하기</button>
+    <p class="best" id="bestStart"></p>
+    <p class="hint">한 판에 한 번 '다시 보기'를 쓸 수 있어요</p>
+  </div>
+</section>
+
+<section class="stage" id="stage" hidden>
+  <div class="st">
+    <p class="msg" id="msg"></p>
+    <div class="carton" id="carton"></div>
+    <div class="prog" id="prog"></div>
+    <button class="replay" id="replay" type="button">다시 보기 1회</button>
+  </div>
+</section>
+
+<section class="scr" id="over" hidden>
+  <div class="card card--wide over-scroll">
+    <span class="pill">GAME OVER</span>
+    <p class="final" id="final">0</p>
+    <p class="rank" id="rank"></p>
+    <p id="nb" hidden><span class="newbest" id="nbT"></span></p>
+    <div class="stats"><div><small>LEVEL</small><b id="stLv">0</b></div><div><small>EGGS</small><b id="stEg">0</b></div><div><small>BEST</small><b id="stBest">0</b></div></div>
+    <div class="rk" id="rk"></div>
+    <div class="row2"><button class="btn" id="again" type="button">한 판 더</button><a class="btn btn--line" href="index.html" style="display:grid;place-items:center;text-decoration:none;margin-top:14px;height:54px">다른 게임</a></div>
+    <button class="btn btn--line" id="share" type="button">친구에게 점수 보내기</button>
+  </div>
+</section>
+
+<script src="play.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = YP.$;
+  YP.bar('EGG CARTON', 'index.html', '← 놀이터');
+  YP.gate(function () { $('start').hidden = false; YP.askNick(); showBest(); });
+
+  var N = 12, cups = [], seq = [], pos = 0, level = 1, lives = 2, eggs = 0, replayLeft = 1, input = false, timers = [];
+  function showBest() { var b = YP.best('carton'); $('bestStart').textContent = b ? (YP.nick() ? YP.nick() + '님 ' : '') + '최고 기록 ' + b + '단계' : ''; }
+  var box = $('carton');
+  for (var i = 0; i < N; i++) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'cup'; b.setAttribute('aria-label', (i + 1) + '번 달걀');
+    b.innerHTML = '<span class="eg"><span class="yk"></span></span>'; b.dataset.i = i; box.appendChild(b); cups.push(b);
+    b.addEventListener('click', tap);
+  }
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function clear() { timers.forEach(clearTimeout); timers = []; cups.forEach(function (c) { c.classList.remove('on', 'bad'); }); }
+  function lock(on) { input = !on; cups.forEach(function (c) { c.disabled = on; }); $('replay').disabled = on || replayLeft < 1; }
+  function prog() { $('prog').innerHTML = seq.map(function (_, k) { return '<i' + (k < pos ? ' class="done"' : '') + '></i>'; }).join(''); }
+  function hud() { $('score').textContent = level; $('combo').textContent = '달걀 ' + seq.length + '개'; [].forEach.call($('lives').children, function (el, k) { el.classList.toggle('off', k >= lives); }); }
+
+  function start() {
+    clear(); level = 1; lives = 2; eggs = 0; replayLeft = 1; seq = [];
+    $('start').hidden = true; $('over').hidden = true; $('stage').hidden = false; $('hud').hidden = false;
+    $('replay').textContent = '다시 보기 1회'; grow(); grow(); grow(); show();
+  }
+  function grow() { var k; do { k = Math.floor(Math.random() * N); } while (seq.length && k === seq[seq.length - 1]); seq.push(k); }
+  function show() {
+    clear(); lock(true); pos = 0; prog(); hud();
+    $('msg').innerHTML = '잘 보세요<small>노른자가 나오는 순서를 기억해요</small>';
+    var on = Math.max(260, 560 - level * 22), gap = Math.max(120, 240 - level * 8), t = 700;
+    seq.forEach(function (k) {
+      later(function () { cups[k].classList.add('on'); }, t);
+      later(function () { cups[k].classList.remove('on'); }, t + on);
+      t += on + gap;
+    });
+    later(function () { lock(false); $('msg').innerHTML = '이제 눌러 주세요<small>' + seq.length + '개 중 0개</small>'; }, t + 100);
+  }
+  function tap(e) {
+    if (!input) return;
+    var c = e.currentTarget, k = +c.dataset.i;
+    if (k === seq[pos]) {
+      c.classList.add('on'); setTimeout(function () { c.classList.remove('on'); }, 260);
+      pos++; eggs++; prog(); $('msg').innerHTML = '좋아요<small>' + seq.length + '개 중 ' + pos + '개</small>';
+      if (pos === seq.length) {
+        lock(true); $('msg').innerHTML = '완벽해요!<small>' + level + '단계 통과</small>';
+        level++; grow(); later(show, 1000);
+      }
+    } else {
+      lock(true); c.classList.add('bad'); cups[seq[pos]].classList.add('on'); lives--; hud();
+      if (lives <= 0) { $('msg').innerHTML = '앗, 탄 달걀이에요<small>정답은 노른자 자리였어요</small>'; later(end, 1200); }
+      else { $('msg').innerHTML = '앗, 아니에요<small>기회가 한 번 남았어요 · 같은 순서를 다시 보여줄게요</small>'; later(show, 1600); }
+    }
+  }
+  $('replay').onclick = function () { if (!input || replayLeft < 1) return; replayLeft--; $('replay').textContent = '다시 보기 다 썼어요'; show(); };
+
+  function end() {
+    clear(); $('stage').hidden = true; $('hud').hidden = true;
+    var sc = level - 1;
+    $('final').textContent = sc; $('stLv').textContent = sc; $('stEg').textContent = eggs;
+    $('rank').textContent = sc >= 12 ? '달걀판 박사예요' : sc >= 8 ? '기억력이 노른자급이에요' : sc >= 5 ? '장보기 목록은 맡겨도 돼요' : sc >= 2 ? '이제 막 감이 왔어요' : '달걀이 다 비슷하게 생겼죠';
+    YP.finish('carton', sc, function (r) {
+      $('stBest').textContent = YP.best('carton');
+      YP.renderRank($('rk'), 'carton', r.rec);
+      $('nb').hidden = !(r.rank && sc > 0); $('nbT').textContent = r.rank === 1 ? '이 기기 랭킹 1위예요' : '랭킹 ' + r.rank + '위에 올랐어요';
+      $('over').hidden = false; showBest();
+    });
+  }
+  $('go').onclick = start; $('again').onclick = start;
+  $('share').onclick = function () { YP.share('carton', level - 1); };
+})();
+</script>
+</body>
+</html>
