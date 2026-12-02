@@ -1202,6 +1202,6 @@
 (function () {
   var P = window.YOLK.projects;
   ['01', '02', '03', '04', '05', '07', '08', '10'].forEach(function (id) {
-    if (P[id]) P[id].thumb = { src: 'img/th/' + id + '.jpg', thumb: 'img/th/' + id + '-t.jpg', uni: true };
+    if (P[id]) P[id].thumb = { src: 'img/th/' + id + '.jpg?v=3', thumb: 'img/th/' + id + '-t.jpg?v=3', uni: true };
   });
 })();

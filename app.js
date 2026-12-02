@@ -652,7 +652,7 @@
         case 'table': return '<div class="b">' + lab(b.title) + '<div class="tbl-wrap"><table class="dtable"><thead><tr>' + b.head.map(function (h) { return '<th scope="col">' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
           b.rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return i === 0 ? '<th scope="row">' + esc(c) + '</th>' : '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' + note(b.note) + '</div>';
         case 'gallery': var gset = gallery.push(b.items) - 1;
-          var fig = function (it, gi) { return '<figure><button type="button" class="g-open" data-g="' + gset + ':' + gi + '" aria-label="' + esc(it.cap) + ' 크게 보기"><img loading="lazy" src="' + esc(it.thumb || it.src) + '" alt="' + esc(it.cap) + '"><span class="g-zoom" aria-hidden="true">크게 보기 ⤢</span></button><figcaption>' + esc(it.cap) + '</figcaption></figure>'; };
+          var fig = function (it, gi) { return '<figure><button type="button" class="g-open" data-g="' + gset + ':' + gi + '" aria-label="' + esc(it.cap) + ' 크게 보기"><img loading="lazy" decoding="async" src="' + esc(it.src || it.thumb) + '" alt="' + esc(it.cap) + '"><span class="g-zoom" aria-hidden="true">크게 보기 ⤢</span></button><figcaption>' + esc(it.cap) + '</figcaption></figure>'; };
           var LIM = 8, cls = 'b gal' + (b.grid ? ' gal--grid' : '');
           if (b.items.length <= LIM + 2) return '<div class="' + cls + '">' + b.items.map(fig).join('') + '</div>';
           return '<div class="' + cls + '">' + b.items.slice(0, LIM).map(fig).join('') + '</div>' +
@@ -938,4 +938,98 @@ document.addEventListener('click', function (e) {
   window.addEventListener('scroll', req, { passive: true });
   window.addEventListener('resize', req);
   upd();
+})();
+
+/* 한 번 스크롤 = 한 화면 — 휠 · 키보드 한 번에 다음 구역(섹션 · 블록 · 카드 줄)의 시작점으로 정확히 이동.
+   구역이 화면보다 길면 그 안에서 한 화면씩 넘김. 데스크톱(1024px 이상 · 마우스/트랙패드)에서만 작동. */
+(function () {
+  var mqW = window.matchMedia('(min-width: 1024px) and (min-height: 560px)');
+  var mqP = window.matchMedia('(pointer: fine)');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var root = document.documentElement;
+  var page = document.body.getAttribute('data-page') || '';
+  var SEL = {
+    home: '#main > .hx, #main > .sx',
+    ai: '#main > .sx',
+    works: '#main > section.page-head, #main .grid > .card',
+    detail: '#main .d-top, #main .dsec, #main .dsec .dsec__head, #main .dsec .b, #main .pindex ~ * > .b',
+    about: '#main > section, #main > .sx, #main .wrap > section'
+  }[page] || '#main > section, #main > .sx';
+  var full = page === 'home' || page === 'ai';   /* 구역이 화면 크기에 맞춰진 페이지 */
+  var busy = false, lastWheel = 0, anim = 0;
+
+  function on() { return mqW.matches && mqP.matches; }
+  function gnbH() { var g = document.querySelector('.gnb'); return g ? g.offsetHeight : 0; }
+  function maxY() { return Math.max(0, root.scrollHeight - innerHeight); }
+  function points() {
+    var g = gnbH(), pad = full ? 0 : 24, ys = [0], y = scrollY;
+    [].forEach.call(document.querySelectorAll(SEL), function (el) {
+      if (el.offsetParent === null) return;
+      var t = Math.round(el.getBoundingClientRect().top + y - g - (el.matches('.hx') ? -g : pad));
+      if (t > 0) ys.push(Math.min(t, maxY()));
+    });
+    var ft = document.querySelector('footer.ft'); if (ft) ys.push(maxY());
+    ys.sort(function (a, b) { return a - b; });
+    return ys.filter(function (v, i) { return i === 0 || v - ys[i - 1] > 40; });
+  }
+  function target(dir) {
+    var cur = scrollY, view = innerHeight - gnbH(), step = view - (full ? 0 : 72), ys = points(), t;
+    /* 한 화면 안에 들어오는 구역 시작점 중 가장 먼 곳으로 → 본 내용은 넘기고, 다음 구역은 화면 맨 위에 맞춤 */
+    if (dir > 0) {
+      var nx = ys.filter(function (v) { return v > cur + 4 && v <= cur + view + 2; });
+      t = nx.length ? nx[nx.length - 1] : Math.min(cur + step, maxY());
+    } else {
+      var pv = ys.filter(function (v) { return v < cur - 4 && v >= cur - view - 2; });
+      t = pv.length ? pv[0] : Math.max(cur - step, 0);
+    }
+    return Math.max(0, Math.min(maxY(), Math.round(t)));
+  }
+  function go(to) {
+    var from = scrollY, d = to - from; if (Math.abs(d) < 2) { busy = false; return; }
+    busy = true; cancelAnimationFrame(anim);
+    if (reduce.matches) { scrollTo(0, to); setTimeout(function () { busy = false; }, 250); return; }
+    var dur = Math.min(900, Math.max(520, Math.abs(d) * 0.55)), t0 = performance.now();
+    (function tick(now) {
+      var p = Math.min(1, (now - t0) / dur), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      scrollTo(0, from + d * e);
+      if (p < 1) anim = requestAnimationFrame(tick); else setTimeout(function () { busy = false; }, 120);
+    })(t0);
+  }
+  function scrollable(el, dir) {
+    for (; el && el !== document.body && el !== root; el = el.parentElement) {
+      var s = getComputedStyle(el), oy = s.overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+        if (dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+      }
+    }
+    return false;
+  }
+  function blocked(e) {
+    return !on() || document.body.classList.contains('is-locked') || root.classList.contains('is-intro') || document.querySelector('.loader') || e.ctrlKey || e.metaKey;
+  }
+  function sync() { root.classList.toggle('is-paged', on()); }
+  sync(); mqW.addEventListener && mqW.addEventListener('change', sync); mqP.addEventListener && mqP.addEventListener('change', sync);
+
+  window.addEventListener('wheel', function (e) {
+    if (blocked(e) || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    var dir = e.deltaY > 0 ? 1 : -1;
+    if (scrollable(e.target, dir)) return;
+    e.preventDefault();
+    var now = performance.now(), gap = now - lastWheel; lastWheel = now;
+    if (busy || gap < 160 || Math.abs(e.deltaY) < 4) return;   /* 트랙패드 관성 · 연속 입력은 한 번으로 */
+    go(target(dir));
+  }, { passive: false });
+
+  window.addEventListener('keydown', function (e) {
+    if (blocked(e) || e.altKey) return;
+    var a = document.activeElement, tag = a && a.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (a && a.isContentEditable)) return;
+    var k = e.key, dir = 0;
+    if (k === 'PageDown' || k === 'ArrowDown' || (k === ' ' && !e.shiftKey)) dir = 1;
+    else if (k === 'PageUp' || k === 'ArrowUp' || (k === ' ' && e.shiftKey)) dir = -1;
+    else if (k === 'Home') { e.preventDefault(); go(0); return; }
+    else if (k === 'End') { e.preventDefault(); go(maxY()); return; }
+    if (!dir || (tag === 'BUTTON' && k === ' ')) return;
+    e.preventDefault(); if (!busy) go(target(dir));
+  });
 })();

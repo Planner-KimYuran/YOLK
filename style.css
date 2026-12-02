@@ -2949,3 +2949,6 @@ button.ft__btn { font: inherit; cursor: pointer; }
 .th-uni { background: #262626; }
 .th-uni img { filter: none !important; }
 .th-uni::before { display: none !important; }
+
+/* 한 번 스크롤 = 한 화면 (app.js 페이징) — 브라우저 스냅과 부드러운 스크롤이 겹치지 않게 끔 */
+html.is-paged, html.is-paged.home-fit { scroll-snap-type: none !important; scroll-behavior: auto !important; }
