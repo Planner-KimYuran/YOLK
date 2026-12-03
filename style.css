@@ -2959,3 +2959,5 @@ button.ft__btn { font: inherit; cursor: pointer; }
 .loader--to-play.on .loader__dots, .loader--to-play.on .loader__t { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .pgate, .loader.loader--to-play, .loader--to-play .loader__dots, .loader--to-play .loader__t { transition: none !important; } }
 .loader.loader--to-play { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+/* GNB 내용 세로 중앙 정렬 — 위쪽 여백 제거, 높이는 유지 */
+.gnb__inner { padding-top: 0 !important; padding-bottom: 0 !important; align-items: center !important; }
