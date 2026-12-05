@@ -437,6 +437,71 @@
       addEventListener('load', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     })();
 
+    /* 구역 단위 스크롤 — 휠을 한 번 굴리면 다음 · 이전 구역에 딱 맞춰 멈춤 (데스크톱, 메인 · AI 활용법)
+       한 구역이 화면보다 길면 그 안에서는 평소처럼 스크롤되고, 끝에 닿으면 다음 구역으로 넘어감 */
+    (function () {
+      var main = document.getElementById('main');
+      if (!main || !(document.getElementById('home') || main.classList.contains('ax'))) return;
+      var root = document.documentElement, busy = false, acc = 0, accT = 0;
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function on() { return root.classList.contains('home-fit') && innerWidth >= 1024 && !document.querySelector('.loader:not(.is-done)'); }
+      function gnbH() { var g = document.querySelector('.gnb'); return g ? g.offsetHeight : 0; }
+      function targets() {
+        var list = [].slice.call(main.querySelectorAll(':scope > .sx, :scope > .hx')).filter(function (s) { return !s.hidden && s.offsetHeight > 0; });
+        var f = document.querySelector('.footer, .ft'); if (f) list.push(f);
+        return list.map(function (el, i) { return { el: el, top: i === 0 ? 0 : Math.round(el.getBoundingClientRect().top + scrollY - gnbH()) }; });
+      }
+      function maxY() { return document.documentElement.scrollHeight - innerHeight; }
+      function go(y) {
+        y = Math.max(0, Math.min(maxY(), y)); busy = true;
+        var from = scrollY, d = y - from, t0 = performance.now(), dur = reduce ? 0 : Math.min(900, 520 + Math.abs(d) * 0.12);
+        root.style.scrollBehavior = 'auto';
+        (function step(now) {
+          var k = dur ? Math.min(1, (now - t0) / dur) : 1, e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+          window.scrollTo(0, from + d * e);
+          if (k < 1) requestAnimationFrame(step); else { root.style.scrollBehavior = ''; setTimeout(function () { busy = false; }, 260); }
+        })(t0);
+      }
+      function scrollableInside(el, dy) {
+        for (; el && el !== document.body && el !== root; el = el.parentElement) {
+          var cs = getComputedStyle(el);
+          if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 2) {
+            if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+          }
+        }
+        return false;
+      }
+      addEventListener('wheel', function (e) {
+        if (!on() || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+        if (e.target.closest && e.target.closest('.yb, .modal, .pgate, .mmenu, dialog')) return;
+        if (scrollableInside(e.target, e.deltaY)) return;
+        var T = targets(), y = scrollY, dir = e.deltaY > 0 ? 1 : -1, eps = 4;
+        /* 지금 보고 있는 구역 */
+        var i = 0; T.forEach(function (t, k) { if (t.top <= y + eps) i = k; });
+        var cur = T[i], next = T[i + 1], curEnd = next ? next.top : maxY();
+        /* 구역이 화면보다 길면: 그 안에서는 평소 스크롤 */
+        if (dir > 0 && y + innerHeight - gnbH() < curEnd - eps && curEnd - cur.top > innerHeight - gnbH() + eps && y < curEnd - (innerHeight - gnbH()) - eps) return;
+        if (dir < 0 && y > cur.top + eps) { if (y - cur.top > innerHeight * 0.5 && curEnd - cur.top > innerHeight) return; }
+        e.preventDefault();
+        if (busy) return;
+        var now = performance.now(); if (now - accT > 220) acc = 0; accT = now; acc += Math.abs(e.deltaY);
+        if (acc < 8) return; acc = 0;
+        if (dir > 0) { if (next) go(next.top); else go(maxY()); }
+        else { if (y > cur.top + eps) go(cur.top); else if (T[i - 1]) go(T[i - 1].top); }
+      }, { passive: false });
+      addEventListener('keydown', function (e) {
+        if (!on() || /input|textarea|select/i.test((e.target.tagName || '')) || e.target.isContentEditable) return;
+        if (document.querySelector('.modal:not([hidden]), .pgate:not([hidden])')) return;
+        var k = e.key, dir = (k === 'PageDown' || k === 'ArrowDown' || (k === ' ' && !e.shiftKey)) ? 1 : (k === 'PageUp' || k === 'ArrowUp' || (k === ' ' && e.shiftKey)) ? -1 : 0;
+        if (!dir || busy) return;
+        var T = targets(), y = scrollY, i = 0; T.forEach(function (t, n) { if (t.top <= y + 4) i = n; });
+        var cur = T[i], next = T[i + 1], curEnd = next ? next.top : maxY();
+        if (curEnd - cur.top > innerHeight - gnbH() + 4 && ((dir > 0 && y < curEnd - (innerHeight - gnbH()) - 4) || (dir < 0 && y > cur.top + 4))) return;
+        e.preventDefault();
+        if (dir > 0) { if (next) go(next.top); else go(maxY()); } else { if (y > cur.top + 4) go(cur.top); else if (T[i - 1]) go(T[i - 1].top); }
+      });
+    })();
+
   })();
 
 
