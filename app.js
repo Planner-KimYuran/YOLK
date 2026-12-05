@@ -78,7 +78,7 @@
           document.dispatchEvent(new Event('yolk:ready'));
           setTimeout(function () { r.classList.remove('is-enter'); }, 1800);
         }, 520);
-      }, Math.max(0, 3000 - (Date.now() - t0)));
+      }, Math.max(0, 2000 - (Date.now() - t0)));
     };
     if (document.readyState === 'complete') hide(); else window.addEventListener('load', hide);
   }
@@ -442,7 +442,7 @@
     (function () {
       var main = document.getElementById('main');
       if (!main || !(document.getElementById('home') || main.classList.contains('ax'))) return;
-      var root = document.documentElement, busy = false, acc = 0, accT = 0;
+      var root = document.documentElement, busy = false, acc = 0, accT = 0, lastEnd = 0;
       var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       function on() { return root.classList.contains('home-fit') && innerWidth >= 1024 && !document.querySelector('.loader:not(.is-done)'); }
       function gnbH() { var g = document.querySelector('.gnb'); return g ? g.offsetHeight : 0; }
@@ -454,12 +454,14 @@
       function maxY() { return document.documentElement.scrollHeight - innerHeight; }
       function go(y) {
         y = Math.max(0, Math.min(maxY(), y)); busy = true;
-        var from = scrollY, d = y - from, t0 = performance.now(), dur = reduce ? 0 : Math.min(900, 520 + Math.abs(d) * 0.12);
+        /* 부드럽게 출발해 길게 미끄러지듯 멈춤 (ease-out quint 계열), 거리에 따라 0.9~1.2초 */
+        var from = scrollY, d = y - from, t0 = performance.now(), dur = reduce ? 0 : Math.min(1200, 900 + Math.abs(d) * 0.08);
         root.style.scrollBehavior = 'auto';
         (function step(now) {
-          var k = dur ? Math.min(1, (now - t0) / dur) : 1, e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+          var k = dur ? Math.min(1, (now - t0) / dur) : 1;
+          var e = k < .18 ? (k / .18) * (k / .18) * .12 : .12 + .88 * (1 - Math.pow(1 - (k - .18) / .82, 4));
           window.scrollTo(0, from + d * e);
-          if (k < 1) requestAnimationFrame(step); else { root.style.scrollBehavior = ''; setTimeout(function () { busy = false; }, 260); }
+          if (k < 1) requestAnimationFrame(step); else { root.style.scrollBehavior = ''; lastEnd = performance.now(); busy = false; }
         })(t0);
       }
       function scrollableInside(el, dy) {
@@ -483,8 +485,9 @@
         if (dir > 0 && y + innerHeight - gnbH() < curEnd - eps && curEnd - cur.top > innerHeight - gnbH() + eps && y < curEnd - (innerHeight - gnbH()) - eps) return;
         if (dir < 0 && y > cur.top + eps) { if (y - cur.top > innerHeight * 0.5 && curEnd - cur.top > innerHeight) return; }
         e.preventDefault();
-        if (busy) return;
-        var now = performance.now(); if (now - accT > 220) acc = 0; accT = now; acc += Math.abs(e.deltaY);
+        var now = performance.now(), gap = now - accT;
+        if (busy || (now - lastEnd < 450 && gap < 160)) { accT = now; return; }
+        if (gap > 220) acc = 0; accT = now; acc += Math.abs(e.deltaY);
         if (acc < 8) return; acc = 0;
         if (dir > 0) { if (next) go(next.top); else go(maxY()); }
         else { if (y > cur.top + eps) go(cur.top); else if (T[i - 1]) go(T[i - 1].top); }
