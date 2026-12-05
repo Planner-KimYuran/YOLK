@@ -13,7 +13,7 @@
     ['일하는 방식', ['way', 'research', 'define', 'ia', 'usability', 'data', 'record', 'plan']],
     ['협업 · 리더십', ['lead', 'conflict', 'feedback', 'present', 'teamrole', 'mentor']],
     ['성격 · 강점', ['je', 'strength', 'punctual', 'sense', 'weakness', 'failure', 'newbie', 'why']],
-    ['프로젝트', ['projects', 'haelon', 'kiosk', 'weverse', 'seongsu', 'arcdot', 'coupang', 'bluedog', 'ieumline', 'portfolio', 'dam']],
+    ['프로젝트', ['projects', 'haelon', 'kiosk', 'weverse', 'seongsu', 'arcdot', 'coupang', 'bluedog', 'ieumline', 'portfolio']],
     ['AI 활용', ['ai', 'prompt', 'token', 'site', 'noai', 'aitools']],
     ['이력 · 스펙', ['edu', 'awards', 'certs', 'skills', 'work', 'activities']],
     ['채용 정보', ['available', 'location', 'contact', 'docs', 'salary']]
@@ -178,10 +178,6 @@
       a: ['이 사이트도 유란의 기획 프로젝트예요. ‘판을 계획하고, 핵심만 남기는 노른자 같은 기획자’라는 한 문장에서 출발해 컨셉과 브랜드 규칙, 정보구조를 정하고, 화면설계서 42쪽을 먼저 쓴 다음 그 문서를 기준으로 직접 구현했어요.',
           '이력서와 자기소개서, 웹사이트가 모두 같은 문장과 같은 순서로 말하도록 맞췄어요. <b>나 자신도 하나의 서비스처럼 기획할 줄 아는 사람</b>이에요. ' + PJ('10', '기획서 보기 →')],
       next: ['site', 'sense', 'slogan'] },
-    { id: 'dam', label: '담(DAM)은?', keys: ['담 프로젝트', '담(dam)', 'dam', '학교 안전', '교권', '학교폭력', '초중고'],
-      a: ['담(DAM)은 초 · 중 · 고 통합 안전 · 생활지원 플랫폼으로, 유란이 2026 캡스톤디자인에서 팀장과 서비스 기획을 맡았어요. 교권침해와 학교폭력, 화재 같은 위기에 통합 대응 체계가 없다는 문제에서 출발해, 기능을 평시와 긴급 두 모드로 덜어냈어요.',
-          '키오스크와 모바일, 웹의 정보구조를 각각 설계했고 졸업전시에서 43인치 키오스크로 시연할 예정이에요. <b>복잡한 기능을 위기 상황에서도 쓸 수 있게 단순하게 만드는 기획자</b>예요.'],
-      next: ['way', 'haelon', 'projects'] },
 
     /* AI 활용 */
     { id: 'ai', label: 'AI는 어떻게 써?', keys: ['ai', '에이아이', '인공지능', '클로드', 'claude', 'fable', '페이블', 'opus', '오퍼스', '활용'],
