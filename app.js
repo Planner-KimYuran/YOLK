@@ -27,7 +27,7 @@
   function setActive(key) {
     $$('[data-nav]').forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('data-nav') === key ? 'true' : 'false'); });
   }
-  setActive(page === 'home' ? '' : page === 'ai' ? 'ai' : 'projects');
+  setActive(page === 'home' ? '' : page === 'ai' ? 'ai' : page === 'resume' ? 'resume' : page === 'cover' ? 'cover' : 'projects');
 
   /* 온보딩 로딩 — 노른자 점 5개 (페이지를 열거나 새로고침할 때마다) */
   var loader = document.getElementById('loader');
@@ -1028,4 +1028,19 @@ document.addEventListener('click', function (e) {
   window.addEventListener('scroll', req, { passive: true });
   window.addEventListener('resize', req);
   upd();
+})();
+
+/* 자기소개서 · 이력서 웹 문서 — 읽는 문단은 진하게, 목차 칩은 지금 위치를 표시 */
+(function () {
+  var page = document.body.getAttribute('data-page');
+  if (page !== 'cover' && page !== 'resume') return;
+  var ps = [].slice.call(document.querySelectorAll('.cl-p, .cl-quote, .cl-intro'));
+  function read() {
+    var line = innerHeight * 0.62;
+    ps.forEach(function (p) { var r = p.getBoundingClientRect(); p.classList.toggle('is-read', r.top < line); });
+    var cur = null;
+    [].forEach.call(document.querySelectorAll('.cl-sec, .rs-sec'), function (s) { if (s.getBoundingClientRect().top < innerHeight * 0.4) cur = s.id; });
+    [].forEach.call(document.querySelectorAll('.cl-toc a'), function (a) { var on = a.getAttribute('href') === '#' + cur; a.classList.toggle('on', on); if (on && a.parentNode.scrollTo) a.parentNode.scrollTo({ left: a.offsetLeft - 40, behavior: 'smooth' }); });
+  }
+  addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read();
 })();
