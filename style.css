@@ -2961,3 +2961,73 @@ button.ft__btn { font: inherit; cursor: pointer; }
 .loader.loader--to-play { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
 /* GNB 내용 세로 중앙 정렬 — 위쪽 여백 제거, 높이는 유지 */
 .gnb__inner { padding-top: 0 !important; padding-bottom: 0 !important; align-items: center !important; }
+
+/* ===== v20 · 상세페이지 — 가운데 정렬 · 핵심 먼저 (제목 → 대표 이미지 → 핵심 해결 3 → 결과 숫자 → 목차 탭 → 단계별 섹션) ===== */
+.dx-top { padding-bottom: 0; }
+.dx-top .d-nav { display: flex; justify-content: space-between; align-items: center; font-size: 15px; color: var(--muted, #999); }
+.dx-top .d-nav .tlink { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid #E3E3E3; border-radius: 99px; font-size: 15px; color: #333; text-decoration: none; }
+.dx-top .d-nav .tlink:hover { border-color: #BDBDBD; }
+.dx-hd { max-width: 920px; margin: clamp(32px, 4vw, 56px) auto 0; text-align: center; }
+.dx-hd__tags { font-size: 15px; color: #999; letter-spacing: -0.01em; }
+.dx-hd__t { margin-top: 14px; font-size: clamp(32px, 3.1vw, 54px); font-weight: 700; line-height: 1.24; letter-spacing: -0.04em; color: #333; word-break: keep-all; text-wrap: balance; }
+.dx-hd__s { margin-top: 16px; font-size: clamp(17px, 1.15vw, 21px); color: #777; line-height: 1.5; word-break: keep-all; }
+.dx-top .d-cover--img { max-width: 1120px; margin: clamp(32px, 3.4vw, 48px) auto 0; border-radius: 6px; }
+.dx-top .d-cover--img img { aspect-ratio: 16 / 9; height: auto; max-height: 78vh; }
+.dx-tiles { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 14px; max-width: 1120px; margin: 14px auto 0; }
+.dx-tile { padding: 22px 24px 24px; background: #fff; border: 1px solid #ECECEC; border-radius: 6px; box-shadow: 0 10px 28px -24px rgba(0,0,0,.25); }
+.dx-k { font-size: 14px; color: #999; letter-spacing: -0.01em; }
+.dx-n { margin-top: 8px; font-size: clamp(19px, 1.3vw, 23px); font-weight: 700; letter-spacing: -0.03em; color: #333; line-height: 1.35; word-break: keep-all; }
+.dx-t { margin-top: 6px; font-size: 16px; color: #666; line-height: 1.55; word-break: keep-all; }
+.dx-t2 { margin-top: 8px; font-size: 17px; font-weight: 500; color: #333; line-height: 1.55; word-break: keep-all; }
+.dx-res { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); max-width: 1120px; margin: 14px auto 0; background: #fff; border: 1px solid #ECECEC; border-radius: 6px; box-shadow: 0 10px 28px -24px rgba(0,0,0,.25); }
+.dx-res__i { padding: 22px 26px 24px; }
+.dx-res__i + .dx-res__i { border-left: 1px solid #F0F0F0; }
+.dx-v { margin-top: 6px; font-size: clamp(30px, 2.6vw, 44px); font-weight: 700; letter-spacing: -0.04em; color: #333; line-height: 1.1; font-variant-numeric: tabular-nums; word-break: keep-all; }
+.dx-res__i::after { content: ""; display: block; height: 3px; margin-top: 16px; border-radius: 2px; background: linear-gradient(90deg, #333 0 62%, #EFEFEF 62%); }
+
+/* 목차 탭 — GNB 바로 아래에 붙는 가로 탭 */
+.pindex.dx-tabs { position: sticky; top: var(--gnb-h); z-index: 40; margin: clamp(48px, 5vw, 80px) 0 0; padding: 0; background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid #F0F0F0; border-bottom: 1px solid #ECECEC; overflow: visible; }
+.dx-tabs ol { list-style: none; display: flex; justify-content: center; gap: 4px; max-width: 1120px; margin: 0 auto; padding: 10px 0; overflow-x: auto; scrollbar-width: none; }
+.dx-tabs ol::-webkit-scrollbar { display: none; }
+.dx-tabs li { flex: none; }
+.dx-tabs a { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 99px; font-size: 15px; color: #888; text-decoration: none; white-space: nowrap; transition: background .2s, color .2s; }
+.dx-tabs a:hover { color: #333; }
+.dx-tabs a[aria-current="true"] { background: #333; color: #fff; font-weight: 600; }
+
+/* 본문 — 사이드 목차 없이 가운데 한 줄 */
+.d-body.dx-body { display: block; max-width: 1120px; margin: 0 auto; padding-top: clamp(56px, 6vw, 96px); border-top: 0; }
+.dx-body .dsec { padding-bottom: clamp(72px, 7vw, 120px); scroll-margin-top: calc(var(--gnb-h) + 72px); }
+.dx-body .dsec + .dsec { padding-top: 0; }
+.dx-body .dsec__head { display: block; text-align: center; margin-bottom: clamp(28px, 3vw, 44px); }
+.dx-body .dsec__no { display: block; font-size: 14px; font-weight: 600; color: #999; letter-spacing: .06em; }
+.dx-body .dsec__title { margin-top: 6px; font-size: clamp(28px, 2.4vw, 40px); font-weight: 700; text-transform: none; letter-spacing: -0.035em; }
+.dx-body .dsec__lead { max-width: 760px; margin: 12px auto 0; font-size: clamp(17px, 1.15vw, 20px); font-weight: 500; color: #666; word-break: keep-all; }
+.dx-body .cp { text-align: center; }
+
+/* 개요 */
+.dx-blk { text-align: left; }
+.dx-ey { font-size: 14px; color: #999; }
+.dx-bh { margin-top: 8px; font-size: clamp(22px, 1.7vw, 28px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.4; color: #333; word-break: keep-all; }
+.dx-bl { margin-top: 10px; font-size: 17px; line-height: 1.7; color: #666; word-break: keep-all; }
+.dx-ov .dx-tiles { margin-top: 24px; }
+.dx-info { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+.dx-card { padding: 22px 24px 24px; background: #fff; border: 1px solid #ECECEC; border-radius: 6px; box-shadow: 0 10px 28px -24px rgba(0,0,0,.25); }
+.dx-card dl { margin-top: 10px; }
+.dx-card dl div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid #F3F3F3; font-size: 16px; line-height: 1.55; }
+.dx-card dl div:first-child { border-top: 0; }
+.dx-card dt { color: #999; }
+.dx-card dd { color: #333; word-break: keep-all; }
+.dx-docs.d-docs { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.dx-docs .d-doc, .dx-docs .d-doc .btn { width: 100%; }
+.dx-docs .btn { justify-content: space-between; height: 44px; font-size: 15px; }
+
+@media (max-width: 900px) {
+  .dx-tiles, .dx-res { grid-template-columns: 1fr; }
+  .dx-res__i + .dx-res__i { border-left: 0; border-top: 1px solid #F0F0F0; }
+  .dx-info { grid-template-columns: 1fr; }
+  .dx-tabs ol { justify-content: flex-start; padding-inline: 4px; }
+}
+.dx-docs.d-docs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dx-docs .btn { height: 42px; padding: 0 12px; font-size: 14px; white-space: normal; line-height: 1.3; text-align: left; }
+.dx-info { align-items: start; }
+@media (max-width: 600px) { .dx-docs.d-docs { grid-template-columns: 1fr; } }

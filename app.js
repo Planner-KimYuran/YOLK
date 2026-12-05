@@ -621,21 +621,30 @@
     var coverHtml = (P.cover && P.cover.src)
       ? '<figure class="d-cover d-cover--img"><button type="button" class="g-open" data-g="cover" aria-label="표지 크게 보기"><img src="' + esc(P.cover.src) + '" alt="' + esc(P.cardTitle) + ' 표지"></button></figure>'
       : ph('PROJECT COVER / KEY VISUAL', P.cover).replace('class="ph"', 'class="ph d-cover"');
+    /* 상단 — 제목 · 대표 이미지 · 핵심 해결 3 · 결과 숫자 (가운데 정렬, 핵심만) */
+    var solCards = P.solution && P.solution.cards ? P.solution.cards.slice(0, 3) : [];
+    var resStats = P.result && P.result.stats ? P.result.stats.slice(0, 3) : [];
     var topHtml =
-      '<section class="d-top wrap" data-scene="OVERVIEW" aria-labelledby="d-title">' +
-        '<div class="d-nav"><a class="tlink" href="works.html" id="back-top">← BACK TO PROJECTS</a><span>(PROJECT ' + two(idx + 1) + ' / ' + two(keys.length) + ')</span></div>' +
-        (P.question ? '<div class="d-q"><p class="d-q__eyebrow">(' + esc(P.tagline || '') + ')</p><p class="d-q__line">' + P.question.join('<br>') + '</p></div>' : '') +
+      '<section class="d-top dx-top wrap" data-scene="OVERVIEW" aria-labelledby="d-title">' +
+        '<div class="d-nav"><a class="tlink" href="works.html" id="back-top">← 프로젝트 목록</a><span>PROJECT ' + two(idx + 1) + ' / ' + two(keys.length) + '</span></div>' +
+        '<header class="dx-hd"><p class="dx-hd__tags">' + P.tags.map(esc).join(' ') + '</p>' +
+          '<h1 class="dx-hd__t" id="d-title">' + esc(P.title) + '</h1>' +
+          (P.tagline ? '<p class="dx-hd__s">' + esc(P.tagline) + '</p>' : '') + '</header>' +
         coverHtml +
-        '<p class="d-tags">' + P.tags.map(esc).join(' ') + '</p>' +
-        '<h1 class="d-title" id="d-title">' + esc(P.title) + '</h1>' +
-        '<p class="d-sum">' + esc(P.summary) + '</p>' +
-        '<div class="the-core"><i class="dot" aria-hidden="true"></i><div><small>THE CORE · 이 프로젝트에서 찾아낸 핵심</small><p>' + esc(P.core) + '</p></div></div>' +
-        '<dl class="d-info"><div><dt>PERIOD</dt><dd>' + esc(P.period) + '</dd></div><div><dt>TEAM</dt><dd>' + esc(P.team) + '</dd></div><div><dt>MY ROLE</dt><dd>' + esc(P.role) + '</dd></div><div><dt>DELIVERABLE</dt><dd>' + esc(P.deliverable) + '</dd></div>' +
-          (P.course ? '<div><dt>COURSE</dt><dd>' + esc(P.course) + '</dd></div>' : '') + '</dl>' +
-        '<div class="d-docs">' + P.docs.filter(function (d) { return d.file; }).map(function (d, i) { return '<span class="d-doc">' + pdfBtn(P, d, 'btn' + (i ? ' btn--line' : '')) + '</span>'; }).join('') + '</div>' +
-        '<dl class="pao"><div><dt>PROBLEM</dt><dd>' + esc(P.pao[0]) + '</dd></div><div><dt>APPROACH</dt><dd>' + esc(P.pao[1]) + '</dd></div><div><dt>OUTCOME</dt><dd>' + esc(P.pao[2]) + '</dd></div></dl>' +
-        '<p class="d-scroll" aria-hidden="true">SCROLL ↓</p>' +
+        (solCards.length ? '<div class="dx-tiles" style="--n:' + solCards.length + '">' + solCards.map(function (c, i) { return '<div class="dx-tile"><p class="dx-k">핵심 해결 ' + (i + 1) + '</p><p class="dx-n">' + esc(c[0]) + '</p><p class="dx-t">' + esc(c[1]) + '</p></div>'; }).join('') + '</div>' : '') +
+        (resStats.length ? '<div class="dx-res" style="--n:' + resStats.length + '">' + resStats.map(function (r) { return '<div class="dx-res__i"><p class="dx-k">' + esc(r[1]) + '</p><p class="dx-v">' + esc(r[0]) + '</p></div>'; }).join('') + '</div>' : '') +
       '</section>';
+    /* 개요 — 프로젝트 요약 · 문제/접근/결과 · 프로젝트 정보 · 문서 */
+    var ovHtml = '<section class="dsec dx-ov" id="summary" data-scene="SUMMARY">' +
+      '<div class="dsec__head"><span class="dsec__no">00</span><h2 class="dsec__title">한눈에 보기</h2></div>' +
+      '<div class="dx-blk"><p class="dx-ey">프로젝트 요약</p><h3 class="dx-bh">' + esc(P.core) + '</h3><p class="dx-bl">' + esc(P.summary) + '</p></div>' +
+      '<div class="dx-tiles" style="--n:3">' + [['문제', P.pao[0]], ['접근', P.pao[1]], ['결과', P.pao[2]]].map(function (x) { return '<div class="dx-tile"><p class="dx-k">' + x[0] + '</p><p class="dx-t2">' + esc(x[1]) + '</p></div>'; }).join('') + '</div>' +
+      '<div class="dx-info">' +
+        '<div class="dx-card"><p class="dx-k">프로젝트 정보</p><dl>' +
+          '<div><dt>기간</dt><dd>' + esc(P.period) + '</dd></div><div><dt>팀</dt><dd>' + esc(P.team) + '</dd></div><div><dt>내 역할</dt><dd>' + esc(P.role) + '</dd></div>' +
+          (P.course ? '<div><dt>수업</dt><dd>' + esc(P.course) + '</dd></div>' : '') + '<div><dt>산출물</dt><dd>' + esc(P.deliverable) + '</dd></div></dl></div>' +
+        '<div class="dx-card"><p class="dx-k">원본 문서</p><div class="dx-docs d-docs">' + P.docs.filter(function (d) { return d.file; }).map(function (d, i) { return '<span class="d-doc">' + pdfBtn(P, d, 'btn' + (i ? ' btn--line' : '')) + '</span>'; }).join('') + '</div></div>' +
+      '</div></section>';
 
     /* ---------- 장면형 본문 (story 데이터가 있는 프로젝트) ---------- */
     var gallery = [];
@@ -747,11 +756,12 @@
       '<a href="project.html?id=' + nextId + '"><small>NEXT PROJECT →</small><span>' + esc(D.projects[nextId].title) + '</span></a></nav>' +
       '<p class="back-list"><a class="tlink" href="works.html">프로젝트 목록으로 돌아가기</a></p>';
 
+    sections.unshift({ id: 'summary', name: '한눈에 보기', html: ovHtml });
     root.innerHTML = topHtml +
-      '<div class="wrap"><div class="d-body">' +
-        '<nav class="pindex" aria-label="PROJECT INDEX"><h2>PROJECT INDEX</h2><ol>' +
-          sections.map(function (x, i) { return '<li><a href="#' + x.id + '" data-sec="' + x.id + '"><b>' + two(i + 1) + '</b>' + x.name + '<i class="dot" aria-hidden="true"></i></a></li>'; }).join('') +
-        '</ol></nav>' +
+      '<nav class="pindex dx-tabs" aria-label="프로젝트 목차"><div class="wrap"><ol>' +
+        sections.map(function (x, i) { return '<li><a href="#' + x.id + '" data-sec="' + x.id + '">' + x.name + '</a></li>'; }).join('') +
+      '</ol></div></nav>' +
+      '<div class="wrap"><div class="d-body dx-body">' +
         '<div class="d-main">' + sections.map(function (x) { return x.html; }).join('') + tail + '</div>' +
       '</div></div>';
 
@@ -767,7 +777,7 @@
     function idxSpy() {
       var y = window.innerHeight * 0.3, cur = secs[0].id;
       secs.forEach(function (sec) { if (sec.getBoundingClientRect().top <= y) cur = sec.id; });
-      links.forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('data-sec') === cur ? 'true' : 'false'); });
+      links.forEach(function (a) { var on = a.getAttribute('data-sec') === cur; if (on && a.getAttribute('aria-current') !== 'true') { var ol = a.closest('ol'); if (ol) ol.scrollTo({ left: a.offsetLeft - ol.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' }); } a.setAttribute('aria-current', on ? 'true' : 'false'); });
     }
     window.addEventListener('scroll', idxSpy, { passive: true }); idxSpy();
   }
@@ -865,7 +875,7 @@ document.addEventListener('click', function (e) {
       ['#grid', '카드마다 핵심 한 줄', '프로젝트를 고를 때도 제가 찾은 핵심이 먼저 보이도록 카드마다 한 줄을 적었어요.']
     ],
     detail: [
-      ['.d-top', '질문에서 시작하는 기획자', '모든 프로젝트를 제가 던진 질문 하나로 시작했어요. 저는 답보다 좋은 질문을 먼저 찾는 사람이에요.'],
+      ['.d-top', '핵심부터 보여 주기', '제목 바로 아래에 핵심 해결 세 가지와 결과 숫자를 먼저 두었어요. 과정은 그다음에 읽으면 돼요.'],
       ['.d-docs', '과정을 숨기지 않기', '완성본만이 아니라 기획서 · 화면설계서 원본을 함께 열어 두었어요.'],
       ['.dsec', '현상 → 핵심 → 해결', '배경에서 핵심 문제를 거쳐 결과까지, 제가 생각하는 순서 그대로 읽히게 구성했어요.']
     ],
