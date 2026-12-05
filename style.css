@@ -3263,3 +3263,4 @@ button.ft__btn { font: inherit; cursor: pointer; }
   .yb.is-open .yb-launch { translate: none !important; }
 }
 @media (min-width: 601px) and (max-width: 980px) { .yb-panel { right: 16px !important; max-width: calc(100vw - 32px) !important; } }
+@media (min-width: 1024px) { html.home-fit { scroll-snap-type: none !important; } }

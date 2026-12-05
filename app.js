@@ -437,32 +437,35 @@
       addEventListener('load', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     })();
 
-    /* 구역 단위 스크롤 — 휠을 한 번 굴리면 다음 · 이전 구역에 딱 맞춰 멈춤 (데스크톱, 메인 · AI 활용법)
-       한 구역이 화면보다 길면 그 안에서는 평소처럼 스크롤되고, 끝에 닿으면 다음 구역으로 넘어감 */
+    /* 구역 단위 스크롤 — 휠을 굴리면 즉시 출발해 다음 · 이전 구역에 부드럽게 감속하며 멈춤 (데스크톱, 메인 · AI 활용법)
+       · 스프링처럼 목표 위치로 따라가므로, 세게 계속 굴려도 목표만 바뀌고 움직임은 끊기지 않음
+       · 한 번의 굴림(관성 포함)은 한 구역, 계속 굴리고 있으면 0.65초마다 한 구역씩 더
+       · 한 구역이 화면보다 길면 그 안에서는 평소처럼 스크롤 */
     (function () {
       var main = document.getElementById('main');
       if (!main || !(document.getElementById('home') || main.classList.contains('ax'))) return;
-      var root = document.documentElement, busy = false, acc = 0, accT = 0, lastEnd = 0;
-      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var anim = false, pos = 0, target = 0, lastT = 0, gEnd = 0, gStep = 0, gDir = 0;
       function on() { return root.classList.contains('home-fit') && innerWidth >= 1024 && !document.querySelector('.loader:not(.is-done)'); }
       function gnbH() { var g = document.querySelector('.gnb'); return g ? g.offsetHeight : 0; }
+      function maxY() { return document.documentElement.scrollHeight - innerHeight; }
       function targets() {
         var list = [].slice.call(main.querySelectorAll(':scope > .sx, :scope > .hx')).filter(function (s) { return !s.hidden && s.offsetHeight > 0; });
         var f = document.querySelector('.footer, .ft'); if (f) list.push(f);
-        return list.map(function (el, i) { return { el: el, top: i === 0 ? 0 : Math.round(el.getBoundingClientRect().top + scrollY - gnbH()) }; });
+        return list.map(function (el, i) { return Math.min(maxY(), i === 0 ? 0 : Math.round(el.getBoundingClientRect().top + scrollY - gnbH())); });
       }
-      function maxY() { return document.documentElement.scrollHeight - innerHeight; }
+      function tick(now) {
+        var dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now;
+        var k = 1 - Math.exp(-dt * 5.6);          /* 지수 감속: 빠르게 출발, 길게 미끄러져 멈춤 */
+        pos += (target - pos) * k;
+        if (Math.abs(target - pos) < 2.5) { pos = target; anim = false; }
+        window.scrollTo(0, Math.round(pos));
+        if (anim) requestAnimationFrame(tick); else root.style.scrollBehavior = '';
+      }
       function go(y) {
-        y = Math.max(0, Math.min(maxY(), y)); busy = true;
-        /* 부드럽게 출발해 길게 미끄러지듯 멈춤 (ease-out quint 계열), 거리에 따라 0.9~1.2초 */
-        var from = scrollY, d = y - from, t0 = performance.now(), dur = reduce ? 0 : Math.min(1200, 900 + Math.abs(d) * 0.08);
-        root.style.scrollBehavior = 'auto';
-        (function step(now) {
-          var k = dur ? Math.min(1, (now - t0) / dur) : 1;
-          var e = k < .18 ? (k / .18) * (k / .18) * .12 : .12 + .88 * (1 - Math.pow(1 - (k - .18) / .82, 4));
-          window.scrollTo(0, from + d * e);
-          if (k < 1) requestAnimationFrame(step); else { root.style.scrollBehavior = ''; lastEnd = performance.now(); busy = false; }
-        })(t0);
+        target = Math.max(0, Math.min(maxY(), y));
+        if (reduce) { window.scrollTo(0, target); return; }
+        if (!anim) { pos = scrollY; anim = true; lastT = performance.now(); root.style.scrollBehavior = 'auto'; requestAnimationFrame(tick); }
       }
       function scrollableInside(el, dy) {
         for (; el && el !== document.body && el !== root; el = el.parentElement) {
@@ -473,35 +476,40 @@
         }
         return false;
       }
+      /* 기준 위치: 움직이는 중이면 목표, 아니면 현재 */
+      function step(dir) {
+        var T = targets(), y = anim ? target : scrollY, i = 0;
+        T.forEach(function (t, n) { if (t <= y + 4) i = n; });
+        var curTop = T[i], next = T[i + 1], curEnd = next != null ? next : maxY(), vh = innerHeight - gnbH();
+        if (dir > 0) {
+          if (!anim && curEnd - curTop > vh + 4 && y < curEnd - vh - 4) return false;      /* 긴 구역 안: 평소 스크롤 */
+          go(next != null ? next : maxY());
+        } else {
+          if (!anim && curEnd - curTop > vh + 4 && y > curTop + 4) return false;
+          if (y > curTop + 4) go(curTop); else if (i > 0) go(T[i - 1]); else go(0);
+        }
+        return true;
+      }
       addEventListener('wheel', function (e) {
-        if (!on() || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+        if (!on() || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || !e.deltaY) return;
         if (e.target.closest && e.target.closest('.yb, .modal, .pgate, .mmenu, dialog')) return;
         if (scrollableInside(e.target, e.deltaY)) return;
-        var T = targets(), y = scrollY, dir = e.deltaY > 0 ? 1 : -1, eps = 4;
-        /* 지금 보고 있는 구역 */
-        var i = 0; T.forEach(function (t, k) { if (t.top <= y + eps) i = k; });
-        var cur = T[i], next = T[i + 1], curEnd = next ? next.top : maxY();
-        /* 구역이 화면보다 길면: 그 안에서는 평소 스크롤 */
-        if (dir > 0 && y + innerHeight - gnbH() < curEnd - eps && curEnd - cur.top > innerHeight - gnbH() + eps && y < curEnd - (innerHeight - gnbH()) - eps) return;
-        if (dir < 0 && y > cur.top + eps) { if (y - cur.top > innerHeight * 0.5 && curEnd - cur.top > innerHeight) return; }
+        var now = performance.now(), dir = e.deltaY > 0 ? 1 : -1;
+        var newGesture = now - gEnd > 140 || dir !== gDir;
+        gEnd = now;
+        if (newGesture) { gDir = dir; if (step(dir)) { gStep = now; e.preventDefault(); } return; }
+        /* 같은 굴림이 이어지는 중 (관성 포함) */
+        /* 관성 꼬리(작은 값)는 무시하고, 세게 계속 굴릴 때만 0.7초마다 한 구역씩 더 */
         e.preventDefault();
-        var now = performance.now(), gap = now - accT;
-        if (busy || (now - lastEnd < 450 && gap < 160)) { accT = now; return; }
-        if (gap > 220) acc = 0; accT = now; acc += Math.abs(e.deltaY);
-        if (acc < 8) return; acc = 0;
-        if (dir > 0) { if (next) go(next.top); else go(maxY()); }
-        else { if (y > cur.top + eps) go(cur.top); else if (T[i - 1]) go(T[i - 1].top); }
+        if (now - gStep > 700 && Math.abs(e.deltaY) > 30 && Math.abs(target - (anim ? pos : scrollY)) < innerHeight * 0.3) { step(dir); gStep = now; }
       }, { passive: false });
+      /* 사용자가 스크롤바를 직접 끌면 애니메이션 중단 */
+      addEventListener('pointerdown', function (e) { if (anim && e.clientX > document.documentElement.clientWidth) anim = false; });
       addEventListener('keydown', function (e) {
         if (!on() || /input|textarea|select/i.test((e.target.tagName || '')) || e.target.isContentEditable) return;
         if (document.querySelector('.modal:not([hidden]), .pgate:not([hidden])')) return;
         var k = e.key, dir = (k === 'PageDown' || k === 'ArrowDown' || (k === ' ' && !e.shiftKey)) ? 1 : (k === 'PageUp' || k === 'ArrowUp' || (k === ' ' && e.shiftKey)) ? -1 : 0;
-        if (!dir || busy) return;
-        var T = targets(), y = scrollY, i = 0; T.forEach(function (t, n) { if (t.top <= y + 4) i = n; });
-        var cur = T[i], next = T[i + 1], curEnd = next ? next.top : maxY();
-        if (curEnd - cur.top > innerHeight - gnbH() + 4 && ((dir > 0 && y < curEnd - (innerHeight - gnbH()) - 4) || (dir < 0 && y > cur.top + 4))) return;
-        e.preventDefault();
-        if (dir > 0) { if (next) go(next.top); else go(maxY()); } else { if (y > cur.top + 4) go(cur.top); else if (T[i - 1]) go(T[i - 1].top); }
+        if (dir && step(dir)) e.preventDefault();
       });
     })();
 
