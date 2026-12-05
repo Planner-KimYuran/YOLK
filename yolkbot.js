@@ -342,7 +342,7 @@
   /* 채팅 창 크기 조절 — 창의 왼쪽 · 위쪽 테두리와 왼쪽 위 모서리에 마우스를 올리면 조절 커서가 뜨고, 끌어서 가로 · 세로를 자유롭게 조절.
      테두리를 두 번 누르면 기본 크기. 크기는 이 브라우저에만 기억 */
   (function () {
-    var KEY = 'yolkbot-size';
+    var KEY = 'yolkbot-size-v2';
     function apply(w, ht) { if (w) panel.style.width = w + 'px'; if (ht) panel.style.height = ht + 'px'; if (pinned) scroll(); }
     try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && innerWidth > 600) apply(sv[0], sv[1]); } catch (e) {}
     panel.querySelectorAll('.yb-rz').forEach(function (h) {

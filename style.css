@@ -3255,3 +3255,11 @@ button.ft__btn { font: inherit; cursor: pointer; }
   #experience .xb__list { display: block !important; columns: 2; column-gap: 32px; }
   #experience .xb__list li { break-inside: avoid; }
 }
+
+/* ===== v25 · 노른자 봇 — 기본 크기(GNB 아래부터 버튼 위까지 · 폭 410), 화면 밖으로 나가거나 겹치지 않게 ===== */
+@media (min-width: 601px) {
+  .yb-panel { width: 410px; height: calc(100vh - var(--gnb-h) - 132px); height: calc(100dvh - var(--gnb-h) - 132px);
+    max-width: calc(100vw - 80px) !important; max-height: calc(100dvh - var(--gnb-h) - 132px) !important; min-height: 320px; translate: none !important; }
+  .yb.is-open .yb-launch { translate: none !important; }
+}
+@media (min-width: 601px) and (max-width: 980px) { .yb-panel { right: 16px !important; max-width: calc(100vw - 32px) !important; } }
