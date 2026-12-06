@@ -1009,7 +1009,7 @@ document.addEventListener('click', function (e) {
 /* 자기소개서 · 이력서 웹 문서 — 읽는 문단은 진하게, 목차 칩은 지금 위치를 표시 */
 (function () {
   var page = document.body.getAttribute('data-page');
-  if (page !== 'cover' && page !== 'resume') return;
+  if (page !== 'cover' && page !== 'resume' && !document.querySelector('.rs-cl')) return;
   var ps = [].slice.call(document.querySelectorAll('.cl-p, .cl-quote, .cl-intro'));
   function read() {
     var line = innerHeight * 0.62;
