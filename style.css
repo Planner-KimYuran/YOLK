@@ -3527,3 +3527,40 @@ p, li, dd, dt, blockquote, figcaption, td, th, label, small { word-break: keep-a
 h1, h2, h3, h4, .sh__title, .sh__sub, .dx-hd__t, .dx-hd__s, .dx-n, .dx-bh, .cl-t, .cl-h1, .pcard__t, .card__t, .rs-pj h3, .vx-q { word-break: keep-all; text-wrap: balance; }
 a, code, pre, .rs-addr dd { overflow-wrap: anywhere; }
 .rs-pj h3 a { color: inherit; text-decoration: none; } .rs-pj h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ===== v41 · 선 정리 — 장식용 구분선 · 박스 테두리를 걷어내고 여백과 옅은 면으로 구분 =====
+   남기는 선: 버튼 · 입력창 · 표(행 구분) · 흐름도 상자 */
+/* 구역 · 푸터 · GNB 구분선 */
+.sx + .sx, .ax .sx, footer, .ft, .ft__grid, .ft__bar, .gnb, .gnb.is-scrolled { border-top: 0 !important; border-bottom: 0 !important; }
+.gnb.is-scrolled { box-shadow: 0 6px 24px -18px rgba(0,0,0,.18) !important; }
+/* 이력서 */
+.rs-h { border-bottom: 0 !important; padding-bottom: 0 !important; margin-bottom: 8px; }
+.rs-tl li > i::after { display: none !important; }
+.rs-tl li > i::before { width: 5px !important; height: 5px !important; margin-left: -2.5px !important; top: 9px !important; border: 0 !important; background: #BDBDBD !important; }
+.rs-tl li { padding: 11px 0 !important; }
+.rs-addr { border-top: 0 !important; margin-top: 18px !important; }
+.rs-addr div { border-bottom: 0 !important; padding: 7px 0 !important; }
+.rs-skill div { border-bottom: 0 !important; padding: 9px 0 !important; }
+.rs-pj { border: 0 !important; background: #F8F8F7; }
+.rs-core { border-top: 0 !important; padding-top: 4px !important; }
+/* 자기소개서 */
+.cl-intro, .rs-cl .cl-intro, .cl-sec, .rs-cl .cl-sec, .cl-toc, .doc-end { border-top: 0 !important; border-bottom: 0 !important; }
+.cl-intro { padding-bottom: 8px !important; }
+/* 메인 역량 · 프로젝트 카드 */
+.krow, .kcard__h, .ai-mini, .metarow, .core-line { border-top: 0 !important; border-bottom: 0 !important; }
+.pcard { border: 0 !important; box-shadow: 0 14px 36px -28px rgba(0,0,0,.35); }
+/* 상세페이지 */
+.dx-tile, .dx-card, .dx-res, .kpi { border: 0 !important; box-shadow: none !important; background: #F7F7F6 !important; }
+.dx-res__i + .dx-res__i { border-left: 0 !important; }
+.dx-res__i::after { display: none !important; }
+.dmore, .tbl-wrap, .stats, .pager, .pindex.dx-tabs { border-top: 0 !important; }
+.pindex.dx-tabs { border-bottom: 0 !important; box-shadow: 0 8px 20px -18px rgba(0,0,0,.2); }
+.dx-card dl div { border-top: 0 !important; }
+/* AI 활용법 — 목록 줄선 · 카드 테두리 */
+.ax-anatomy li, .ax-flow__lb, .ax-case, .ax-cases__h, .ax li { border-bottom: 0 !important; }
+.ax-anatomy, .ax-flow, .ax-rules, .ax-steps, .ax-stack, .ax ol, .ax ul { border-top: 0 !important; }
+.ax-split__col, .ax-mcard { border: 0 !important; background: #F8F8F7; }
+.kstats li { border: 0 !important; background: #F7F7F6 !important; }
+.ax-flow__row > div { border-left: 0 !important; }
+.ax-flow__row--head > div, .ax-flow__row--out > div { border-bottom: 0 !important; }
+.ax-flow__row--me > div { border-bottom: 1px solid #F0F0F0 !important; }
