@@ -369,47 +369,19 @@
       }
     });
 
-    /* 놀이터 입장 — 비밀번호 확인 → 로딩 → 놀이터로 이동 (지인 전용, 정식 보안이 아닌 가벼운 잠금) */
+    /* EGG LAND 입장 — 비밀번호 없이, 흰 화면에 로더가 서서히 → EGG LAND 첫 화면이 같은 로더로 이어받음 */
     (function () {
-      var H = 'd2967f9c27227eca434ed735fbdee3743864f8578e9204429c351bab91a67b2f';
-      var gate = null, inp, boxes, err, pin;
-      function sha(t) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return [].map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
-      function build() {
-        gate = document.createElement('div'); gate.className = 'pgate'; gate.hidden = true;
-        gate.innerHTML = '<div class="pgate__card" role="dialog" aria-modal="true" aria-labelledby="pg-t"><button type="button" class="pgate__x" aria-label="닫기">✕</button>' +
-          '<p class="pgate__en">PLAYGROUND</p><h2 id="pg-t">지인 전용 놀이터</h2><p>비밀번호 네 자리를 입력하면 들어갈 수 있어요.</p>' +
-          '<form novalidate><div class="pgate__pin"><span></span><span></span><span></span><span></span><input inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="비밀번호 네 자리"></div>' +
-          '<p class="pgate__err" role="alert"></p><button type="submit" class="pgate__go">입장하기</button></form></div>';
-        document.body.appendChild(gate);
-        inp = gate.querySelector('input'); boxes = gate.querySelectorAll('.pgate__pin span'); err = gate.querySelector('.pgate__err'); pin = gate.querySelector('.pgate__pin');
-        function paint() { var v = inp.value; [].forEach.call(boxes, function (b, i) { b.textContent = v[i] ? '●' : ''; b.classList.toggle('on', !!v[i]); b.classList.toggle('cur', i === v.length); }); }
-        inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(0, 4); err.textContent = ''; paint(); if (inp.value.length === 4) check(); });
-        gate.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); check(); });
-        gate.querySelector('.pgate__x').addEventListener('click', close);
-        gate.addEventListener('click', function (e) { if (e.target === gate) close(); });
-        gate.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-        paint(); paintPin = paint;
+      var going = false;
+      function go() {
+        if (going) return; going = true;
+        try { sessionStorage.setItem('yolk-play', '1'); sessionStorage.setItem('yolk-play-arrive', '1'); } catch (e) {}
+        var ld = document.createElement('div'); ld.className = 'loader loader--to-play'; ld.setAttribute('role', 'status'); ld.setAttribute('aria-label', 'EGG LAND로 이동하는 중');
+        ld.innerHTML = '<div class="loader__dots"><i></i><i></i><i></i><i></i><i></i></div><p class="loader__t">EGG LAND</p>';
+        document.body.appendChild(ld);
+        requestAnimationFrame(function () { requestAnimationFrame(function () { ld.classList.add('on'); }); });
+        setTimeout(function () { location.href = 'play/'; }, 1500);
       }
-      var paintPin = function () {};
-      function check() {
-        if (inp.value.length < 4) { err.textContent = '네 자리를 모두 입력해 주세요.'; return; }
-        sha('yolk-play:' + inp.value).then(function (h) {
-          if (h !== H) { err.textContent = '비밀번호가 달라요. 다시 입력해 주세요.'; pin.classList.remove('shake'); void pin.offsetWidth; pin.classList.add('shake'); inp.value = ''; paintPin(); inp.focus(); return; }
-          try { sessionStorage.setItem('yolk-play', '1'); sessionStorage.setItem('yolk-play-arrive', '1'); } catch (e) {}
-          /* 자연스러운 전환: 카드가 조용히 사라짐 → 흰 화면에 로더가 서서히 → 놀이터 첫 화면이 같은 로더로 이어받음 */
-          inp.blur(); gate.classList.add('pgate--ok');
-          var ld = document.createElement('div'); ld.className = 'loader loader--to-play'; ld.setAttribute('role', 'status'); ld.setAttribute('aria-label', '놀이터로 이동하는 중');
-          ld.innerHTML = '<div class="loader__dots"><i></i><i></i><i></i><i></i><i></i></div><p class="loader__t">김유란의 놀이터</p>';
-          setTimeout(function () {
-            document.body.appendChild(ld);
-            requestAnimationFrame(function () { requestAnimationFrame(function () { ld.classList.add('on'); }); });
-          }, 260);
-          setTimeout(function () { location.href = 'play/'; }, 1900);
-        });
-      }
-      function open() { if (!gate) build(); gate.classList.remove('pgate--ok'); gate.hidden = false; inp.value = ''; paintPin(); err.textContent = ''; setTimeout(function () { inp.focus(); }, 30); }
-      function close() { gate.hidden = true; }
-      document.addEventListener('click', function (e) { if (e.target.closest('[data-play]')) { e.preventDefault(); open(); } });
+      document.addEventListener('click', function (e) { if (e.target.closest('[data-play]')) { e.preventDefault(); go(); } });
     })();
 
     /* HOME 구역 맞춤 — 한 구역의 내용이 화면(GNB 아래)보다 길면 그 구역만 살짝 축소해 한 화면 안에 담음 */
@@ -481,12 +453,16 @@
         var T = targets(), y = anim ? target : scrollY, i = 0;
         T.forEach(function (t, n) { if (t <= y + 4) i = n; });
         var curTop = T[i], next = T[i + 1], curEnd = next != null ? next : maxY(), vh = innerHeight - gnbH();
+        var tall = curEnd - curTop > vh + 4, chunk = Math.round(vh * 0.8);
         if (dir > 0) {
-          if (!anim && curEnd - curTop > vh + 4 && y < curEnd - vh - 4) return false;      /* 긴 구역 안: 평소 스크롤 */
+          /* 긴 구역 안: 화면의 80%씩 부드럽게, 구역 끝에서는 끝선에 딱 맞춰 멈춤 */
+          if (tall && y < curEnd - vh - 4) { var nx = curTop + (Math.floor((y - curTop + 4) / chunk) + 1) * chunk, ls = curEnd - vh; go(nx > ls - chunk * 0.3 ? ls : nx); return true; }
           go(next != null ? next : maxY());
         } else {
-          if (!anim && curEnd - curTop > vh + 4 && y > curTop + 4) return false;
-          if (y > curTop + 4) go(curTop); else if (i > 0) go(T[i - 1]); else go(0);
+          if (tall && y > curTop + 4) { var lastStop = curEnd - vh; var pv = Math.max(curTop, curTop + (Math.ceil((y - curTop - 4) / chunk) - 1) * chunk); if (pv > lastStop - chunk * 0.3 && pv > curTop) pv -= chunk; go(Math.max(curTop, pv)); return true; }  /* 내려올 때와 같은 지점에 멈춤 */
+          if (y > curTop + 4) go(curTop);
+          else if (i > 0) { var pTop = T[i - 1], pLen = curTop - pTop; go(pLen > vh + 4 ? curTop - vh : pTop); }  /* 위 구역이 길면 그 끝부분으로 */
+          else go(0);
         }
         return true;
       }

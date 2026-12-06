@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>김유란의 놀이터</title>
-<script>try{if(sessionStorage.getItem('yolk-play')==='1')document.documentElement.className='arrive';}catch(e){}</script>
+<title>EGG LAND — 김유란</title>
+<script>document.documentElement.className='arrive';</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&display=swap">
@@ -65,6 +65,15 @@ canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
 .row2 .btn--line { margin-top: 10px; }
 .hint { margin-top: 12px; font-size: 14px; color: var(--mute); }
 
+/* 입장 안내 */
+.card--intro { width: min(520px, 100%); text-align: left; }
+.card--intro h1 { font-size: 31px; line-height: 1.3; }
+.card--intro .lead { font-size: 15px; }
+.how { list-style: none; margin-top: 20px; border-top: 1px solid var(--ink); }
+.how li { display: grid; grid-template-columns: 36px 1fr; gap: 10px; padding: 13px 0; border-bottom: 1px solid #F0F0F0; }
+.how .en { font-family: var(--en); font-size: 12px; letter-spacing: .12em; color: var(--mute); padding-top: 3px; }
+.how b { font-size: 15px; font-weight: 700; }
+.how p { margin-top: 3px; font-size: 14px; line-height: 1.6; color: var(--sub); word-break: keep-all; }
 /* 닉네임 */
 .field { position: relative; margin-top: 22px; text-align: left; }
 .field input { width: 100%; height: 54px; padding: 0 64px 0 16px; border: 1px solid #E3E3E3; border-radius: 6px; font: inherit; font-size: 18px; color: var(--ink); outline: none; transition: border-color .2s; }
@@ -118,7 +127,7 @@ canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block;
 .stats small { display: block; font-family: var(--en); font-size: 11px; letter-spacing: .14em; color: var(--mute); }
 .stats b { display: block; margin-top: 6px; font-size: 19px; font-variant-numeric: tabular-nums; }
 
-/* 비밀번호 · 로더 — 포트폴리오와 같은 모양 */
+/* 로더 — 포트폴리오와 같은 모양 */
 .gate { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: #fff; }
 .gate .card { width: min(400px, 100%); }
 .pin { position: relative; display: flex; justify-content: center; gap: 10px; margin-top: 24px; }
@@ -151,7 +160,7 @@ html.arrive .loader, .loader.show { display: flex; }
 <canvas id="c" aria-hidden="true"></canvas>
 
 <header class="bar">
-  <a class="bar__logo" href="../index.html">김유란<small>PLAYGROUND</small></a>
+  <a class="bar__logo" href="../index.html">김유란<small>EGG LAND</small></a>
   <div class="bar__r">
     <button class="nick" id="nickBtn" type="button" hidden aria-label="닉네임 바꾸기">닉네임 <b id="nickName"></b></button>
     <a class="bar__back" id="backLink" href="../index.html">포트폴리오로 돌아가기 →</a>
@@ -162,6 +171,22 @@ html.arrive .loader, .loader.show { display: flex; }
   <div><p class="hud__lb">SCORE</p><p class="hud__score" id="score">0</p><p class="hud__sub" id="sub"></p></div>
   <div class="hud__right"><div class="lives" id="lives" aria-label="남은 기회"><i></i><i></i><i></i></div><button class="pbtn" id="pauseBtn" type="button">PAUSE</button></div>
 </div>
+
+<!-- 입장 안내 -->
+<section class="scr" id="introScr" hidden>
+  <div class="card card--intro">
+    <span class="pill">EGG LAND · 입장 안내</span>
+    <h1>포트폴리오 옆,<br>작은 놀이터</h1>
+    <p class="lead">포트폴리오를 보러 와 준 사람들이 잠깐 쉬어 갈 곳이 있었으면 했어요. 그래서 일과는 상관없는 미니게임 세 개를 따로 만들었어요.</p>
+    <ol class="how">
+      <li><span class="en">01</span><div><b>기획</b><p>포트폴리오와 같은 무드(흰 바탕 · 차콜 · 노른자), 닉네임과 랭킹을 조건으로 먼저 정했어요.</p></div></li>
+      <li><span class="en">02</span><div><b>AI로 구현</b><p>조건을 Claude Code에 주고 HTML · CSS · JS로 만들었어요.</p></div></li>
+      <li><span class="en">03</span><div><b>직접 검토</b><p>직접 플레이하며 어색한 곳을 짚어 고쳤어요. 입장 로딩이 두 번 뜨던 전환도 그렇게 다듬었어요.</p></div></li>
+    </ol>
+    <button class="btn" id="introGo" type="button">입장하기</button>
+    <p class="hint">기록은 지금 쓰는 브라우저에 저장돼요.</p>
+  </div>
+</section>
 
 <!-- 닉네임 -->
 <section class="scr" id="nickScr" hidden>
@@ -180,8 +205,8 @@ html.arrive .loader, .loader.show { display: flex; }
 <!-- 허브 -->
 <section class="scr" id="hubScr" hidden>
   <div class="hub">
-    <span class="pill">지인 전용 놀이터</span>
-    <h1>김유란의 놀이터</h1>
+    <span class="pill">미니게임 세 개 · 랭킹</span>
+    <h1>EGG LAND</h1>
     <p class="lead" id="hubLead">미니게임 세 개, 기록은 모두 랭킹에 남아요.</p>
     <div class="games" id="games"></div>
   </div>
@@ -216,20 +241,7 @@ html.arrive .loader, .loader.show { display: flex; }
   </div>
 </section>
 
-<div class="gate" id="gate" hidden>
-  <div class="card" role="dialog" aria-modal="true" aria-labelledby="g-t">
-    <p class="en-t" style="margin-top:0">PLAYGROUND</p>
-    <h1 id="g-t" style="font-size:24px;margin-top:10px">지인 전용 놀이터</h1>
-    <p class="lead" style="margin-top:8px">비밀번호 네 자리를 입력하면 들어갈 수 있어요.</p>
-    <form id="gform" novalidate>
-      <div class="pin" id="pin"><span></span><span></span><span></span><span></span><input id="pinIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="비밀번호 네 자리"></div>
-      <p class="gerr" id="gerr" role="alert"></p>
-      <button type="submit" class="btn" style="margin-top:6px">입장하기</button>
-    </form>
-  </div>
-</div>
-
-<div class="loader" id="loader" role="status" aria-label="불러오는 중"><div class="dots"><i></i><i></i><i></i><i></i><i></i></div><p>김유란의 놀이터</p></div>
+<div class="loader" id="loader" role="status" aria-label="불러오는 중"><div class="dots"><i></i><i></i><i></i><i></i><i></i></div><p>EGG LAND</p></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="rank-config.js"></script>
@@ -359,7 +371,7 @@ html.arrive .loader, .loader.show { display: flex; }
   }
 
   /* ================= 화면 전환 ================= */
-  var SCREENS = ['nickScr', 'hubScr', 'readyScr', 'overScr'];
+  var SCREENS = ['introScr', 'nickScr', 'hubScr', 'readyScr', 'overScr'];
   function show(id) { SCREENS.forEach(function (s) { var el = $(s); var on = s === id; el.hidden = !on; el.classList.remove('in'); if (on) { void el.offsetWidth; el.classList.add('in'); el.scrollTop = 0; } }); }
   function hideAll() { SCREENS.forEach(function (s) { $(s).hidden = true; }); }
   function toast(m) { var e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 2400); }
@@ -389,36 +401,20 @@ html.arrive .loader, .loader.show { display: flex; }
   }
 
   /* ================= 입장 ================= */
-  var HASH = 'd2967f9c27227eca434ed735fbdee3743864f8578e9204429c351bab91a67b2f';
   function sha(t) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return [].map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
-  function firstScreen() { paintNick(); if (!nick) { show('nickScr'); setTimeout(function () { $('nickIn').focus(); }, 80); } else toHub(); }
+  function afterIntro() { if (!nick) { show('nickScr'); setTimeout(function () { $('nickIn').focus(); }, 80); } else toHub(); }
+  function firstScreen() { paintNick(); var seen = false; try { seen = sessionStorage.getItem('egg-intro') === '1'; } catch (e) {} if (!seen) { S = 'intro'; show('introScr'); } else afterIntro(); }
+  $('introGo').addEventListener('click', function () { try { sessionStorage.setItem('egg-intro', '1'); } catch (e) {} afterIntro(); });
   function enter() {
     // 포트폴리오에서 이어받은 로더 → 점과 글자가 위로 사라지고 → 흰 화면이 걷히며 첫 화면이 떠오름
-    var ld = $('loader'); ld.classList.add('show'); $('gate').hidden = true;
+    var ld = $('loader'); ld.classList.add('show');
     var arrive = false; try { arrive = sessionStorage.getItem('yolk-play-arrive') === '1'; sessionStorage.removeItem('yolk-play-arrive'); } catch (e) {}
     setTimeout(function () {
       ld.classList.add('leaving');
       setTimeout(function () { firstScreen(); ld.classList.add('done'); setTimeout(function () { ld.classList.remove('show', 'leaving'); document.documentElement.classList.remove('arrive'); }, 480); }, 420);
     }, arrive ? 650 : 1100);
   }
-  var ok = false; try { ok = sessionStorage.getItem('yolk-play') === '1'; } catch (e) {}
-  if (ok) enter();
-  else {
-    $('gate').hidden = false;
-    var inp = $('pinIn'), boxes = $('pin').querySelectorAll('span');
-    var paint = function () { var v = inp.value; [].forEach.call(boxes, function (b, i) { b.textContent = v[i] ? '●' : ''; b.classList.toggle('on', !!v[i]); b.classList.toggle('cur', i === v.length); }); };
-    var check = function () {
-      if (inp.value.length < 4) { $('gerr').textContent = '네 자리를 모두 입력해 주세요.'; return; }
-      sha('yolk-play:' + inp.value).then(function (h) {
-        if (h !== HASH) { $('gerr').textContent = '비밀번호가 달라요. 다시 입력해 주세요.'; var p = $('pin'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); inp.value = ''; paint(); inp.focus(); return; }
-        try { sessionStorage.setItem('yolk-play', '1'); } catch (e) {}
-        inp.blur(); enter();
-      });
-    };
-    inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(0, 4); $('gerr').textContent = ''; paint(); if (inp.value.length === 4) check(); });
-    $('gform').addEventListener('submit', function (e) { e.preventDefault(); check(); });
-    paint(); setTimeout(function () { inp.focus(); }, 50);
-  }
+  enter();
   $('backLink').addEventListener('click', function () { try { sessionStorage.setItem('yolk-nav', '1'); } catch (e) {} });
 
   /* 닉네임 */
@@ -624,7 +620,7 @@ html.arrive .loader, .loader.show { display: flex; }
   $('games').addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) ready(b.dataset.go); });
   $('share').onclick = function () {
     var url = location.origin + location.pathname.replace(/play\/.*$/, '');
-    var txt = '김유란 놀이터 ‘' + GAMES[G].name + '’에서 ' + score + GAMES[G].unit + ' 기록했어! 이겨 볼래? (비밀번호는 나한테 물어봐)';
+    var txt = 'EGG LAND ‘' + GAMES[G].name + '’에서 ' + score + GAMES[G].unit + ' 기록했어! 이겨 볼래?';
     if (navigator.share) navigator.share({ title: GAMES[G].name, text: txt, url: url }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(txt + '\n' + url).then(function () { toast('메시지를 복사했어요. 친구에게 붙여넣어 보내 주세요.'); }, function () { toast(url); });
   };
