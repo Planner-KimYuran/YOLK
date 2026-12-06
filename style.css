@@ -3479,3 +3479,21 @@ html.yb-docked .to-top { right: calc(var(--yb-dock, 458px) + 8px); }
 /* ===== v37 · 좌우 여백 두 배 — 모든 페이지 동일 (1920 = 160px · 1440 = 120px · 모바일 24px) ===== */
 :root { --gutter: clamp(24px, 8.4vw, 160px) !important; --max: 100vw !important; }
 @media (min-width: 1600px) { :root { --gutter: clamp(24px, 8.4vw, 160px) !important; --max: 100vw !important; } }
+
+/* ===== v38 · 위 · 아래 흰 여백 확보 — GNB를 아래로, 구역 위아래 여백 넓게 (1920 기준 GNB 96px) ===== */
+@media (min-width: 981px) { :root { --gnb-h: clamp(72px, 5vw, 96px) !important; } }
+.gnb__inner { height: var(--gnb-h) !important; padding-top: 0 !important; padding-bottom: 0 !important; align-items: center !important; }
+.gnb { height: var(--gnb-h); }
+/* 메인 · AI 구역: 위아래 여백 넓게 (한 화면 맞춤은 유지) */
+.home-fit #main > .sx:not(.sx--long) { padding-block: clamp(48px, 9vh, 128px) !important; }
+/* 상세 · 목록 · 문서 페이지 첫 여백 */
+.dx-top { padding-top: clamp(32px, 4vh, 56px); }
+.dx-top .d-nav { margin-top: clamp(8px, 2vh, 24px); }
+.cl-hero { padding-top: clamp(88px, 12vh, 160px) !important; }
+/* 메인 이력: 고정 프로필 위 · 아래 여유 */
+.doc--home .rs-grid { padding-top: 48px !important; }
+.doc--home .rs-side__in, .doc--rs .rs-side__in { top: calc(var(--gnb-h) + 48px) !important; }
+/* 푸터 아래 여백 */
+.ft { padding-bottom: clamp(48px, 7vh, 96px) !important; }
+.ft__bar { margin-top: clamp(56px, 8vh, 96px); padding-top: 24px; }
+.hero__scroll { bottom: clamp(48px, 7vh, 88px) !important; }
