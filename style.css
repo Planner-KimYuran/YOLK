@@ -3501,3 +3501,28 @@ html.yb-docked .to-top { right: calc(var(--yb-dock, 458px) + 8px); }
 :root { --gutter: clamp(24px, 10.4vw, 200px) !important; }
 @media (min-width: 1600px) { :root { --gutter: clamp(24px, 10.4vw, 200px) !important; } }
 @media (max-width: 600px) { :root { --gutter: 24px !important; } }
+
+/* ===== v40 · 자기소개서 레이아웃 새로 정리 (메인 이력 구역 · 자기소개서 페이지 공통) =====
+   장면마다: 왼쪽 260px에 번호 · 키워드 · 제목 / 오른쪽에 본문(한 줄 최대 760px) · 다짐 한 줄
+   흐리게 했다 진해지는 효과는 빼고, 처음부터 또렷하게 */
+.cl-intro, .rs-cl .cl-intro { max-width: 860px !important; margin: 32px 0 0 !important; padding: 0 0 40px; border-bottom: 1px solid #E6E6E6; font-size: var(--fs-lead) !important; line-height: 1.9 !important; color: #444 !important; }
+.cl-sec, .rs-cl .cl-sec { display: grid !important; grid-template-columns: minmax(0, 260px) minmax(0, 760px) !important; gap: 0 clamp(32px, 4vw, 80px) !important; align-items: start; padding: clamp(48px, 6vh, 72px) 0 !important; border-bottom: 1px solid #EEE; }
+.cl-sec:last-of-type { border-bottom: 0; }
+.cl-side, .rs-cl .cl-side { position: static !important; }
+.cl-no, .rs-cl .cl-no { font-size: 15px !important; font-weight: 600 !important; letter-spacing: .08em; color: #999 !important; line-height: 1.2; }
+.cl-key { margin-top: 10px !important; font-size: 13px !important; }
+.cl-key::after { display: none; }
+.cl-t, .rs-cl .cl-t { margin-top: 14px !important; font-size: var(--fs-h3) !important; font-weight: 600 !important; line-height: 1.45 !important; }
+.cl-body, .rs-cl .cl-body { border-top: 0 !important; padding-top: 0 !important; max-width: 760px; }
+.cl-p, .rs-cl .cl-p { color: #444 !important; font-size: var(--fs-body) !important; line-height: 1.95 !important; }
+.cl-p + .cl-p { margin-top: 22px !important; }
+.cl-p mark, .cl-intro mark { color: #222 !important; font-weight: 600; box-shadow: inset 0 -1px 0 #333 !important; }
+.cl-quote, .rs-cl .cl-quote { margin-top: 28px !important; padding: 16px 20px !important; border-left: 2px solid #333 !important; background: #F7F7F7; color: #333 !important; font-size: var(--fs-body) !important; font-weight: 600 !important; line-height: 1.75 !important; }
+.rs-cl .rs-h { margin-bottom: 0; }
+@media (max-width: 980px) { .cl-sec, .rs-cl .cl-sec { grid-template-columns: 1fr !important; } .cl-t { margin-bottom: 18px; } }
+
+/* ===== v40 · 모든 문장 줄바꿈 정렬 — 단어 단위로 끊고, 마지막 줄이 한 단어만 남지 않게 ===== */
+body { word-break: keep-all; overflow-wrap: break-word; }
+p, li, dd, dt, blockquote, figcaption, td, th, label, small { word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
+h1, h2, h3, h4, .sh__title, .sh__sub, .dx-hd__t, .dx-hd__s, .dx-n, .dx-bh, .cl-t, .cl-h1, .pcard__t, .card__t, .rs-pj h3, .vx-q { word-break: keep-all; text-wrap: balance; }
+a, code, pre, .rs-addr dd { overflow-wrap: anywhere; }
