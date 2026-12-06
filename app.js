@@ -416,7 +416,7 @@
     (function () {
       var root = document.documentElement, main = document.getElementById('main');
       if (!main || !(document.getElementById('home') || main.classList.contains('ax'))) return;
-      var secs = [].slice.call(main.querySelectorAll(':scope > .sx'));
+      var secs = [].slice.call(main.querySelectorAll(':scope > .sx:not(.sx--long)'));
       function fit() {
         var on = innerWidth >= 1024 && innerHeight >= 560;
         root.classList.toggle('home-fit', on);
@@ -939,7 +939,7 @@ document.addEventListener('click', function (e) {
   var STEPS = {
     home: [
       ['#home', '한 문장으로 나를 정의했어요', '‘판을 계획하고, 핵심만 남기는 노른자 같은 기획자’. 첫 화면엔 이 한 문장만 두어, 처음 보는 사람도 몇 초 안에 저를 기억하게 했어요.'],
-      ['#experience', '많이보다, 한눈에', '이력을 길게 늘어놓지 않고 한 화면에 담았어요. 많이 담기보다 핵심만 남기는 제 방식을 이력 구성 자체로 보여주고 싶었어요.'],
+      ['#experience', '이력서로 시작하기', '메인 첫 구역부터 이력서를 그대로 펼쳤어요. 왼쪽에는 제가 누구인지, 오른쪽에는 걸어온 순서대로 담았어요.'],
       ['#projects', '결과보다 판단의 과정', '프로젝트마다 ‘제가 찾은 핵심’ 한 줄과 원본 문서를 붙였어요. 예쁜 결과물보다 어떻게 판단했는지를 보여주는 기획자이고 싶어서요.'],
       ['#skills', '증거로 말하기', '할 줄 아는 것을 나열하지 않고, 실제로 어디에 썼는지로 연결했어요.'],
       ['#ai-intro', 'AI와 함께, 판단은 제가', '기획 문서는 직접 쓰고 구현은 AI와 함께했어요. 무엇을 맡기고 무엇을 지켰는지까지 저를 설명하는 일부라고 생각했어요.'],

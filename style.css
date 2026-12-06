@@ -3388,3 +3388,10 @@ button.ft__btn { font: inherit; cursor: pointer; }
 .xb__docs a:first-child { background: #333; border-color: #333; color: #fff; }
 .xb__docs a:hover { border-color: #BDBDBD; }
 .xb__docs a:first-child:hover { background: #444; }
+/* v28 · 메인 이력 구역 = 이력서 (화면보다 길어도 축소하지 않고 그대로 스크롤) */
+.sx.doc--home { padding-top: 0; padding-bottom: 0; min-height: 0; }
+.doc--home .rs-grid { padding-top: clamp(48px, 7vh, 88px); }
+.doc--home .rs-grid { padding-top: clamp(36px, 5vh, 64px); }
+.rs-addr div { grid-template-columns: 104px minmax(0, 1fr); }
+.rs-addr dt { letter-spacing: .1em; white-space: nowrap; }
+.rs-sec { padding-bottom: clamp(40px, 5vh, 56px); }
