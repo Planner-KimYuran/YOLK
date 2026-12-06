@@ -27,7 +27,7 @@
   function setActive(key) {
     $$('[data-nav]').forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('data-nav') === key ? 'true' : 'false'); });
   }
-  setActive(page === 'home' ? '' : page === 'ai' ? 'ai' : page === 'resume' ? 'resume' : page === 'cover' ? 'cover' : 'projects');
+  setActive(page === 'home' ? '' : page === 'ai' ? 'ai' : (page === 'resume' || page === 'cover') ? 'experience' : 'projects');
 
   /* 온보딩 로딩 — 노른자 점 5개 (페이지를 열거나 새로고침할 때마다) */
   var loader = document.getElementById('loader');
