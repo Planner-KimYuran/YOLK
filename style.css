@@ -3460,3 +3460,19 @@ html body > main, html body > footer, html body > .ft { transition: margin-right
 html.yb-docked .to-top { right: calc(var(--yb-dock, 458px) + 8px); }
 /* v34 · 이력서 이름 — 얇고 조금 작게 */
 .rs-name { margin-top: 0 !important; font-size: clamp(40px, 2.8vw, 54px) !important; font-weight: 400 !important; letter-spacing: -0.04em; }
+/* v35 · 메인 이력 — 전체를 오른쪽으로 조금, 왼쪽 · 아래 여백 확보 */
+.doc--home .rs-kw { display: none; }
+
+/* ===== v36 · 좌우 여백 통일 — 모든 페이지 · 상세페이지 내용이 GNB와 같은 좌우선(1920 기준 80px)에서 시작 · 끝 ===== */
+.rs-grid { padding-left: var(--gutter) !important; padding-right: var(--gutter) !important; column-gap: clamp(48px, 5vw, 112px) !important; }
+.doc--home .rs-main, .doc--rs .rs-main { max-width: none !important; padding-right: 0 !important; }
+.rs-main .cl-body, .rs-main .cl-intro { max-width: 980px; }
+.dx-top .d-cover--img, .dx-tiles, .dx-res, .d-body.dx-body, .dx-tabs ol { max-width: none !important; }
+.dx-tabs ol { justify-content: flex-start; }
+.dx-body .dsec__head { text-align: left !important; }
+.dx-body .dsec__lead { margin-left: 0 !important; }
+.dx-body .dx-bl, .dx-body .dsec p:not([class]) { max-width: 980px; }
+.dx-hd { max-width: none !important; text-align: left !important; margin-left: 0 !important; }
+.dx-hd__t { max-width: 1100px; }
+.cl-wrap { max-width: none !important; } .cl-intro { margin-left: 0 !important; max-width: 980px; } .cl-body { max-width: 1100px; }
+.dx-top .d-cover--img img { max-height: 72vh; width: 100%; object-fit: cover; }
