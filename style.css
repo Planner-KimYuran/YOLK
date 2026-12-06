@@ -3453,3 +3453,8 @@ html body #main > #experience.doc--home { padding-top: 0 !important; padding-bot
 .doc--home .rs-main, .doc--rs .rs-main { max-width: 1120px; padding-right: clamp(0px, 3vw, 64px); }
 .doc--home .rs-sec, .doc--rs .rs-sec { padding-bottom: clamp(56px, 7vh, 88px); }
 .doc--home .rs-cl { padding-bottom: clamp(96px, 12vh, 140px); }
+
+/* v33 · 노른자 봇 — 열리면 페이지가 창 폭만큼 비켜서 겹치지 않음 (데스크톱 1100px 이상) */
+html.yb-docked body > *:not(.yb):not(.gnb):not(.loader):not(.pdf):not(.modal) { margin-right: var(--yb-dock, 458px); transition: margin-right .35s cubic-bezier(.2,.7,.2,1); }
+html body > main, html body > footer, html body > .ft { transition: margin-right .35s cubic-bezier(.2,.7,.2,1); }
+html.yb-docked .to-top { right: calc(var(--yb-dock, 458px) + 8px); }

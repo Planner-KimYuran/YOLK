@@ -408,11 +408,23 @@
   }
 
   function open() {
-    panel.hidden = false; root.classList.add('is-open'); launch.setAttribute('aria-expanded', 'true');
+    panel.hidden = false; root.classList.add('is-open'); launch.setAttribute('aria-expanded', 'true'); dock(true);
     if (!started) { started = true; addBot(byId.hi.a, function () { showChips(START); }); }
     setTimeout(function () { if (window.matchMedia('(min-width: 641px)').matches) input.focus(); }, 60);
   }
-  function close() { panel.hidden = true; root.classList.remove('is-open'); launch.setAttribute('aria-expanded', 'false'); launch.focus(); }
+  function close() { panel.hidden = true; root.classList.remove('is-open'); launch.setAttribute('aria-expanded', 'false'); dock(false); launch.focus(); }
+  /* 데스크톱에서는 창이 내용을 덮지 않도록, 페이지를 창 폭만큼 왼쪽으로 비켜 줌 */
+  var dro = null;
+  function dock(on) {
+    var de = document.documentElement;
+    function apply() { var w = panel.getBoundingClientRect().width; de.style.setProperty('--yb-dock', Math.round(w + 48) + 'px'); }
+    if (on && innerWidth >= 1100) {
+      apply(); de.classList.add('yb-docked');
+      if (!dro && window.ResizeObserver) { dro = new ResizeObserver(function () { if (de.classList.contains('yb-docked')) apply(); }); dro.observe(panel); }
+    } else { de.classList.remove('yb-docked'); }
+    setTimeout(function () { dispatchEvent(new Event('resize')); }, 380);
+  }
+  addEventListener('resize', function () { if (!panel.hidden) { var de = document.documentElement; if (innerWidth < 1100) de.classList.remove('yb-docked'); else de.classList.add('yb-docked'); } });
 
   launch.addEventListener('click', function () { panel.hidden ? open() : close(); });
   root.querySelector('.yb-close').addEventListener('click', close);
