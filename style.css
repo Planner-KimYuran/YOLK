@@ -3497,3 +3497,7 @@ html.yb-docked .to-top { right: calc(var(--yb-dock, 458px) + 8px); }
 .ft { padding-bottom: clamp(48px, 7vh, 96px) !important; }
 .ft__bar { margin-top: clamp(56px, 8vh, 96px); padding-top: 24px; }
 .hero__scroll { bottom: clamp(48px, 7vh, 88px) !important; }
+/* v39 · 좌우 여백 조금 더 (1920 = 200px · 1440 = 150px) */
+:root { --gutter: clamp(24px, 10.4vw, 200px) !important; }
+@media (min-width: 1600px) { :root { --gutter: clamp(24px, 10.4vw, 200px) !important; } }
+@media (max-width: 600px) { :root { --gutter: 24px !important; } }
