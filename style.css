@@ -3458,3 +3458,5 @@ html body #main > #experience.doc--home { padding-top: 0 !important; padding-bot
 html.yb-docked body > *:not(.yb):not(.gnb):not(.loader):not(.pdf):not(.modal) { margin-right: var(--yb-dock, 458px); transition: margin-right .35s cubic-bezier(.2,.7,.2,1); }
 html body > main, html body > footer, html body > .ft { transition: margin-right .35s cubic-bezier(.2,.7,.2,1); }
 html.yb-docked .to-top { right: calc(var(--yb-dock, 458px) + 8px); }
+/* v34 · 이력서 이름 — 얇고 조금 작게 */
+.rs-name { margin-top: 0 !important; font-size: clamp(40px, 2.8vw, 54px) !important; font-weight: 400 !important; letter-spacing: -0.04em; }
