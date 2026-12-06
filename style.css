@@ -3476,3 +3476,6 @@ html.yb-docked .to-top { right: calc(var(--yb-dock, 458px) + 8px); }
 .dx-hd__t { max-width: 1100px; }
 .cl-wrap { max-width: none !important; } .cl-intro { margin-left: 0 !important; max-width: 980px; } .cl-body { max-width: 1100px; }
 .dx-top .d-cover--img img { max-height: 72vh; width: 100%; object-fit: cover; }
+/* ===== v37 · 좌우 여백 두 배 — 모든 페이지 동일 (1920 = 160px · 1440 = 120px · 모바일 24px) ===== */
+:root { --gutter: clamp(24px, 8.4vw, 160px) !important; --max: 100vw !important; }
+@media (min-width: 1600px) { :root { --gutter: clamp(24px, 8.4vw, 160px) !important; --max: 100vw !important; } }
