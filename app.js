@@ -1020,3 +1020,22 @@ document.addEventListener('click', function (e) {
   }
   addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read();
 })();
+
+/* 이력서 — 오른쪽 본문의 시작선을 왼쪽 프로필 사진 윗선에 맞춤 */
+(function () {
+  var grids = [].slice.call(document.querySelectorAll('.rs-grid')); if (!grids.length) return;
+  function align() {
+    grids.forEach(function (g) {
+      var side = g.querySelector('.rs-side__in'), photo = g.querySelector('.rs-photo'), main = g.querySelector('.rs-main');
+      if (!side || !photo || !main) return;
+      if (innerWidth <= 980) { main.style.paddingTop = ''; return; }
+      var off = photo.getBoundingClientRect().top - side.getBoundingClientRect().top;
+      var head = main.querySelector('.rs-h'), lift = 0;
+      if (head) { var hb = head.getBoundingClientRect(), fs = parseFloat(getComputedStyle(head.querySelector('.en') || head).fontSize) || 0; lift = Math.max(0, (parseFloat(getComputedStyle(head.querySelector('.en') || head).lineHeight) - fs) / 2) || 0; }
+      main.style.paddingTop = Math.max(0, Math.round(off - lift)) + 'px';
+    });
+  }
+  align(); addEventListener('resize', align); addEventListener('load', align);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);
+  [].forEach.call(document.querySelectorAll('.rs-photo img'), function (im) { if (!im.complete) im.addEventListener('load', align); });
+})();
