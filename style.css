@@ -3564,3 +3564,18 @@ a, code, pre, .rs-addr dd { overflow-wrap: anywhere; }
 .ax-flow__row > div { border-left: 0 !important; }
 .ax-flow__row--head > div, .ax-flow__row--out > div { border-bottom: 0 !important; }
 .ax-flow__row--me > div { border-bottom: 1px solid #F0F0F0 !important; }
+
+/* ===== v42 — 이력서 · 자기소개서: 파트별 한 화면 ===== */
+@media (min-width: 1024px) {
+  html body #main > #experience.doc--home .rs-grid { padding-top: 0 !important; }
+  #experience.doc--home .rs-side__in { margin-top: 48px; }
+  #experience.doc--home .rs-main > .rs-sec:not(.rs-cl),
+  #experience.doc--home .rs-clhead,
+  #experience.doc--home .cl-sec {
+    box-sizing: border-box; min-height: calc(100vh - var(--gnb-h));
+    padding-top: var(--rs-pt, 96px) !important; padding-bottom: 96px !important; margin: 0 !important;
+  }
+  #experience.doc--home .rs-cl { padding: 0 !important; margin: 0 !important; }
+  #experience.doc--home .rs-clhead .cl-intro { margin-bottom: 0; }
+  #experience.doc--home .rs-cl > .doc-acts { padding-bottom: 120px; }
+}

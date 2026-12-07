@@ -424,7 +424,12 @@
       function targets() {
         var list = [].slice.call(main.querySelectorAll(':scope > .sx, :scope > .hx')).filter(function (s) { return !s.hidden && s.offsetHeight > 0; });
         var f = document.querySelector('.footer, .ft'); if (f) list.push(f);
-        return list.map(function (el, i) { return Math.min(maxY(), i === 0 ? 0 : Math.round(el.getBoundingClientRect().top + scrollY - gnbH())); });
+        /* 이력서 · 자기소개서: 파트마다 한 번씩 멈춤 */
+        var parts = [].slice.call(main.querySelectorAll('#experience.doc--home .rs-main > .rs-sec:not(:first-child):not(.rs-cl), #experience.doc--home .rs-clhead, #experience.doc--home .cl-sec'));
+        var ys = list.map(function (el, i) { return i === 0 ? 0 : Math.round(el.getBoundingClientRect().top + scrollY - gnbH()); })
+          .concat(parts.map(function (el) { return Math.round(el.getBoundingClientRect().top + scrollY - gnbH()); }));
+        ys = ys.map(function (y) { return Math.min(maxY(), y); }).sort(function (a, b) { return a - b; });
+        return ys.filter(function (y, n) { return n === 0 || y - ys[n - 1] > 8; });
       }
       function tick(now) {
         var dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now;
@@ -453,7 +458,7 @@
         var T = targets(), y = anim ? target : scrollY, i = 0;
         T.forEach(function (t, n) { if (t <= y + 4) i = n; });
         var curTop = T[i], next = T[i + 1], curEnd = next != null ? next : maxY(), vh = innerHeight - gnbH();
-        var tall = curEnd - curTop > vh + 4, chunk = Math.round(vh * 0.8);
+        var tall = curEnd - curTop > vh + 100, chunk = Math.round(vh * 0.8);
         if (dir > 0) {
           /* 긴 구역 안: 화면의 80%씩 부드럽게, 구역 끝에서는 끝선에 딱 맞춰 멈춤 */
           if (tall && y < curEnd - vh - 4) { var nx = curTop + (Math.floor((y - curTop + 4) / chunk) + 1) * chunk, ls = curEnd - vh; go(nx > ls - chunk * 0.3 ? ls : nx); return true; }
@@ -1032,6 +1037,8 @@ document.addEventListener('click', function (e) {
       var off = photo.getBoundingClientRect().top - side.getBoundingClientRect().top;
       var head = main.querySelector('.rs-h'), lift = 0;
       if (head) { var hb = head.getBoundingClientRect(), fs = parseFloat(getComputedStyle(head.querySelector('.en') || head).fontSize) || 0; lift = Math.max(0, (parseFloat(getComputedStyle(head.querySelector('.en') || head).lineHeight) - fs) / 2) || 0; }
+      if (g.closest('.doc--home') && innerWidth >= 1024) { main.style.paddingTop = '0px'; g.style.setProperty('--rs-pt', Math.max(0, Math.round(48 + off - lift)) + 'px'); return; }
+      g.style.removeProperty('--rs-pt');
       main.style.paddingTop = Math.max(0, Math.round(off - lift)) + 'px';
     });
   }
