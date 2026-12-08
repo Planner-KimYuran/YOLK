@@ -356,12 +356,12 @@ h2.h{font-size:56px;font-weight:600;line-height:1.28;letter-spacing:-.05em}
   /* ---------- presentation steps ---------- */
   var NOTES = [];
   var STEPS = [
-    { ch: 'INTRO', note: '김유란은 어떤 기획자일까요?', run: async function (id) {
+    { ch: 'INTRO', note: '그럼 실제 사이트를 보기 전에, 질문 하나로 시작하겠습니다. 김유란은 어떤 기획자일까요?', run: async function (id) {
       show('sc-intro'); $('#sc-intro').classList.remove('up'); hideSlogan(); $('#q').textContent = '';
       var t = '김유란은 어떤 기획자인가?'; await wait(700);
       for (var i = 0; i < t.length; i++) { if (!alive(id)) return; $('#q').textContent += t[i]; await wait(t[i] === ' ' ? 70 : 120); }
     } },
-    { ch: 'INTRO', note: '제 답은 한 문장입니다. 판을 계획하고, 핵심만 남기는, 노른자 같은 기획자.', run: async function (id) {
+    { ch: 'INTRO', note: '제 답은 이 한 문장입니다. 판을 계획하고, 핵심만 남기는, 노른자 같은 기획자.', run: async function (id) {
       show('sc-intro'); $('#q').textContent = '김유란은 어떤 기획자인가?';
       var k = $('#qkey'); k.classList.add('hit'); await wait(260); k.classList.remove('hit');
       $('#sc-intro').classList.add('up');
@@ -369,13 +369,13 @@ h2.h{font-size:56px;font-weight:600;line-height:1.28;letter-spacing:-.05em}
       for (var i = 0; i < ps.length; i++) { await wait(i ? 520 : 380); if (!alive(id)) return; ps[i].classList.add('in'); }
     } },
     { ch: 'CONCEPT · 노른자', note: '달걀은 겉모습만 보면 다 비슷합니다.', run: async function () { show('sc-egg'); $('#sc-egg').classList.remove('open'); } },
-    { ch: 'CONCEPT · 노른자', note: '깨 보면 흰자가 노른자를 감싸고 있죠. 제 포트폴리오도 이 순서로 읽힙니다. 첫인상은 달걀, 이력서와 자기소개서는 흰자, 프로젝트마다 찾은 핵심이 노른자입니다.', run: async function () { show('sc-egg'); await wait(100); $('#sc-egg').classList.add('open'); } },
-    { ch: 'CONCEPT · 키워드', note: '프로젝트에서 반복해 온 행동은 네 가지입니다. 판을 계획하고, 핵심을 짚고, 핵심만 남기고, 함께 꾸준히 합니다.', run: async function (id) {
+    { ch: 'CONCEPT · 노른자', note: '깨 보아야 그 안의 핵심이 보이죠. 첫인상은 달걀, 기록은 흰자, 핵심은 노른자입니다.', run: async function () { show('sc-egg'); await wait(100); $('#sc-egg').classList.add('open'); } },
+    { ch: 'CONCEPT · 키워드', note: '판을 계획하고, 핵심을 짚고, 핵심만 남기고, 함께 꾸준히 하는 네 가지 행동이 사이트 곳곳에 담겨 있습니다.', run: async function (id) {
       show('sc-kw'); var ks = document.querySelectorAll('#cloud span[data-k]'); ks.forEach(function (k) { k.classList.remove('on'); });
       await wait(700);
       for (var i = 0; i < ks.length; i++) { if (!alive(id)) return; ks[i].classList.add('on'); await wait(650); }
     } },
-    { ch: 'DEMO · 첫 화면', note: '이제 실제 사이트로 보겠습니다.', run: async function (id) {
+    { ch: 'DEMO · 첫 화면', note: '이제 실제 사이트입니다.', run: async function (id) {
       show('sc-site'); camReset(); curHide();
       var u = $('#urltxt'); u.textContent = '';
       $('#sc-site').classList.add('live');
@@ -389,7 +389,7 @@ h2.h{font-size:56px;font-weight:600;line-height:1.28;letter-spacing:-.05em}
         await loaded; await until(function () { var d = FD(); return d && !d.getElementById('loader'); }, 5000);
       } else { u.textContent = site; closeBot(); closeTour(); scrollTop(); }
     } },
-    { ch: 'DEMO · 첫 화면', note: '첫 화면에는 질문 하나와 답 한 문장만 두었습니다. 이력서와 자기소개서는 버튼 한 번으로 원본이 열립니다.', run: async function (id) {
+    { ch: 'DEMO · 첫 화면', note: '첫 화면에는 질문 하나와 답 한 문장만 두었습니다. 이력서와 자기소개서 원본은 버튼 한 번으로 열립니다.', run: async function (id) {
       await ensureHome(); curHide();
       await magnify(U(tight('.hx__q'), tight('#hx-title'), rectOf(nth('.docpair', 0)), rectOf(nth('.docpair', 1))), '첫인상 · 달걀', '질문 하나, 답 한 문장', '“김유란은 어떤 기획자인가?”에 슬로건으로 답하고, 이력서 · 자기소개서 원본은 버튼 한 번으로 엽니다.', { max: 1.5 });
     } },
@@ -423,7 +423,7 @@ h2.h{font-size:56px;font-weight:600;line-height:1.28;letter-spacing:-.05em}
       await wait(600); await until(function () { return !q('.yb-typing') && q('.yb-chips button'); }, 8000); await wait(400); if (!alive(id)) return;
       await magnify(U(rectOf(nth('.yb-msg--me', -1)), rectOf(nth('.yb-row', -1))), 'AI', 'AI와 판을 짜는 기획자', '정리와 구현은 AI가, 문제 정의와 판단, 검증은 제가 합니다.', { side: 'left', max: 1.5 });
     } },
-    { ch: 'DEMO · 프로젝트 상세', note: '프로젝트 상세는 핵심부터 보여 줍니다. 제목 아래에 핵심 해결 세 가지와 결과 숫자를 먼저 두었습니다.', run: async function (id) {
+    { ch: 'DEMO · 프로젝트 상세', note: '프로젝트 상세는 핵심부터 보여 줍니다. 제목 바로 아래에 핵심 해결 세 가지와 결과 숫자를 먼저 두었습니다.', run: async function (id) {
       await unmagnify();
       if (page() !== 'project.html?id=01') {
         await ensureHome(); closeBot(); await wait(400); closeTour();
@@ -435,12 +435,12 @@ h2.h{font-size:56px;font-weight:600;line-height:1.28;letter-spacing:-.05em}
       if (!alive(id)) return; closeTour(); await scrollTo('.dx-tiles', 260);
       await magnify(rectUnion('.dx-tiles', '.dx-res'), '상세 · 핵심부터', '핵심 해결 3, 결과 숫자', '과정은 그다음에. 제목 바로 아래에서 무엇을 풀었고 무엇이 달라졌는지 먼저 봅니다.', { max: 1.6 });
     } },
-    { ch: 'DEMO · 프로젝트 상세', note: 'HAELON에서 제가 찾은 핵심은 이것입니다. 대응이 늦어지는 원인은 탐지가 아니라, 관제사와 기장, 보안요원 사이의 소통 지연이었습니다.', run: async function (id) {
+    { ch: 'DEMO · 프로젝트 상세', note: 'HAELON에서 찾은 핵심은 이것입니다. 대응이 늦어지는 원인은 탐지가 아니라, 관제사와 기장, 보안요원 사이의 소통 지연이었습니다.', run: async function (id) {
       await unmagnify(); if (page() !== 'project.html?id=01') { try { sessionStorage.setItem('yolk-nav', '1'); } catch (e) {} await go('project.html?id=01'); }
       closeTour(); await scrollTo('#summary', 160); if (!alive(id)) return;
       await magnify(U(tight('#summary .dx-ey'), tight('#summary .dx-bh')), '노른자 · 핵심', '탐지가 아니라, 소통 지연', '겉으로 드러난 현상에서 진짜 문제를 찾는 것 — 노른자 같은 기획자가 하는 일입니다.', { max: 1.5 });
     } },
-    { ch: 'DEMO · AI 활용법', note: '그리고 AI 활용법 페이지입니다. 제 원칙은 AI에게 맡기지 않고, AI와 판을 짜는 것입니다.', run: async function (id) {
+    { ch: 'DEMO · AI 활용법', note: 'AI 활용법 페이지입니다. 제 원칙은 AI에게 맡기지 않고, AI와 판을 짜는 것입니다.', run: async function (id) {
       await unmagnify();
       if (page() !== 'ai.html') { try { sessionStorage.setItem('yolk-nav', '1'); } catch (e) {} await go('ai.html'); $('#urltxt').textContent = 'planner-kimyuran.github.io/YOLK/ai.html'; }
       closeTour(); scrollTop(); await wait(500); if (!alive(id)) return;
@@ -452,7 +452,7 @@ h2.h{font-size:56px;font-weight:600;line-height:1.28;letter-spacing:-.05em}
       closeTour(); await scrollTo('#ai-process', 60); if (!alive(id)) return;
       await magnify(rectOf('#ai-process .vx-stage') || rectOf('#ai-process .sh'), 'Plan · Ask · Build · Review', '처음과 끝은 제가', '기획(나) → 의견(AI) → 실행(AI) → 검토(나). 가운데는 AI에게 맡기고, 판단은 끝까지 제가 합니다.', { max: 1.6 });
     } },
-    { ch: 'THE LOOP', note: '이 사이트도 그렇게 만들었습니다. 14일 동안 122번, 한 번에 한 가지씩 고쳤고, 그 결과를 데스크톱 67, 모바일 25화면의 화면설계서로 정리했습니다.', run: async function (id) {
+    { ch: 'THE LOOP', note: '이 사이트도 그렇게, 14일 동안 122번, 한 번에 한 가지씩 고쳐 완성했습니다.', run: async function (id) {
       await unmagnify(); curHide(); show('sc-data', true); dataAnim(id);
     } },
     { ch: 'OUTRO', note: '판을 계획하고, 핵심만 남기는 노른자 같은 기획자, 김유란이었습니다. 감사합니다.', run: async function (id) {
