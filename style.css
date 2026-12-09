@@ -3610,3 +3610,76 @@ a, code, pre, .rs-addr dd { overflow-wrap: anywhere; }
   #experience.doc--home .rs-clhead { padding-top: clamp(16px, 2vh, 32px) !important; }
   #experience.doc--home .rs-cl > .doc-acts { margin-top: 0 !important; padding-bottom: 120px; }
 }
+
+/* ===== v47 · 상세페이지 — 케이스 스터디형 (가운데 한 단 · 챕터 · 요약 카드 · 0N-k 소단원) =====
+   상단: 제목 → 대표 이미지 → 문제 · 원인 → 핵심 해결 3 → 결과 숫자
+   챕터: 번호 · 제목 · 방법 칩 / 요약 카드(한 문장 + 소단원 목차) / 소단원(번호 · 이름 → 한 문장 → 내용) */
+#detail.cx .cx-w { width: min(1040px, calc(100% - 48px)); margin-inline: auto; }
+#detail.cx .cx-top { padding-top: clamp(24px, 3.5vh, 48px); }
+#detail.cx .cx-nav { display: flex; justify-content: space-between; align-items: center; font-size: 13px; letter-spacing: .08em; color: #999; }
+#detail.cx .cx-nav .tlink { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid #E3E3E3; border-radius: 99px; font-size: 14px; letter-spacing: 0; color: #333; text-decoration: none; }
+#detail.cx .cx-nav .tlink:hover { border-color: #BDBDBD; }
+#detail.cx .cx-hd { margin-top: clamp(36px, 5vh, 64px); text-align: center; }
+#detail.cx .cx-tags { font-size: 13px; color: #999; }
+#detail.cx .cx-t { max-width: 900px; margin: 14px auto 0; font-size: clamp(30px, 2.5vw, 46px); font-weight: 600; letter-spacing: -0.04em; line-height: 1.3; color: #333; word-break: keep-all; text-wrap: balance; }
+#detail.cx .cx-s { margin-top: 14px; font-size: clamp(16px, 1.05vw, 19px); color: #888; word-break: keep-all; }
+#detail.cx .cx-art { margin-top: clamp(28px, 4vh, 48px); aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #F2F2F0; }
+#detail.cx .cx-art .g-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+#detail.cx .cx-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#detail.cx .cx-pc { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+#detail.cx .cx-top .dx-tiles, #detail.cx .cx-top .dx-res { max-width: none !important; margin: 12px 0 0 !important; gap: 12px; }
+#detail.cx .dx-tile, #detail.cx .dx-card, #detail.cx .dx-res { border-radius: 12px !important; background: #F7F7F6 !important; }
+#detail.cx .dx-tile { padding: 22px 24px 24px; }
+#detail.cx .cx-pc .cx-pre { margin-top: 8px; }
+#detail.cx .cx-pc .dx-n b, #detail.cx .cx-sh b, #detail.cx .cx-st b { font-weight: 600; color: #333; }
+#detail.cx .cx-res .dx-res__i { padding: 22px 26px 24px; }
+/* 챕터 목차 (가운데 · 고정) */
+#detail.cx .cx-toc { margin-top: clamp(48px, 6vh, 80px) !important; }
+#detail.cx .cx-toc ol { justify-content: center !important; max-width: 1040px !important; margin: 0 auto; }
+#detail.cx .cx-toc a .en { margin-right: 6px; font-size: 11px; font-weight: 600; letter-spacing: .04em; opacity: .6; }
+/* 챕터 */
+#detail.cx .cx-body { padding-bottom: clamp(40px, 6vh, 80px); }
+#detail.cx .cx-ch { padding-top: clamp(80px, 10vh, 128px); scroll-margin-top: calc(var(--gnb-h) + 56px); }
+#detail.cx .cx-chh { text-align: center; }
+#detail.cx .cx-no { font-size: 13px; font-weight: 600; letter-spacing: .12em; color: #999; }
+#detail.cx .cx-cht { margin-top: 8px; font-size: clamp(28px, 2.1vw, 38px); font-weight: 600; letter-spacing: -0.04em; line-height: 1.3; color: #333; }
+#detail.cx .cx-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 18px; }
+#detail.cx .cx-chips .chip { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 1px solid #E5E5E5; border-radius: 99px; background: #fff; font-size: 13px; color: #666; }
+#detail.cx .cx-sum { margin-top: clamp(28px, 4vh, 40px); padding: 26px 30px 22px; border-radius: 12px; background: #F7F7F6; }
+#detail.cx .cx-k { font-size: 13px; color: #999; }
+#detail.cx .cx-st { margin-top: 8px; font-size: clamp(18px, 1.25vw, 22px); line-height: 1.6; letter-spacing: -0.02em; color: #555; word-break: keep-all; }
+#detail.cx .cx-ph { color: #999; }
+#detail.cx .cx-idx { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid #E6E6E4; }
+#detail.cx .cx-idx a { font-size: 14px; color: #777; text-decoration: none; transition: color .2s; }
+#detail.cx .cx-idx a:hover { color: #333; }
+#detail.cx .cx-idx .en { margin-right: 6px; font-size: 12px; font-weight: 600; color: #333; }
+/* 소단원 */
+#detail.cx .cx-sub { padding-top: clamp(48px, 6vh, 72px); scroll-margin-top: calc(var(--gnb-h) + 56px); }
+#detail.cx .cx-sk { display: flex; align-items: baseline; gap: 8px; font-size: 13px !important; color: #999; }
+#detail.cx .cx-sk .en { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: #333; }
+#detail.cx .cx-sk .dx-ey { margin: 0; font-size: 13px !important; color: #999; }
+#detail.cx .cx-sh { margin-top: 10px; font-size: clamp(20px, 1.45vw, 26px) !important; font-weight: 600 !important; letter-spacing: -0.03em; line-height: 1.45; color: #333; word-break: keep-all; text-wrap: balance; }
+#detail.cx .cx-sl { max-width: none; margin-top: 10px; font-size: var(--fs-body); line-height: 1.8; color: #666; }
+#detail.cx .cx-stack { display: grid; gap: clamp(24px, 2.4vw, 36px); margin-top: clamp(20px, 2.4vh, 28px); }
+#detail.cx .cx-stack > .dx-tiles { max-width: none !important; margin: 0 !important; gap: 12px; }
+#detail.cx .cx-info { margin-top: 0; gap: 12px; }
+#detail.cx .cx-stack .retro, #detail.cx .cx-stack .learned { border: 0 !important; border-radius: 12px; background: #F7F7F6 !important; padding: 24px 28px; }
+#detail.cx .cx-core .cp { margin-top: 14px; padding: 30px 34px !important; border: 0 !important; border-radius: 12px; background: #F7F7F6; text-align: left; }
+#detail.cx .cx-core .cp__line { font-size: clamp(22px, 1.7vw, 30px); }
+#detail.cx .pager { margin-top: clamp(80px, 10vh, 120px); }
+@media (max-width: 760px) {
+  #detail.cx .cx-pc { grid-template-columns: 1fr; }
+  #detail.cx .cx-sum { padding: 20px 20px 18px; }
+  #detail.cx .cx-idx { gap: 6px 14px; }
+  #detail.cx .cx-toc ol { justify-content: flex-start !important; }
+  #detail.cx .cx-core .cp { padding: 22px 20px !important; }
+}
+/* v48 · 이력서와 자기소개서 구분 — 자기소개서 앞에 문서가 바뀌는 머리줄(굵은 선 · DOCUMENT 02) */
+#experience .rs-cl.rs-sec { margin-top: clamp(56px, 8vh, 96px) !important; }
+#experience .rs-doc { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 16px; border-top: 2px solid #333; margin: 0 0 clamp(28px, 4vh, 44px); font-size: 13px; color: #999; }
+#experience .rs-doc .en { font-size: 12px; font-weight: 600; letter-spacing: .12em; color: #333; }
+/* v49 · 상세 — 강조 문장(callout)은 왼쪽 선 없이 옅은 면 카드로 · '바꾼 방향' 칸 글자가 배경에 묻히던 것 수정 */
+#detail.cx .b-callout { border: 0 !important; border-radius: 12px; background: #F7F7F6; padding: 26px 30px !important; }
+#detail.cx .b-callout p { max-width: none; font-size: clamp(20px, 1.5vw, 26px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.45; color: #333; }
+#detail.cx .b-callout span { font-size: 15px; color: #888; }
+.decision > div:last-child, .decision > div:last-child p { color: #333 !important; }

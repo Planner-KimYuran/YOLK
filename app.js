@@ -56,7 +56,7 @@
       if (t) {
         e.preventDefault();
         var g = document.querySelector('.gnb'); var gh = g ? g.getBoundingClientRect().height : 0;
-        window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - gh, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - Math.max(gh, parseFloat(getComputedStyle(t).scrollMarginTop) || 0), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         history.replaceState(null, '', url.hash);
         var burger = document.querySelector('.gnb__burger');
         if (burger && burger.getAttribute('aria-expanded') === 'true') burger.click();
@@ -675,34 +675,40 @@
     function head(no, title, lead) { return '<div class="dsec__head"><span class="dsec__no">' + no + '</span><h2 class="dsec__title">' + title + '</h2>' + (lead ? '<p class="dsec__lead">' + esc(lead) + '</p>' : '') + '</div>'; }
     function stats(arr) { return '<ul class="stats">' + arr.map(function (s) { return '<li><strong>' + esc(s[0]) + '</strong><span>' + esc(s[1]) + '</span></li>'; }).join('') + '</ul>'; }
 
-    /* ---------- 상단 (DETAIL-01) ---------- */
-    var coverHtml = (P.cover && P.cover.src)
-      ? '<figure class="d-cover d-cover--img"><button type="button" class="g-open" data-g="cover" aria-label="표지 크게 보기"><img src="' + esc(P.cover.src) + '" alt="' + esc(P.cardTitle) + ' 표지"></button></figure>'
-      : ph('PROJECT COVER / KEY VISUAL', P.cover).replace('class="ph"', 'class="ph d-cover"');
-    /* 상단 — 제목 · 대표 이미지 · 핵심 해결 3 · 결과 숫자 (가운데 정렬, 핵심만) */
-    var solCards = P.solution && P.solution.cards ? P.solution.cards.slice(0, 3) : [];
+    /* ---------- 상단 — 케이스 스터디형: 제목 · 대표 이미지 · 문제/원인 · 해결 3 · 결과 숫자 ---------- */
+    var bold = function (t) { return String(t || '').split(/('[^']+'|‘[^’]+’)/).map(function (x, i) { return i % 2 ? '<b>' + esc(x) + '</b>' : esc(x); }).join(''); };
+    var coreScene = (P.story || []).filter(function (x) { return x.kind === 'core'; })[0];
+    var cause = coreScene || P.coreProblem;
+    var tileHtml = function (t) { return '<div class="dx-tile"><p class="dx-k">' + esc(t.k) + '</p>' + (t.pre ? '<p class="dx-t cx-pre">' + esc(t.pre) + '</p>' : '') + (t.n ? '<p class="dx-n">' + bold(t.n) + '</p>' : '') + (t.t ? '<p class="dx-t">' + esc(t.t) + '</p>' : '') + '</div>'; };
+    var pcTiles = [{ k: '문제', n: P.pao ? P.pao[0] : '' }, cause ? { k: '원인', pre: cause.phen, n: cause.core } : { k: '핵심', n: P.core }];
+    var solTiles = (P.solution && P.solution.cards ? P.solution.cards.slice(0, 3) : []).map(function (c, i) { return { k: '핵심 해결 ' + (i + 1), n: c[0], t: c[1] }; });
+    if (!solTiles.length && P.pao) solTiles = [{ k: '접근', t: P.pao[1] }, { k: '결과', t: P.pao[2] }];
     var resStats = P.result && P.result.stats ? P.result.stats.slice(0, 3) : [];
     var topHtml =
-      '<section class="d-top dx-top wrap" data-scene="OVERVIEW" aria-labelledby="d-title">' +
-        '<div class="d-nav"><a class="tlink" href="works.html" id="back-top">← 프로젝트 목록</a><span>PROJECT ' + two(idx + 1) + ' / ' + two(keys.length) + '</span></div>' +
-        '<header class="dx-hd"><p class="dx-hd__tags">' + P.tags.map(esc).join(' ') + '</p>' +
-          '<h1 class="dx-hd__t" id="d-title">' + esc(P.title) + '</h1>' +
-          (P.tagline ? '<p class="dx-hd__s">' + esc(P.tagline) + '</p>' : '') + '</header>' +
-        coverHtml +
-        (solCards.length ? '<div class="dx-tiles" style="--n:' + solCards.length + '">' + solCards.map(function (c, i) { return '<div class="dx-tile"><p class="dx-k">핵심 해결 ' + (i + 1) + '</p><p class="dx-n">' + esc(c[0]) + '</p><p class="dx-t">' + esc(c[1]) + '</p></div>'; }).join('') + '</div>' : '') +
-        (resStats.length ? '<div class="dx-res" style="--n:' + resStats.length + '">' + resStats.map(function (r) { return '<div class="dx-res__i"><p class="dx-k">' + esc(r[1]) + '</p><p class="dx-v">' + esc(r[0]) + '</p></div>'; }).join('') + '</div>' : '') +
-      '</section>';
-    /* 개요 — 프로젝트 요약 · 문제/접근/결과 · 프로젝트 정보 · 문서 */
-    var ovHtml = '<section class="dsec dx-ov" id="summary" data-scene="SUMMARY">' +
-      '<div class="dsec__head"><span class="dsec__no">00</span><h2 class="dsec__title">한눈에 보기</h2></div>' +
-      '<div class="dx-blk"><p class="dx-ey">프로젝트 요약</p><h3 class="dx-bh">' + esc(P.core) + '</h3><p class="dx-bl">' + esc(P.summary) + '</p></div>' +
-      '<div class="dx-tiles" style="--n:3">' + [['문제', P.pao[0]], ['접근', P.pao[1]], ['결과', P.pao[2]]].map(function (x) { return '<div class="dx-tile"><p class="dx-k">' + x[0] + '</p><p class="dx-t2">' + esc(x[1]) + '</p></div>'; }).join('') + '</div>' +
-      '<div class="dx-info">' +
-        '<div class="dx-card"><p class="dx-k">프로젝트 정보</p><dl>' +
-          '<div><dt>기간</dt><dd>' + esc(P.period) + '</dd></div><div><dt>팀</dt><dd>' + esc(P.team) + '</dd></div><div><dt>내 역할</dt><dd>' + esc(P.role) + '</dd></div>' +
-          (P.course ? '<div><dt>수업</dt><dd>' + esc(P.course) + '</dd></div>' : '') + '<div><dt>산출물</dt><dd>' + esc(P.deliverable) + '</dd></div></dl></div>' +
-        '<div class="dx-card"><p class="dx-k">원본 문서</p><div class="dx-docs d-docs">' + P.docs.filter(function (d) { return d.file; }).map(function (d, i) { return '<span class="d-doc">' + pdfBtn(P, d, 'btn' + (i ? ' btn--line' : '')) + '</span>'; }).join('') + '</div></div>' +
+      '<section class="cx-top" data-scene="OVERVIEW" aria-labelledby="d-title"><div class="cx-w">' +
+        '<div class="d-nav cx-nav"><a class="tlink" href="works.html" id="back-top">← 프로젝트 목록</a><span class="en">PROJECT ' + two(idx + 1) + ' / ' + two(keys.length) + '</span></div>' +
+        '<header class="cx-hd"><p class="cx-tags">' + P.tags.map(esc).join(' ') + '</p>' +
+          '<h1 class="cx-t" id="d-title">' + esc(P.title) + '</h1>' +
+          (P.tagline ? '<p class="cx-s">' + esc(P.tagline) + '</p>' : '') + '</header>' +
+        ((P.cover && P.cover.src) ? '<figure class="cx-art"><button type="button" class="g-open" data-g="cover" aria-label="표지 크게 보기"><img src="' + esc(P.cover.src) + '" alt="' + esc(P.cardTitle) + ' 표지"></button></figure>' : '') +
+        '<div class="cx-pc">' + pcTiles.map(tileHtml).join('') + '</div>' +
+        (solTiles.length ? '<div class="dx-tiles cx-sol" style="--n:' + solTiles.length + '">' + solTiles.map(tileHtml).join('') + '</div>' : '') +
+        (resStats.length ? '<div class="dx-res cx-res" style="--n:' + resStats.length + '">' + resStats.map(function (r) { return '<div class="dx-res__i"><p class="dx-k">' + esc(r[1]) + '</p><p class="dx-v">' + esc(r[0]) + '</p></div>'; }).join('') + '</div>' : '') +
       '</div></section>';
+    /* 01-1 프로젝트 요약 — 핵심 한 줄 · 요약 · 문제/접근/결과 · 프로젝트 정보 · 원본 문서 */
+    function summarySub(label) {
+      return '<section class="cx-sub" id="summary">' + label +
+        '<h3 class="cx-sh dx-bh">' + bold(P.core) + '</h3>' + (P.summary ? '<p class="cx-sl dx-bl">' + esc(P.summary) + '</p>' : '') +
+        '<div class="cx-stack">' +
+          (P.pao ? '<div class="dx-tiles cx-pao" style="--n:3">' + [['문제', P.pao[0]], ['접근', P.pao[1]], ['결과', P.pao[2]]].map(function (x) { return '<div class="dx-tile"><p class="dx-k">' + x[0] + '</p><p class="dx-t2">' + esc(x[1]) + '</p></div>'; }).join('') + '</div>' : '') +
+          '<div class="dx-info cx-info">' +
+            '<div class="dx-card"><p class="dx-k">프로젝트 정보</p><dl>' +
+              '<div><dt>기간</dt><dd>' + esc(P.period) + '</dd></div><div><dt>팀</dt><dd>' + esc(P.team) + '</dd></div><div><dt>내 역할</dt><dd>' + esc(P.role) + '</dd></div>' +
+              (P.course ? '<div><dt>수업</dt><dd>' + esc(P.course) + '</dd></div>' : '') + '<div><dt>산출물</dt><dd>' + esc(P.deliverable) + '</dd></div></dl></div>' +
+            '<div class="dx-card"><p class="dx-k">원본 문서</p><div class="dx-docs d-docs">' + P.docs.filter(function (d) { return d.file; }).map(function (d, i) { return '<span class="d-doc">' + pdfBtn(P, d, 'btn' + (i ? ' btn--line' : '')) + '</span>'; }).join('') + '</div></div>' +
+          '</div>' +
+        '</div></section>';
+    }
 
     /* ---------- 장면형 본문 (story 데이터가 있는 프로젝트) ---------- */
     var gallery = [];
@@ -768,60 +774,51 @@
       }
       return '';
     }
-    var sections;
-    if (P.story) {
-      sections = P.story.map(function (sc, i) {
-        var no = two(i + 1);
-        if (sc.kind === 'core') return { id: sc.id, name: sc.name, html: '<section class="dsec" id="' + sc.id + '" data-scene="' + sc.name.toUpperCase() + '"><div class="cp"><p class="cp__label"><i class="dot" aria-hidden="true"></i>' + no + ' · CORE PROBLEM</p>' +
-          '<h2 class="cp__line"><s>' + esc(sc.phen) + '</s><span class="arr" aria-hidden="true">→</span>' + esc(sc.core) + '</h2><p class="cp__next">' + esc(sc.next) + '</p>' +
-          '<p class="cp__go">↓ ' + two(i + 2) + ' ' + esc(P.story[i + 1] ? P.story[i + 1].name : '') + '으로 이어짐</p></div></section>' };
-        /* 간결하게: 핵심(첫 블록 · 숫자 · 강조 · 이미지 · 체험)은 바로 보이고, 표 · 긴 설명 같은 근거는 '자세히 보기' 안으로 */
-        var KEEP = { visual: 1, gallery: 1, video: 1, proto: 1, kpi: 1, versus: 1, stats: 1, callout: 1, learned: 1, vibe: 1 };
-        var prim = [], more = [];
-        sc.blocks.forEach(function (b, bi) { (bi === 0 || KEEP[b.t] ? prim : more).push(b); });
-        if (more.length === 1 && more[0].t === 'chips') { prim.push(more[0]); more = []; }
-        return { id: sc.id, name: sc.name, html: '<section class="dsec" id="' + sc.id + '" data-scene="' + sc.name.toUpperCase() + '">' + head(no, sc.title, sc.lead) +
-          '<div class="dsec__content dsec__stack">' + prim.map(block).join('') +
-          (more.length ? '<details class="dmore"><summary><span class="dmore__t">근거 · 과정 자세히 보기</span><span class="dmore__n">' + more.length + '</span><i aria-hidden="true"></i></summary><div class="dsec__stack dmore__body">' + more.map(block).join('') + '</div></details>' : '') +
-          '</div></section>' };
+    /* ---------- 본문 — 챕터(개요 → 문제 정의 → 해결 설계 → … → 결과 · 회고)마다: 번호 · 제목 · 방법 칩 / 요약 카드 / 0N-k 소단원 ---------- */
+    var byId = {}; (P.story || []).forEach(function (x) { byId[x.id] = x; });
+    var chs = (P.chapters || [{ name: '프로젝트 개요', scenes: ['summary'] }].concat((P.story || []).map(function (x) { return { name: x.name, scenes: [x.id] }; })))
+      .map(function (c) { return { name: c.name, scenes: c.scenes.filter(function (id) { return id === 'summary' || byId[id]; }) }; });
+    var used = {}; chs.forEach(function (c) { c.scenes.forEach(function (id) { used[id] = 1; }); });
+    (P.story || []).forEach(function (x) { if (!used[x.id]) chs[chs.length - 1].scenes.push(x.id); });
+    chs = chs.filter(function (c) { return c.scenes.length; });
+    var plain = function (t) { var d = document.createElement('div'); d.innerHTML = String(t || ''); return d.textContent; };
+    var subName = function (x) { var t = plain(x.title); return x.kind === 'core' ? '핵심 문제' : (/[가-힣]/.test(t) ? t : x.name); };
+    var chapterHtml = chs.map(function (c, ci) {
+      var no = two(ci + 1), chips = [], subs = [];
+      c.scenes.forEach(function (id, k) {
+        var label = function (nm) { return '<p class="cx-sk"><span class="en">' + no + '-' + (k + 1) + '</span><span class="' + (id === 'summary' ? 'dx-ey' : 'cx-skn') + '">' + esc(nm) + '</span></p>'; };
+        if (id === 'summary') { subs.push({ id: 'summary', nm: '프로젝트 요약', html: summarySub(label('프로젝트 요약')) }); return; }
+        var x = byId[id];
+        if (x.kind === 'core') {
+          subs.push({ id: x.id, nm: subName(x), html: '<section class="cx-sub cx-core" id="' + x.id + '">' + label(subName(x)) +
+            '<div class="cp"><p class="cp__label"><i class="dot" aria-hidden="true"></i>CORE PROBLEM</p><h3 class="cp__line"><s>' + esc(x.phen) + '</s><span class="arr" aria-hidden="true">→</span>' + esc(x.core) + '</h3><p class="cp__next">' + esc(x.next) + '</p></div></section>' });
+          return;
+        }
+        var blocks = (x.blocks || []).filter(function (bk) { if (bk.t === 'chips') { bk.items.forEach(function (m) { if (chips.indexOf(m) < 0) chips.push(m); }); return false; } return true; });
+        subs.push({ id: x.id, nm: subName(x), html: '<section class="cx-sub" id="' + x.id + '" data-name="' + esc(x.name) + '">' + label(subName(x)) +
+          (x.lead ? '<h3 class="cx-sh">' + bold(x.lead) + '</h3>' : '') +
+          (blocks.length ? '<div class="cx-stack dsec__stack">' + blocks.map(block).join('') + '</div>' : '') + '</section>' });
       });
-    } else {
-      var r = P.research, s = P.solution;
-      sections = [
-        { id: 'bg', name: 'Background', html: '<section class="dsec" id="bg" data-scene="BACKGROUND">' + head('01', 'Background', P.background.lead) +
-          '<div class="dsec__content bg-grid"><div class="bg-text">' + P.background.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' + stats(P.background.stats) + '</div></section>' },
-        { id: 'research', name: 'Research', html: '<section class="dsec" id="research" data-scene="RESEARCH">' + head('02', 'Research &amp; Insight', r.lead) +
-          '<div class="dsec__content"><div class="methods">' + r.methods.map(function (m) { return '<span class="chip">' + esc(m) + '</span>'; }).join('') + '</div>' +
-          '<div class="r-grid"><div class="r-visual">' + visual(r.visual) + '</div>' +
-          '<figure class="quote"><small>' + esc(r.quote.label) + '</small><blockquote>“' + esc(r.quote.text) + '”</blockquote><cite>— ' + esc(r.quote.by) + '</cite></figure></div>' +
-          '<div class="findings">' + r.findings.map(function (f, i) { return '<div class="finding"><small>FINDING ' + two(i + 1) + '</small><p>' + esc(f) + '</p></div>'; }).join('') + '</div></div></section>' },
-        { id: 'core', name: 'Core Problem', html: '<section class="dsec" id="core" data-scene="CORE PROBLEM"><div class="cp"><p class="cp__label"><i class="dot" aria-hidden="true"></i>03 · CORE PROBLEM</p>' +
-          '<h2 class="cp__line"><s>' + esc(P.coreProblem.phen) + '</s><span class="arr" aria-hidden="true">→</span>' + esc(P.coreProblem.core) + '</h2>' +
-          '<p class="cp__next">' + esc(P.coreProblem.next) + '</p><p class="cp__go">↓ 04 Solution으로 이어짐</p></div></section>' },
-        { id: 'solution', name: 'Solution', html: '<section class="dsec" id="solution" data-scene="SOLUTION">' + head('04', 'Solution', s.lead) +
-          '<div class="dsec__content"><div class="s-visual">' + visual(s.visual) + '</div>' +
-          '<div class="scards">' + s.cards.map(function (c, i) { return '<div class="scard"><small>' + two(i + 1) + '</small><h4>' + esc(c[0]) + '</h4><p>' + esc(c[1]) + '</p></div>'; }).join('') + '</div></div></section>' },
-        { id: 'decision', name: 'Decision', html: '<section class="dsec" id="decision" data-scene="DECISION">' + head('05', 'Decision', '처음 판단 → 확인한 근거 → 바꾼 방향') +
-          '<div class="dsec__content decision">' +
-          '<div><small>처음 판단</small><p>' + esc(P.decision[0]) + '</p></div><span class="arrow" aria-hidden="true">→</span>' +
-          '<div><small>확인한 근거</small><p>' + esc(P.decision[1]) + '</p></div><span class="arrow" aria-hidden="true">→</span>' +
-          '<div><small>바꾼 방향</small><p>' + esc(P.decision[2]) + '</p></div></div></section>' },
-        { id: 'result', name: 'Result', html: '<section class="dsec" id="result" data-scene="RESULT">' + head('06', 'Result', '') +
-          '<div class="dsec__content res-grid">' + stats(P.result.stats) + '<div class="learned"><small>LEARNED</small><p>' + esc(P.result.learned) + '</p></div></div></section>' }
-      ];
-    }
+      var cs = c.scenes.map(function (id) { return byId[id]; }).filter(function (x) { return x && x.kind === 'core'; })[0];
+      var first = c.scenes.map(function (id) { return byId[id]; }).filter(function (x) { return x && x.lead; })[0];
+      var sentence = ci === 0 ? bold(P.homeSummary || P.core) : cs ? '<span class="cx-ph">' + esc(cs.phen) + '</span> <b>' + esc(cs.core) + '</b>' : first ? bold(first.lead) : '';
+      return '<section class="cx-ch" id="ch' + (ci + 1) + '" data-scene="' + esc(c.name) + '">' +
+        '<header class="cx-chh"><p class="cx-no en">' + no + '</p><h2 class="cx-cht">' + esc(c.name) + '</h2>' +
+          (chips.length ? '<div class="cx-chips">' + chips.map(function (m) { return '<span class="chip">' + esc(m) + '</span>'; }).join('') + '</div>' : '') + '</header>' +
+        (sentence || subs.length > 1 ? '<div class="cx-sum"><p class="cx-k">요약</p>' + (sentence ? '<p class="cx-st">' + sentence + '</p>' : '') +
+          (subs.length > 1 ? '<ol class="cx-idx">' + subs.map(function (u, k) { return '<li><a href="#' + u.id + '"><span class="en">' + (k + 1) + '</span>' + esc(u.nm) + '</a></li>'; }).join('') + '</ol>' : '') + '</div>' : '') +
+        subs.map(function (u) { return u.html; }).join('') + '</section>';
+    }).join('');
     var tail = '<nav class="pager" aria-label="이전 · 다음 프로젝트"><a href="project.html?id=' + prevId + '"><small>← PREVIOUS PROJECT</small><span>' + esc(D.projects[prevId].title) + '</span></a>' +
       '<a href="project.html?id=' + nextId + '"><small>NEXT PROJECT →</small><span>' + esc(D.projects[nextId].title) + '</span></a></nav>' +
       '<p class="back-list"><a class="tlink" href="works.html">프로젝트 목록으로 돌아가기</a></p>';
 
-    sections.unshift({ id: 'summary', name: '한눈에 보기', html: ovHtml });
+    root.classList.add('cx');
     root.innerHTML = topHtml +
-      '<nav class="pindex dx-tabs" aria-label="프로젝트 목차"><div class="wrap"><ol>' +
-        sections.map(function (x, i) { return '<li><a href="#' + x.id + '" data-sec="' + x.id + '">' + x.name + '</a></li>'; }).join('') +
+      '<nav class="pindex dx-tabs cx-toc" aria-label="프로젝트 목차"><div class="wrap"><ol>' +
+        chs.map(function (c, i) { return '<li><a href="#ch' + (i + 1) + '" data-sec="ch' + (i + 1) + '"><span class="en">' + two(i + 1) + '</span>' + esc(c.name) + '</a></li>'; }).join('') +
       '</ol></div></nav>' +
-      '<div class="wrap"><div class="d-body dx-body">' +
-        '<div class="d-main">' + sections.map(function (x) { return x.html; }).join('') + tail + '</div>' +
-      '</div></div>';
+      '<div class="cx-body"><div class="cx-w">' + chapterHtml + tail + '</div></div>';
 
     /* 이미지 크게 보기 */
     root.addEventListener('click', function (e) {
@@ -830,7 +827,7 @@
       if (k === 'cover') openGallery([gallery.cover], 0); else { var kk = k.split(':'); openGallery(gallery[+kk[0]], +kk[1]); }
     });
 
-    /* PROJECT INDEX 스크롤 스파이 */
+    /* 챕터 목차 스크롤 스파이 */
     var links = $$('.pindex a'), secs = links.map(function (a) { return document.getElementById(a.getAttribute('data-sec')); });
     function idxSpy() {
       var y = window.innerHeight * 0.3, cur = secs[0].id;
@@ -1025,6 +1022,25 @@ document.addEventListener('click', function (e) {
     [].forEach.call(document.querySelectorAll('.cl-toc a'), function (a) { var on = a.getAttribute('href') === '#' + cur; a.classList.toggle('on', on); if (on && a.parentNode.scrollTo) a.parentNode.scrollTo({ left: a.offsetLeft - 40, behavior: 'smooth' }); });
   }
   addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read();
+})();
+
+/* 이력 구역 — 자기소개서에 들어서면 왼쪽 프로필 버튼도 자기소개서 기준으로 (PDF · 이력서로 돌아가기) */
+(function () {
+  var cl = document.getElementById('cover'), acts = document.querySelector('#experience .rs-side .doc-acts');
+  var src = cl && cl.querySelector('.doc-acts [data-pdf]');
+  if (!acts || !src) return;
+  var btn = acts.querySelector('[data-pdf]'), link = acts.querySelector('a[href]'); if (!btn || !link) return;
+  var keys = ['data-pdf', 'data-file', 'data-dl', 'data-pages'];
+  var pick = function (el) { var o = {}; keys.forEach(function (k) { o[k] = el.getAttribute(k); }); return o; };
+  var R = { a: pick(btn), text: btn.textContent, lt: link.textContent, lh: link.getAttribute('href') };
+  var C = { a: pick(src), text: '자기소개서 PDF로 보기', lt: '이력서 ↑', lh: '#experience' };
+  var on = null;
+  function upd() {
+    var c = cl.getBoundingClientRect().top < innerHeight * 0.5; if (c === on) return; on = c;
+    var s = c ? C : R; keys.forEach(function (k) { if (s.a[k] != null) btn.setAttribute(k, s.a[k]); });
+    btn.textContent = s.text; link.textContent = s.lt; link.setAttribute('href', s.lh);
+  }
+  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
 })();
 
 /* 이력서 — 오른쪽 본문의 시작선을 왼쪽 프로필 사진 윗선에 맞춤 */
