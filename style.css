@@ -3600,3 +3600,13 @@ a, code, pre, .rs-addr dd { overflow-wrap: anywhere; }
 .rs-pj::after { content: '→'; position: absolute; right: 20px; bottom: 18px; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #DDD; border-radius: 50%; background: #fff; font-size: 15px; line-height: 1; color: #888; transition: background-color .2s ease, border-color .2s ease, color .2s ease; pointer-events: none; }
 .rs-pj:hover, .rs-pj:focus-within { background: #F2F2F0 !important; }
 .rs-pj:hover::after, .rs-pj:focus-within::after { background: #333; border-color: #333; color: #fff; }
+/* v46 · 이력서 · 자기소개서 — 파트마다 한 화면을 채우지 않고, 섹션을 일정 간격으로 이어 붙임 (짧은 섹션이 함께 보이게) */
+@media (min-width: 1024px) {
+  #experience.doc--home .rs-main > .rs-sec:not(.rs-cl),
+  #experience.doc--home #rs-skills,
+  #experience.doc--home .rs-clhead,
+  #experience.doc--home .cl-sec { min-height: 0 !important; padding-top: 0 !important; padding-bottom: clamp(48px, 6vh, 64px) !important; }
+  #experience.doc--home .rs-main > .rs-sec:first-child { padding-top: var(--rs-pt, 96px) !important; }
+  #experience.doc--home .rs-clhead { padding-top: clamp(16px, 2vh, 32px) !important; }
+  #experience.doc--home .rs-cl > .doc-acts { margin-top: 0 !important; padding-bottom: 120px; }
+}

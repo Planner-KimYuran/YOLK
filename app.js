@@ -249,7 +249,8 @@
     if (!b) return;
     e.preventDefault();
     var pages = b.getAttribute('data-pages');
-    if (pages && modal) { openDoc(b); return; }
+    /* 이력서 · 자기소개서 — 브라우저 PDF 뷰어로 새 탭에서 (쪽 목록 · 확대 · 다운로드 · 인쇄) */
+    if (pages) { window.open(b.getAttribute('data-file'), '_blank', 'noopener'); return; }
     modal && modal.classList.remove('is-doc');
     openPdf(b.getAttribute('data-pdf'), b.getAttribute('data-file') || null);
   });
@@ -425,7 +426,7 @@
         var list = [].slice.call(main.querySelectorAll(':scope > .sx, :scope > .hx')).filter(function (s) { return !s.hidden && s.offsetHeight > 0; });
         var f = document.querySelector('.footer, .ft'); if (f) list.push(f);
         /* 이력서 · 자기소개서: 파트마다 한 번씩 멈춤 */
-        var parts = [].slice.call(main.querySelectorAll('#experience.doc--home .rs-main > .rs-sec:not(:first-child):not(.rs-cl):not(#rs-skills), #experience.doc--home .rs-clhead, #experience.doc--home .cl-sec'));
+        var parts = [];  /* 이력서 · 자기소개서는 섹션을 이어 붙여 긴 구역 하나로 — 화면의 80%씩 스크롤 */
         var ys = list.map(function (el, i) { return i === 0 ? 0 : Math.round(el.getBoundingClientRect().top + scrollY - gnbH()); })
           .concat(parts.map(function (el) { return Math.round(el.getBoundingClientRect().top + scrollY - gnbH()); }));
         ys = ys.map(function (y) { return Math.min(maxY(), y); }).sort(function (a, b) { return a - b; });
