@@ -832,7 +832,7 @@
     blocks: [
       { t: 'proto', items: [
         { name: '보안요원 디바이스', kicker: 'PROTOTYPE 01 · 현장 보안요원', src: 'haelon-security.html', img: 'img/hl-proto-sec.jpg', desc: '보안 · 통신 · 보고 · 미디어 · 알림 5개 화면을 오가며, 대응 단계 링 · 빠른 답장 · 3D 드론 확인까지 직접 눌러 볼 수 있습니다. 다크 · 화이트 모드도 바꿀 수 있어요.', note: '용량이 커서 처음 열 때 몇 초 걸릴 수 있어요.' },
-        { name: '통합 관제 키오스크', kicker: 'PROTOTYPE 02 · 관제사', src: 'haelon-control-kiosk.html', img: 'img/hl-proto-kiosk.jpg?v=2', desc: '인천공항 3D 맵 위에서 상황판 · 운항 현황 · 기장 통신 · CCTV · 기상 · 통합 대응 · 기관 통신 · 기록을 오가며 관제 흐름을 체험합니다. 새벽부터 밤까지 시간대도 바꿀 수 있어요.', note: '3D 화면이라 컴퓨터 브라우저에서 가장 잘 동작해요.' }
+        { name: '통합 관제 키오스크', kicker: 'PROTOTYPE 02 · 관제사', src: 'https://haelon-icn-v93-ji-yoon.jiyunie03.chatgpt.site/', img: 'img/hl-proto-kiosk.jpg?v=2', desc: '인천공항 3D 맵 위에서 상황판 · 운항 현황 · 기장 통신 · CCTV · 기상 · 통합 대응 · 기관 통신 · 기록을 오가며 관제 흐름을 체험합니다. 새벽부터 밤까지 시간대도 바꿀 수 있어요.', note: '3D 화면이라 컴퓨터 브라우저에서 가장 잘 동작해요.' }
       ] },
       { t: 'video', title: 'SERVICE FILM — 최종 서비스 소개 영상 (1분 37초)', src: 'haelon-intro.mp4', poster: 'img/hl-video-poster.jpg', cap: '공항의 하루에서 드론 위협, HAELON의 탐지 · 지휘 · 대응까지' }
     ]
@@ -1204,4 +1204,21 @@
   ['01', '02', '03', '04', '05', '07', '08', '10'].forEach(function (id) {
     if (P[id]) P[id].thumb = { src: 'img/th/' + id + '.jpg?v=2', thumb: 'img/th/' + id + '-t.jpg?v=2', uni: true };
   });
+})();
+
+/* 상세페이지 챕터 — 장면(scene)을 케이스 스터디 순서로 묶음: 개요 → 문제 정의 → 해결 설계 → (검증 · 판단) → 최종 산출물 → 결과 · 회고
+   'summary'는 프로젝트 요약(자동 생성) 자리 */
+(function () {
+  var P = window.YOLK && window.YOLK.projects; if (!P) return;
+  var C = {
+    '01': [['프로젝트 개요', ['summary', 'bg']], ['문제 정의', ['field', 'research', 'core']], ['해결 설계', ['kiosk', 'solution']], ['최종 산출물', ['prototype', 'spec', 'slides']], ['만든 과정', ['vibe', 'lead']], ['결과 · 회고', ['result']]],
+    '02': [['프로젝트 개요', ['summary', 'overview', 'bg']], ['문제 정의', ['pain']], ['해결 설계', ['goal', 'ia']], ['최종 산출물', ['wire']]],
+    '03': [['프로젝트 개요', ['summary', 'overview', 'bg']], ['문제 정의', ['goal', 'pain']], ['해결 설계', ['ia', 'asis']], ['최종 산출물', ['wire']]],
+    '04': [['프로젝트 개요', ['summary', 'bg']], ['문제 정의', ['research', 'core']], ['해결 설계', ['solution']], ['판단 과정', ['decision']], ['최종 산출물', ['slides']], ['결과 · 회고', ['result']]],
+    '05': [['프로젝트 개요', ['summary', 'overview', 'bg', 'goal']], ['문제 정의', ['field', 'pain']], ['해결 설계', ['solution', 'ia']], ['최종 산출물', ['wire']]],
+    '07': [['프로젝트 개요', ['summary', 'overview']], ['문제 정의', ['problem', 'test', 'round1']], ['개선안 설계', ['bench', 'solution']], ['사용성 검증', ['round2']], ['최종 산출물', ['slides']], ['결과 · 회고', ['result']]],
+    '08': [['프로젝트 개요', ['summary', 'bg']], ['문제 정의', ['research', 'core']], ['해결 설계', ['solution']], ['판단 · 검증', ['decision']], ['최종 산출물', ['slides']], ['결과 · 회고', ['result']]],
+    '10': [['프로젝트 개요', ['summary', 'concept']], ['브랜드 · 구조 설계', ['rule', 'ia']], ['화면설계 · 구현', ['spec', 'build', 'vibe']], ['결과 · 회고', ['result']]]
+  };
+  Object.keys(C).forEach(function (id) { if (P[id]) P[id].chapters = C[id].map(function (c) { return { name: c[0], scenes: c[1] }; }); });
 })();
