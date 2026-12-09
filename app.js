@@ -387,7 +387,7 @@
     /* HOME 구역 맞춤 — 한 구역의 내용이 화면(GNB 아래)보다 길면 그 구역만 살짝 축소해 한 화면 안에 담음 */
     (function () {
       var root = document.documentElement, main = document.getElementById('main');
-      if (!main || !(document.getElementById('home') || main.classList.contains('ax'))) return;
+      if (!main || !(document.getElementById('home') || main.classList.contains('ax') || main.querySelector(':scope > #experience.doc--home'))) return;
       var secs = [].slice.call(main.querySelectorAll(':scope > .sx:not(.sx--long)'));
       function fit() {
         var on = innerWidth >= 1024 && innerHeight >= 560;
@@ -415,7 +415,7 @@
        · 한 구역이 화면보다 길면 그 안에서는 평소처럼 스크롤 */
     (function () {
       var main = document.getElementById('main');
-      if (!main || !(document.getElementById('home') || main.classList.contains('ax'))) return;
+      if (!main || !(document.getElementById('home') || main.classList.contains('ax') || main.querySelector(':scope > #experience.doc--home'))) return;
       var root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       var anim = false, pos = 0, target = 0, lastT = 0, gEnd = 0, gStep = 0, gDir = 0;
       function on() { return root.classList.contains('home-fit') && innerWidth >= 1024 && !document.querySelector('.loader:not(.is-done)'); }
@@ -425,7 +425,7 @@
         var list = [].slice.call(main.querySelectorAll(':scope > .sx, :scope > .hx')).filter(function (s) { return !s.hidden && s.offsetHeight > 0; });
         var f = document.querySelector('.footer, .ft'); if (f) list.push(f);
         /* 이력서 · 자기소개서: 파트마다 한 번씩 멈춤 */
-        var parts = [].slice.call(main.querySelectorAll('#experience.doc--home .rs-main > .rs-sec:not(:first-child):not(.rs-cl), #experience.doc--home .rs-clhead, #experience.doc--home .cl-sec'));
+        var parts = [].slice.call(main.querySelectorAll('#experience.doc--home .rs-main > .rs-sec:not(:first-child):not(.rs-cl):not(#rs-skills), #experience.doc--home .rs-clhead, #experience.doc--home .cl-sec'));
         var ys = list.map(function (el, i) { return i === 0 ? 0 : Math.round(el.getBoundingClientRect().top + scrollY - gnbH()); })
           .concat(parts.map(function (el) { return Math.round(el.getBoundingClientRect().top + scrollY - gnbH()); }));
         ys = ys.map(function (y) { return Math.min(maxY(), y); }).sort(function (a, b) { return a - b; });
@@ -1037,12 +1037,19 @@ document.addEventListener('click', function (e) {
       var off = photo.getBoundingClientRect().top - side.getBoundingClientRect().top;
       var head = main.querySelector('.rs-h'), lift = 0;
       if (head) { var hb = head.getBoundingClientRect(), fs = parseFloat(getComputedStyle(head.querySelector('.en') || head).fontSize) || 0; lift = Math.max(0, (parseFloat(getComputedStyle(head.querySelector('.en') || head).lineHeight) - fs) / 2) || 0; }
-      if (g.closest('.doc--home') && innerWidth >= 1024) { main.style.paddingTop = '0px'; g.style.setProperty('--rs-pt', Math.max(0, Math.round(48 + off - lift)) + 'px'); return; }
+      if (g.closest('.doc--home') && innerWidth >= 1024) { main.style.paddingTop = '0px'; g.style.setProperty('--rs-pt', Math.max(0, Math.round(48 + off - lift)) + 'px'); var edu = g.querySelector('#rs-edu'); if (edu) g.style.setProperty('--edu-h', edu.offsetHeight + 'px'); return; }
       g.style.removeProperty('--rs-pt');
       main.style.paddingTop = Math.max(0, Math.round(off - lift)) + 'px';
     });
   }
   align(); addEventListener('resize', align); addEventListener('load', align);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);
+  /* 자기소개서 페이지 — 메인 스크롤과 같은 블록이므로 자기소개서 첫 파트에서 시작 */
+  if (document.body.getAttribute('data-page') === 'cover' && (!location.hash || location.hash === '#cover')) {
+    var moved = false; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { addEventListener(ev, function () { moved = true; }, { once: true, passive: true }); });
+    var toCover = function () { if (moved) return; var t = document.getElementById('cover'), gb = document.querySelector('.gnb'); if (t) window.scrollTo(0, Math.round(t.getBoundingClientRect().top + scrollY - (gb ? gb.offsetHeight : 0))); };
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (er) {}
+    toCover(); addEventListener('load', function () { toCover(); setTimeout(toCover, 350); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(toCover);
+  }
   [].forEach.call(document.querySelectorAll('.rs-photo img'), function (im) { if (!im.complete) im.addEventListener('load', align); });
 })();

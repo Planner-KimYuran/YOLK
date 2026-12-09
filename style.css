@@ -2835,8 +2835,8 @@ html.is-enter .hx__scroll { animation: enterFade .8s ease .6s both; }
   /* 채워온 이력 */
   .xb__name { font-size: 24px !important; font-weight: 700 !important; }
   .xb__role { font-size: 16px !important; }
-  .xb dt, #experience dt { font-size: 14px !important; color: #999; }
-  .xb dd, #experience dd { font-size: 15px !important; color: #333; }
+  .xb dt { font-size: 14px !important; color: #999; }
+  .xb dd { font-size: 15px !important; color: #333; }
   .xb__h { font-size: 19px !important; font-weight: 700 !important; }
   .xb__d { font-size: 13px !important; }
   .xb__t { font-size: 17px !important; font-weight: 500 !important; line-height: 1.45 !important; }
@@ -3461,7 +3461,6 @@ html.yb-docked .to-top { right: calc(var(--yb-dock, 458px) + 8px); }
 /* v34 · 이력서 이름 — 얇고 조금 작게 */
 .rs-name { margin-top: 0 !important; font-size: clamp(40px, 2.8vw, 54px) !important; font-weight: 400 !important; letter-spacing: -0.04em; }
 /* v35 · 메인 이력 — 전체를 오른쪽으로 조금, 왼쪽 · 아래 여백 확보 */
-.doc--home .rs-kw { display: none; }
 
 /* ===== v36 · 좌우 여백 통일 — 모든 페이지 · 상세페이지 내용이 GNB와 같은 좌우선(1920 기준 80px)에서 시작 · 끝 ===== */
 .rs-grid { padding-left: var(--gutter) !important; padding-right: var(--gutter) !important; column-gap: clamp(48px, 5vw, 112px) !important; }
@@ -3578,4 +3577,13 @@ a, code, pre, .rs-addr dd { overflow-wrap: anywhere; }
   #experience.doc--home .rs-cl { padding: 0 !important; margin: 0 !important; }
   #experience.doc--home .rs-clhead .cl-intro { margin-bottom: 0; }
   #experience.doc--home .rs-cl > .doc-acts { padding-bottom: 120px; }
+}
+
+/* ===== v43 · 이력서 · 자기소개서 — 메인 스크롤 · 이력서 페이지 · 자기소개서 페이지가 같은 화면 =====
+   세 곳 모두 같은 #experience 블록을 씀. 첫 화면은 EDUCATION + SKILLS 한 파트 */
+/* 다짐 박스: 왼쪽 검정 선 없이 옅은 면만 */
+.cl-quote, .rs-cl .cl-quote { border-left: 0 !important; border-radius: 6px !important; }
+@media (min-width: 1024px) {
+  #experience.doc--home #rs-edu { min-height: 0 !important; padding-bottom: clamp(40px, 5vh, 64px) !important; }
+  #experience.doc--home #rs-skills { min-height: calc(100vh - var(--gnb-h) - var(--edu-h, 0px)) !important; padding-top: 0 !important; }
 }

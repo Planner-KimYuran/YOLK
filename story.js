@@ -1198,10 +1198,10 @@
 /* 바이브코딩 필터 — 바이브코딩으로 구현한 프로젝트 */
 (function () { var P = window.YOLK && window.YOLK.projects; if (!P) return; ['01', '10'].forEach(function (id) { if (P[id]) P[id].vibe = true; }); })();
 
-/* 카드 썸네일 통일 — 어두운 사진 + 차콜 그라데이션 + 흰 제목 (상세 커버는 그대로) */
+/* 카드 썸네일 통일 — 사진 + 차콜 그라데이션 + 흰 제목 (v2: 어두운 부분을 밝혀 사진이 더 보이게 · 상세 커버는 그대로) */
 (function () {
   var P = window.YOLK.projects;
   ['01', '02', '03', '04', '05', '07', '08', '10'].forEach(function (id) {
-    if (P[id]) P[id].thumb = { src: 'img/th/' + id + '.jpg', thumb: 'img/th/' + id + '-t.jpg', uni: true };
+    if (P[id]) P[id].thumb = { src: 'img/th/' + id + '.jpg?v=2', thumb: 'img/th/' + id + '-t.jpg?v=2', uni: true };
   });
 })();
