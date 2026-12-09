@@ -3592,3 +3592,11 @@ a, code, pre, .rs-addr dd { overflow-wrap: anywhere; }
 .ax-case small .en { font-size: 12px; font-weight: 600; letter-spacing: .08em; color: #333; }
 .ax-case > div:first-child p { font-weight: 600; }
 
+/* v45 · 이력서 PROJECTS 카드 — 밑줄 대신 우측 하단 화살표, 카드 전체를 눌러 상세로 (글자는 움직이지 않음) */
+.rs-pj { position: relative; transition: background-color .2s ease; }
+.rs-pj h3 a:hover, .rs-pj h3 a:focus-visible { text-decoration: none !important; }
+.rs-pj h3 a::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.rs-pj > :last-child, .rs-pj > .rs-core { padding-right: 52px; }
+.rs-pj::after { content: '→'; position: absolute; right: 20px; bottom: 18px; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #DDD; border-radius: 50%; background: #fff; font-size: 15px; line-height: 1; color: #888; transition: background-color .2s ease, border-color .2s ease, color .2s ease; pointer-events: none; }
+.rs-pj:hover, .rs-pj:focus-within { background: #F2F2F0 !important; }
+.rs-pj:hover::after, .rs-pj:focus-within::after { background: #333; border-color: #333; color: #fff; }
