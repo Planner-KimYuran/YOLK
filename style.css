@@ -3587,3 +3587,8 @@ a, code, pre, .rs-addr dd { overflow-wrap: anywhere; }
   #experience.doc--home #rs-edu { min-height: 0 !important; padding-bottom: clamp(40px, 5vh, 64px) !important; }
   #experience.doc--home #rs-skills { min-height: calc(100vh - var(--gnb-h) - var(--edu-h, 0px)) !important; padding-top: 0 !important; }
 }
+/* v44 · AI 활용법 REVIEW LOG — 검수 기록 형식 (번호 · 분류 / 원인 분석 / 조치 · 검증) */
+.ax-case small { display: inline-flex; align-items: baseline; gap: 8px; letter-spacing: 0; }
+.ax-case small .en { font-size: 12px; font-weight: 600; letter-spacing: .08em; color: #333; }
+.ax-case > div:first-child p { font-weight: 600; }
+
