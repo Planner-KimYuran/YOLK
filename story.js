@@ -776,10 +776,10 @@
   var H = P['01'];
   H.award = 'ESG 우수작 · 장학금 50만원';
   H.story.splice(H.story.findIndex(function (s) { return s.id === 'result'; }), 0, {
-    id: 'esg', name: 'ESG', title: 'ESG 우수작',
-    lead: '공항 보안을, 사람을 지키는 일로 다시 보다 — 2026년 11월 ESG 우수작 선정 · 장학금 50만원',
+    id: 'esg', name: 'ESG', title: '학과 ESG 우수작',
+    lead: '공항 보안을, 사람을 지키는 일로 다시 보다 — 2026년 11월 학과 ESG 우수작 선정 · 장학금 50만원',
     blocks: [
-      { t: 'stats', label: 'AWARD · 2026.11', items: [['우수작', 'ESG 우수작 선정'], ['50만원', '장학금']] },
+      { t: 'stats', label: 'AWARD · 2026.11', items: [['우수작', '학과 ESG 우수작 선정'], ['50만원', '장학금']] },
       { t: 'cards', label: 'HAELON × ESG', items: [
         ['S · 사람을 지킨다', '이유도 모른 채 기다리던 승객 · 시민에게 경보 · 대피 · 운영 중단을 색과 문장만으로 바로 알린다. 현장 보안요원은 두 손과 시선을 현장에 둔 채 정보를 받는다.'],
         ['G · 결정은 사람이, 기록은 시스템이', '확정 권한은 관제사에게 두고, 상황 · 읽음 확인 · 조치 진행을 남겨 누가 언제 무엇을 했는지 추적할 수 있게 했다. AI가 맡은 일과 팀이 직접 한 일도 구분해 기록했다.'],
@@ -1040,7 +1040,7 @@
         ['책임', '누가 언제 무엇을 확정하고 확인했는지가 남는다. 결정은 사람이, 기록은 시스템이.'],
         ['멈춤의 비용', '드론 한 대로 생기는 이착륙 중단 · 지연 · 회항을 줄이는 것이 처음부터의 목표였다.']
       ] },
-      { t: 'text', paras: ['사람의 안전과 판단을 앞에 둔 이 관점은 사회적 가치 측면에서도 의미를 인정받아, 2026년 11월 ESG 우수작으로 선정되었습니다.'] });
+      { t: 'text', paras: ['사람의 안전과 판단을 앞에 둔 이 관점은 사회적 가치 측면에서도 의미를 인정받아, 2026년 11월 학과 ESG 우수작으로 선정되었습니다.'] });
   }
   var order = ['bg', 'field', 'research', 'core', 'kiosk', 'prototype', 'solution', 'spec', 'lead', 'result', 'slides'];
   var map = {}; H.story.forEach(function (s) { map[s.id] = s; });
@@ -1221,4 +1221,16 @@
     '10': [['프로젝트 개요', ['summary', 'concept']], ['브랜드 · 구조 설계', ['rule', 'ia']], ['화면설계 · 구현', ['spec', 'build', 'vibe']], ['결과 · 회고', ['result']]]
   };
   Object.keys(C).forEach(function (id) { if (P[id]) P[id].chapters = C[id].map(function (c) { return { name: c[0], scenes: c[1] }; }); });
+})();
+
+/* 수상 · 선정 — 이음선(공간 경험 워크숍 대표작 · 파라다이스홀 전시), 크리에이티브X성수(학과 우수작 · 연합 PT · 상금) */
+(function () {
+  var P = window.YOLK && window.YOLK.projects; if (!P) return;
+  var add = function (id, block) {
+    var p = P[id]; if (!p || !p.story) return;
+    var r = p.story.filter(function (s) { return s.id === 'result'; })[0];
+    if (r && r.blocks) r.blocks.unshift(block);
+  };
+  add('04', { t: 'stats', label: 'SELECTION · 2026 2학기', items: [['대표작', '공간 경험 워크숍 수업 대표작 선정'], ['전시', '파라다이스홀 전시']] });
+  add('08', { t: 'stats', label: 'AWARD · 2026 2학기', items: [['우수작', '학과 우수작 선정'], ['연합 PT', '발표자로 발표'], ['상금', '수상']] });
 })();
