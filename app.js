@@ -525,11 +525,7 @@
         gridEl.innerHTML = list.map(function (id, i) {
           var p = D.projects[id];
           return '<a class="card" href="project.html?id=' + id + '" aria-label="' + esc(p.cardTitle) + ' 프로젝트 보기">' +
-            '<div class="card__thumb">' + thumb(p, 'ph--fill') + '<span class="card__bar" aria-hidden="true">VIEW PROJECT ↗</span></div>' +
-            '<div class="card__body"><span class="card__no">#' + two(i + 1) + '</span><h2 class="card__title">' + esc(p.cardTitle) + '</h2>' +
-            '<p class="core-line"><span class="core-label"><i class="dot" aria-hidden="true"></i>CORE</span><span>' + esc(p.core) + '</span></p>' +
-            '<span class="card__docs">' + docsSorted(p).map(function (t) { var n = p.docs.filter(function (d) { return d.type === t && d.file; }).length; return '<span class="tag-doc">' + t + (n > 1 ? ' <b>' + n + '</b>' : '') + '</span>'; }).join('') + (p.vibe ? '<span class="tag-doc tag-doc--vibe">바이브코딩</span>' : '') + '</span>' +
-            '<span class="card__meta">' + esc(p.cardMeta) + '</span></div></a>';
+            '<div class="card__thumb">' + thumb(p, 'ph--fill') + '<span class="card__bar" aria-hidden="true">VIEW PROJECT ↗</span></div>' + '</a>';
         }).join('');
       }
       $$('[data-type]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-type') === state.type ? 'true' : 'false'); });
