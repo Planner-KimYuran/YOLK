@@ -3843,10 +3843,5 @@ html.home-fit, html { scroll-snap-type: none !important; }
 .sd-cl .sd-ct span { font-size: 17px; font-weight: 400; color: #9A9A9A; letter-spacing: 0; }
 .sd-cl .sd-ct li .sd-pdf--ln { color: #3C3C3C; font-weight: 500; }
 @media (min-width: 761px) { .sd-cl-grid { grid-template-columns: 236px 1fr !important; } }
-/* v60 — 레이아웃 폭: hungry-hanjungmin.vercel.app 기준
-   콘텐츠 최대 1040px + 좌우 안쪽 여백 = 컨테이너 1080px, 가운데 정렬.
-   여백: 1081px 이상 20px · 641~1080px 32px · 640px 이하 20px */
-:root { --max: 1040px !important; --gutter: 20px !important; }
-@media (min-width: 641px) and (max-width: 1080px) { :root { --gutter: 32px !important; } }
-@media (max-width: 640px) { :root { --gutter: 20px !important; } }
+/* v60 — 이력서·자기소개서를 첫 화면과 같은 좌우 여백 선까지 넓힘 (모든 구역이 같은 선에서 시작) */
 .sd-sec .sd-doc { max-width: none !important; }
