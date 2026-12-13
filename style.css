@@ -3910,3 +3910,33 @@ html.home-fit, html { scroll-snap-type: none !important; }
 }
 @media (max-width: 560px) { .mx .gal--grid { grid-template-columns: minmax(0, 1fr); } .mx .scards { grid-template-columns: minmax(0, 1fr); } .mx .stats { grid-template-columns: minmax(0, 1fr); } }
 .mx-docs .btn { min-height: 0; padding: 10px 16px; font-size: 13.5px; }
+/* v62 — 웹 이력서 · 자기소개서 글자 1px씩 축소 (위의 .sd- 글자 크기 규칙을 같은 순서로 1px 작게 덮어씀) */
+.sd-doc { font-size: 17.5px; }
+.sd-pdf { font-size: 15px; }
+.sd-nm { font-size: 29px; }
+.sd-nm span { font-size: 17px; }
+.sd-sl { font-size: 17px; }
+.sd-pf td { font-size: 17.5px; }
+.sd-pf td:first-child { font-size: 16px; }
+.sd-h { font-size: 22px; }
+.sd-t th { font-size: 15px; }
+.sd-d { font-size: 16px; }
+.sd-s { font-size: 16px; }
+.sd-c em { font-size: 13px; }
+.sd-nm2 { font-size: 23px; }
+.sd-rl { font-size: 15px; }
+.sd-sl2 { font-size: 15px; }
+.sd-ct li { font-size: 15px; }
+.sd-ct span { font-size: 13px; }
+.sd-en { font-size: 13.5px !important; }
+.sd-lb { font-size: 15px; }
+.sd-ti { font-size: 22px; }
+@media (max-width: 760px) { .sd-doc { font-size: 17px; } }
+@media (max-width: 760px) { .sd-d { font-size: 15px; } }
+@media (max-width: 760px) { .sd-pf td { font-size: 13px; } }
+@media (max-width: 760px) { .sd-pf td:first-child { font-size: 11px; } }
+.sd-cl .sd-nm2 { font-size: 29px; }
+.sd-cl .sd-rl { font-size: 17px; }
+.sd-cl .sd-sl2 { font-size: 17px; }
+.sd-cl .sd-ct li { font-size: 17.5px; }
+.sd-cl .sd-ct span { font-size: 16px; }
