@@ -410,90 +410,7 @@
       addEventListener('load', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     })();
 
-    /* 구역 단위 스크롤 — 휠을 굴리면 즉시 출발해 다음 · 이전 구역에 부드럽게 감속하며 멈춤 (데스크톱, 메인 · AI 활용법)
-       · 스프링처럼 목표 위치로 따라가므로, 세게 계속 굴려도 목표만 바뀌고 움직임은 끊기지 않음
-       · 한 번의 굴림(관성 포함)은 한 구역, 계속 굴리고 있으면 0.65초마다 한 구역씩 더
-       · 한 구역이 화면보다 길면 그 안에서는 평소처럼 스크롤 */
-    (function () {
-      var main = document.getElementById('main');
-      if (!main || !(document.getElementById('home') || main.classList.contains('ax') || main.querySelector(':scope > #experience.sd-sec'))) return;
-      var root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var anim = false, pos = 0, target = 0, lastT = 0, gEnd = 0, gStep = 0, gDir = 0;
-      function on() { return root.classList.contains('home-fit') && innerWidth >= 1024 && !document.querySelector('.loader:not(.is-done)'); }
-      function gnbH() { var g = document.querySelector('.gnb'); return g ? g.offsetHeight : 0; }
-      function maxY() { return document.documentElement.scrollHeight - innerHeight; }
-      function targets() {
-        var list = [].slice.call(main.querySelectorAll(':scope > .sx, :scope > .hx')).filter(function (s) { return !s.hidden && s.offsetHeight > 0; });
-        var f = document.querySelector('.footer, .ft'); if (f) list.push(f);
-        /* 이력서 · 자기소개서: 파트마다 한 번씩 멈춤 */
-        var parts = [];  /* 이력서 · 자기소개서는 섹션을 이어 붙여 긴 구역 하나로 — 화면의 80%씩 스크롤 */
-        var ys = list.map(function (el, i) { return i === 0 ? 0 : Math.round(el.getBoundingClientRect().top + scrollY - gnbH()); })
-          .concat(parts.map(function (el) { return Math.round(el.getBoundingClientRect().top + scrollY - gnbH()); }));
-        ys = ys.map(function (y) { return Math.min(maxY(), y); }).sort(function (a, b) { return a - b; });
-        return ys.filter(function (y, n) { return n === 0 || y - ys[n - 1] > 8; });
-      }
-      function tick(now) {
-        var dt = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now;
-        var k = 1 - Math.exp(-dt * 5.6);          /* 지수 감속: 빠르게 출발, 길게 미끄러져 멈춤 */
-        pos += (target - pos) * k;
-        if (Math.abs(target - pos) < 2.5) { pos = target; anim = false; }
-        window.scrollTo(0, Math.round(pos));
-        if (anim) requestAnimationFrame(tick); else root.style.scrollBehavior = '';
-      }
-      function go(y) {
-        target = Math.max(0, Math.min(maxY(), y));
-        if (reduce) { window.scrollTo(0, target); return; }
-        if (!anim) { pos = scrollY; anim = true; lastT = performance.now(); root.style.scrollBehavior = 'auto'; requestAnimationFrame(tick); }
-      }
-      function scrollableInside(el, dy) {
-        for (; el && el !== document.body && el !== root; el = el.parentElement) {
-          var cs = getComputedStyle(el);
-          if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 2) {
-            if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
-          }
-        }
-        return false;
-      }
-      /* 기준 위치: 움직이는 중이면 목표, 아니면 현재 */
-      function step(dir) {
-        var T = targets(), y = anim ? target : scrollY, i = 0;
-        T.forEach(function (t, n) { if (t <= y + 4) i = n; });
-        var curTop = T[i], next = T[i + 1], curEnd = next != null ? next : maxY(), vh = innerHeight - gnbH();
-        var tall = curEnd - curTop > vh + 100, chunk = Math.round(vh * 0.8);
-        if (dir > 0) {
-          /* 긴 구역 안: 화면의 80%씩 부드럽게, 구역 끝에서는 끝선에 딱 맞춰 멈춤 */
-          if (tall && y < curEnd - vh - 4) { var nx = curTop + (Math.floor((y - curTop + 4) / chunk) + 1) * chunk, ls = curEnd - vh; go(nx > ls - chunk * 0.3 ? ls : nx); return true; }
-          go(next != null ? next : maxY());
-        } else {
-          if (tall && y > curTop + 4) { var lastStop = curEnd - vh; var pv = Math.max(curTop, curTop + (Math.ceil((y - curTop - 4) / chunk) - 1) * chunk); if (pv > lastStop - chunk * 0.3 && pv > curTop) pv -= chunk; go(Math.max(curTop, pv)); return true; }  /* 내려올 때와 같은 지점에 멈춤 */
-          if (y > curTop + 4) go(curTop);
-          else if (i > 0) { var pTop = T[i - 1], pLen = curTop - pTop; go(pLen > vh + 4 ? curTop - vh : pTop); }  /* 위 구역이 길면 그 끝부분으로 */
-          else go(0);
-        }
-        return true;
-      }
-      addEventListener('wheel', function (e) {
-        if (!on() || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || !e.deltaY) return;
-        if (e.target.closest && e.target.closest('.yb, .modal, .pgate, .mmenu, dialog')) return;
-        if (scrollableInside(e.target, e.deltaY)) return;
-        var now = performance.now(), dir = e.deltaY > 0 ? 1 : -1;
-        var newGesture = now - gEnd > 140 || dir !== gDir;
-        gEnd = now;
-        if (newGesture) { gDir = dir; if (step(dir)) { gStep = now; e.preventDefault(); } return; }
-        /* 같은 굴림이 이어지는 중 (관성 포함) */
-        /* 관성 꼬리(작은 값)는 무시하고, 세게 계속 굴릴 때만 0.7초마다 한 구역씩 더 */
-        e.preventDefault();
-        if (now - gStep > 700 && Math.abs(e.deltaY) > 30 && Math.abs(target - (anim ? pos : scrollY)) < innerHeight * 0.3) { step(dir); gStep = now; }
-      }, { passive: false });
-      /* 사용자가 스크롤바를 직접 끌면 애니메이션 중단 */
-      addEventListener('pointerdown', function (e) { if (anim && e.clientX > document.documentElement.clientWidth) anim = false; });
-      addEventListener('keydown', function (e) {
-        if (!on() || /input|textarea|select/i.test((e.target.tagName || '')) || e.target.isContentEditable) return;
-        if (document.querySelector('.modal:not([hidden]), .pgate:not([hidden])')) return;
-        var k = e.key, dir = (k === 'PageDown' || k === 'ArrowDown' || (k === ' ' && !e.shiftKey)) ? 1 : (k === 'PageUp' || k === 'ArrowUp' || (k === ' ' && e.shiftKey)) ? -1 : 0;
-        if (dir && step(dir)) e.preventDefault();
-      });
-    })();
+    /* (구역 단위 자동 스크롤은 제거함 — 평소처럼 자유롭게 스크롤) */
 
   })();
 
@@ -1069,4 +986,62 @@ document.addEventListener('click', function (e) {
     toCover(); addEventListener('load', function () { toCover(); setTimeout(toCover, 350); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(toCover);
   }
   [].forEach.call(document.querySelectorAll('.rs-photo img'), function (im) { if (!im.complete) im.addEventListener('load', align); });
+})();
+
+
+/* HOME 첫 스크롤 — 첫 화면이 고정된 채 스크롤에 맞춰 선이 그려지며 네 장면(PLAN · FIND · KEEP · TOGETHER)을 차례로 지나감 */
+(function () {
+  var hx = document.querySelector('.hx--flow'); if (!hx) return;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { hx.classList.add('hx--static'); return; }
+  var pin = hx.querySelector('.hx__pin'), layer = hx.querySelector('.hxf'), svg = layer.querySelector('svg'),
+      base = layer.querySelector('.hxf__base'), line = layer.querySelector('.hxf__line'),
+      nodes = [].slice.call(layer.querySelectorAll('.hxf__n')), inner = hx.querySelector('.hx__inner'), hint = hx.querySelector('.hx__scroll');
+  var L = 0, at = [], raf = 0;
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function map(p, a, b) { return clamp((p - a) / (b - a)); }
+  function build() {
+    var W = layer.clientWidth, H = layer.clientHeight;
+    var pts = nodes.map(function (n) { return [n.offsetLeft, n.offsetTop]; });
+    var mobile = W < 760;
+    var start = mobile ? [pts[0][0], -40] : [-40, pts[0][1] - H * 0.18];
+    var end = mobile ? [pts[3][0], H + 60] : [pts[3][0] + W * 0.06, H + 60];
+    var all = [start].concat(pts, [end]), d = 'M' + all[0][0] + ' ' + all[0][1];
+    for (var i = 1; i < all.length; i++) {
+      var p0 = all[i - 1], p1 = all[i], dy = (p1[1] - p0[1]) * 0.5, dx = (p1[0] - p0[0]) * 0.5;
+      d += mobile ? ' C' + p0[0] + ' ' + (p0[1] + dy) + ' ' + p1[0] + ' ' + (p1[1] - dy) + ' ' + p1[0] + ' ' + p1[1]
+                  : ' C' + (p0[0] + dx) + ' ' + p0[1] + ' ' + (p1[0] - dx) + ' ' + p1[1] + ' ' + p1[0] + ' ' + p1[1];
+    }
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    base.setAttribute('d', d); line.setAttribute('d', d);
+    L = line.getTotalLength();
+    line.style.strokeDasharray = L; base.style.strokeDasharray = L;
+    /* 각 점이 선 위 어디쯤인지 (길이) */
+    var samples = [], N = 400;
+    for (var k = 0; k <= N; k++) { var q = line.getPointAtLength(L * k / N); samples.push([q.x, q.y, L * k / N]); }
+    at = pts.map(function (pt) { var best = 1e9, len = 0; samples.forEach(function (s) { var dd = (s[0] - pt[0]) * (s[0] - pt[0]) + (s[1] - pt[1]) * (s[1] - pt[1]); if (dd < best) { best = dd; len = s[2]; } }); return len / L; });
+    update();
+  }
+  function update() {
+    raf = 0;
+    var r = hx.getBoundingClientRect(), span = hx.offsetHeight - innerHeight;
+    var p = span > 0 ? clamp(-r.top / span) : 0;
+    var out = map(p, 0, 0.2);
+    inner.style.opacity = (1 - out).toFixed(3);
+    inner.style.transform = 'translateY(' + (-70 * out).toFixed(1) + 'px)';
+    inner.style.pointerEvents = out > 0.6 ? 'none' : '';
+    if (hint) hint.style.opacity = (1 - map(p, 0, 0.06)).toFixed(3);
+    var f = map(p, 0.1, 0.95);
+    line.style.strokeDashoffset = (L * (1 - f)).toFixed(1);
+    base.style.strokeDashoffset = (L * (1 - map(p, 0.04, 0.3))).toFixed(1);
+    layer.style.opacity = map(p, 0.04, 0.16).toFixed(3);
+    var cur = -1;
+    nodes.forEach(function (n, i) { var on = f >= at[i] - 0.004; n.classList.toggle('is-on', on); if (on) cur = i; });
+    nodes.forEach(function (n, i) { n.classList.toggle('is-cur', i === cur); });
+  }
+  function onScroll() { if (!raf) raf = requestAnimationFrame(update); }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', function () { clearTimeout(build.t); build.t = setTimeout(build, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
+  addEventListener('load', build); build();
 })();
