@@ -3724,7 +3724,7 @@ a, code, pre, .rs-addr dd { overflow-wrap: anywhere; }
 .sd-c em { font-style: normal; font-size: 16px; font-weight: 600; color: #9A9A9A; border: 1px solid #D0D0D0; border-radius: 3px; padding: 0 5px; margin-left: 4px; vertical-align: 2px; }
 /* 자기소개서 */
 .sd-cl-grid { display: grid; grid-template-columns: 210px 1fr; column-gap: 36px; }
-.sd-side { position: sticky; top: 96px; align-self: start; }
+.sd-side { position: sticky; top: calc(var(--gnb-h, 72px) + 40px); align-self: start; }
 .sd-nm2 { font-size: 26px; font-weight: 600; color: #555; letter-spacing: -0.02em; line-height: 1.4; }
 .sd-rl { margin-top: 2px; font-size: 18px; color: #9A9A9A; }
 .sd-sl2 { margin-top: 16px; font-size: 18px; line-height: 1.7; color: #9A9A9A; }
@@ -3803,3 +3803,5 @@ html.home-fit, html { scroll-snap-type: none !important; }
 .gnb__logo { display: inline-flex; align-items: baseline; gap: 10px; }
 .gnb__logo .gnb__en { font-size: .82em; font-weight: 400; color: #8A8A8A; letter-spacing: 0; }
 [data-theme="dark"] .gnb__logo .gnb__en { color: rgba(255, 255, 255, .55); }
+
+#cover, #resume-doc { scroll-margin-top: calc(var(--gnb-h, 72px) + 32px); }
