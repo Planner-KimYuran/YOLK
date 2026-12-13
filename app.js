@@ -684,6 +684,12 @@
               '<div class="proto__acts"><button type="button" class="btn btn--sm" data-proto="' + esc(it.src) + '" data-title="' + esc(it.name) + '">체험하기 ▶</button><a class="btn btn--sm btn--line" href="' + esc(it.src) + '" target="_blank" rel="noopener">새 창에서 크게 ↗</a></div>' +
               (it.note ? '<p class="proto__note">' + esc(it.note) + '</p>' : '') + '</div></article>';
           }).join('') + '</div>' + note(b.note) + '</div>';
+        case 'weblinks': return '<div class="b">' + lab(b.title) + '<div class="wlinks">' + b.items.map(function (it) {
+            return '<article class="wlink"><a class="wlink__shot" href="' + esc(it.src) + '" target="_blank" rel="noopener" aria-label="' + esc(it.name) + ' 새 창으로 열기"><img loading="lazy" src="' + esc(it.img) + '" alt=""><span class="wlink__open">새 창으로 열기 ↗</span></a>' +
+              '<div class="wlink__body"><small>' + esc(it.kicker) + '</small><h4>' + esc(it.name) + '</h4><p>' + esc(it.desc) + '</p>' +
+              '<a class="btn btn--sm wlink__btn" href="' + esc(it.src) + '" target="_blank" rel="noopener">새 창으로 열기 ↗</a>' +
+              (it.note ? '<p class="wlink__note">' + esc(it.note) + '</p>' : '') + '</div></article>';
+          }).join('') + '</div>' + note(b.note) + '</div>';
         case 'versus':
           var mx = b.max || Math.max.apply(null, b.rows.map(function (r) { return Math.max(r[1], r[2]); }));
           return '<div class="b">' + lab(b.title) + '<div class="vs"><p class="vs__legend"><span><i class="vs__a"></i>' + esc(b.a || '1차') + '</span><span><i class="vs__b"></i>' + esc(b.b || '2차') + '</span></p>' +

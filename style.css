@@ -3980,3 +3980,19 @@ html.home-fit, html { scroll-snap-type: none !important; }
 .dv__th.is-on .dv__no { color: var(--ink); font-weight: 700; }
 [data-accent="yolk"] .dv__th.is-on .dv__thimg { box-shadow: 0 0 0 3px var(--yolk); }
 @media (max-width: 600px) { .dv__stage { height: 58vh; border-radius: 10px; } .dv__nav { width: 36px; height: 36px; font-size: 22px; } .dv__thimg { width: 88px; height: 56px; } }
+
+/* HAELON — 새 창으로 여는 웹 산출물 */
+.wlinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.wlink { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.wlink__shot { position: relative; display: block; aspect-ratio: 16 / 10; background: #0b1118; overflow: hidden; }
+.wlink__shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s var(--ease); }
+.wlink__open { position: absolute; right: 14px; bottom: 14px; padding: 9px 14px; border-radius: 6px; background: rgba(255,255,255,.94); color: #222; font-size: 14px; font-weight: 600; }
+.wlink__shot:hover img { transform: scale(1.02); }
+.wlink__shot:hover .wlink__open { background: var(--ink); color: #fff; }
+.wlink__body { padding: 18px 18px 20px; display: grid; gap: 8px; justify-items: start; }
+.wlink__body small { font-family: var(--en); font-size: 12px; letter-spacing: .04em; color: #999; }
+.wlink__body h4 { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+.wlink__body p { font-size: 16px; line-height: 1.65; color: #555; }
+.wlink__btn { margin-top: 4px; }
+.wlink__note { font-size: 14px !important; color: #999 !important; }
+@media (max-width: 760px) { .wlinks { grid-template-columns: minmax(0, 1fr); } }
