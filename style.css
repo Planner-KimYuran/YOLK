@@ -3805,3 +3805,12 @@ html.home-fit, html { scroll-snap-type: none !important; }
 [data-theme="dark"] .gnb__logo .gnb__en { color: rgba(255, 255, 255, .55); }
 
 #cover, #resume-doc { scroll-margin-top: calc(var(--gnb-h, 72px) + 32px); }
+
+/* v54 — 웹 문서 링크 카드 */
+.wdocs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.wdoc { padding: 24px; background: #F7F7F5; border-radius: 8px; display: flex; flex-direction: column; gap: 8px; }
+.wdoc__t { font-size: 18px; font-weight: 700; color: #333; }
+.wdoc__d { font-size: 14px; line-height: 1.6; color: #777; flex: 1; }
+.wdoc__acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+[data-theme="dark"] .wdoc { background: rgba(255, 255, 255, .05); }
+[data-theme="dark"] .wdoc__t { color: var(--ink); }

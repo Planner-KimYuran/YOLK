@@ -1292,3 +1292,14 @@
     ['최종 산출물', ['wire']], ['전체 과정', ['process']], ['결과', ['result']]]
     .map(function (c) { return { name: c[0], scenes: c[1] }; });
 })();
+
+/* 크리에이티브X성수 — 최종 제안서 · 평가표 대응표를 웹 문서(실제 텍스트)로 */
+(function () {
+  var P = window.YOLK && window.YOLK.projects; var C = P && P['08']; if (!C || !C.story) return;
+  C.story.push({ id: 'webdoc', name: 'Documents', title: '최종 제안서 · 평가표 대응표', lead: '이미지가 아니라 글자 그대로 — 웹에서 바로 읽고 검색할 수 있는 원문',
+    blocks: [{ t: 'webdocs', items: [
+      { title: '최종 제안서 (50쪽)', desc: '「2026 크리에이티브X성수 주제전시 및 써밋 기획·운영 용역」 — 표지 · 목차 · 대응표 3쪽 + 본문 47쪽', href: 'cxs-proposal.html', pdf: 'cxs-proposal.pdf' },
+      { title: '평가표 대응표 (4쪽)', desc: '정성평가 8 / 8 · 과업 요구사항 38 / 38 · 작성 · 자격 요건 14 / 14 — 제안서 쪽 번호와 근거를 한 줄씩 대조', href: 'cxs-response.html', pdf: 'cxs-response.pdf' }
+    ] }] });
+  (C.chapters || []).forEach(function (ch) { if (ch.name === '최종 산출물') ch.scenes.unshift('webdoc'); });
+})();

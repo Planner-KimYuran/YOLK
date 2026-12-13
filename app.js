@@ -674,6 +674,11 @@
           (b.log ? '<div class="vibe__log"><p class="vibe__h en">' + esc(b.logTitle || 'VERSION LOG') + '</p>' + b.log.map(function (r) { return '<div class="vibe__row"><span class="en">' + esc(r[0]) + '</span><p>' + esc(r[1]) + '</p></div>'; }).join('') + '</div>' : '') +
           (b.ask ? '<figure class="vibe__ask"><figcaption class="en">' + esc(b.askTitle || 'HOW I ASK') + '</figcaption><pre>' + esc(b.ask) + '</pre></figure>' : '') +
           note(b.note) + '</div>';
+        case 'webdocs': return '<div class="b">' + lab(b.title) + '<div class="wdocs">' + b.items.map(function (it) {
+            return '<article class="wdoc"><p class="wdoc__t">' + esc(it.title) + '</p><p class="wdoc__d">' + esc(it.desc) + '</p>' +
+              '<div class="wdoc__acts"><a class="btn btn--sm" href="' + esc(it.href) + '" target="_blank" rel="noopener">웹 문서로 읽기 ↗</a>' +
+              '<a class="btn btn--sm btn--line" href="' + esc(it.pdf) + '" download>PDF 받기</a></div></article>';
+          }).join('') + '</div>' + note(b.note) + '</div>';
         case 'learned': return '<div class="b learned"><small>LEARNED</small><p>' + esc(b.text) + '</p></div>';
         case 'video': return '<div class="b">' + lab(b.title) + '<figure class="vid"><video controls playsinline preload="none" poster="' + esc(b.poster) + '"><source src="' + esc(b.src) + '" type="video/mp4"></video>' + (b.cap ? '<figcaption>' + esc(b.cap) + '</figcaption>' : '') + '</figure></div>';
         case 'proto': return '<div class="b">' + lab(b.title) + '<div class="protos">' + b.items.map(function (it) {
