@@ -3845,3 +3845,68 @@ html.home-fit, html { scroll-snap-type: none !important; }
 @media (min-width: 761px) { .sd-cl-grid { grid-template-columns: 236px 1fr !important; } }
 /* v60 — 이력서·자기소개서를 첫 화면과 같은 좌우 여백 선까지 넓힘 (모든 구역이 같은 선에서 시작) */
 .sd-sec .sd-doc { max-width: none !important; }
+/* v61 — 프로젝트 상세: sinho.site/memo 구조
+   히어로(대표 이미지 · 분류 · 기간) → [영문 라벨 | 한 줄 제목 · 본문 · Read more] 섹션 반복 → 자료 블록 → 크레딧 */
+.mx-hero { position: relative; display: flex; flex-direction: column; }
+.mx-hero__top { order: -1; padding: 22px 0 20px; }
+.mx-hero__top .wrap { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.mx-hero__meta p { font-size: 14px; font-weight: 600; line-height: 1.55; letter-spacing: -0.01em; color: var(--ink); }
+.mx-hero__meta p + p { font-weight: 500; color: var(--ink-3); }
+.mx-hero__down { display: grid; place-items: center; width: 40px; height: 40px; margin: -6px -8px 0 0; color: var(--ink); }
+.mx-hero__down svg { width: 28px; height: 28px; }
+.mx-hero > img { display: block; width: 100%; height: auto; background: #111; }
+.mx-hero--plain { border-bottom: 1px solid var(--line); }
+.mx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.mx-body { padding-bottom: 40px; }
+.mx-sec { display: grid; grid-template-columns: minmax(0, 1.035fr) minmax(0, 1fr); margin-top: clamp(96px, 10.3vw, 160px); scroll-margin-top: calc(var(--gnb-h) + 40px); }
+.mx-lab { font-size: clamp(20px, 1.65vw, 26px); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.mx-txt h3 { font-size: clamp(17px, 1.24vw, 20px); font-weight: 600; line-height: 1.5; letter-spacing: -0.02em; }
+.mx-txt h3 b { font-weight: 700; }
+.mx-txt p { margin-top: 14px; font-size: clamp(14.5px, 1.03vw, 16px); line-height: 1.65; color: var(--ink-2); }
+.mx-fold > *:first-child { margin-top: 14px; }
+.mx-more { margin-top: 14px; padding: 0; background: none; border: 0; font: inherit; font-size: 12.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mx-more:hover { color: var(--ink-3); }
+.mx-pao { margin-top: 18px; border-top: 1px solid var(--line); }
+.mx-pao div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.6; }
+.mx-pao dt { color: var(--ink-3); }
+.mx-pao dd { color: var(--ink-2); }
+.mx-call { padding-left: 14px; border-left: 2px solid var(--ink); color: var(--ink) !important; }
+.mx-call span { display: block; margin-top: 4px; font-size: 13.5px; color: var(--ink-3); }
+.mx-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.mx-tags span { padding: 5px 11px; border-radius: 999px; background: var(--surface); font-size: 12.5px; color: var(--ink-2); }
+.mx-docs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+
+.mx-blocks { display: grid; gap: clamp(40px, 4.4vw, 64px); margin-top: clamp(56px, 7.7vw, 112px); }
+.mx .b-label { margin-bottom: 16px; font-size: 16px; font-weight: 600; }
+.mx .gal { gap: clamp(16px, 2.2vw, 32px); }
+.mx .gal .g-open { border-radius: clamp(14px, 1.65vw, 24px); }
+.mx .gal figcaption { margin-top: 10px; font-size: 13.5px; }
+.mx .gal--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mx .scards { gap: clamp(16px, 2.2vw, 32px); }
+.mx .scard { border: 0; border-radius: clamp(14px, 1.65vw, 24px); background: var(--surface); padding: clamp(22px, 2.2vw, 32px); }
+.mx .stats { border-top: 0; gap: clamp(16px, 2.2vw, 32px); }
+.mx .stats > li { border: 0; border-radius: clamp(14px, 1.65vw, 24px); background: var(--surface); padding: clamp(24px, 2.4vw, 36px); }
+.mx .s-visual { border: 0; border-radius: clamp(14px, 1.65vw, 24px); background: var(--surface); }
+.mx .cmp__col, .mx .decision > div, .mx .kpi, .mx .retro, .mx .learned { border-radius: clamp(14px, 1.65vw, 24px); }
+.mx .tbl-wrap { border-radius: clamp(12px, 1.2vw, 18px); }
+
+.mx-credit { display: grid; grid-template-columns: minmax(0, 1.035fr) minmax(0, 1fr); margin-top: clamp(120px, 14vw, 220px); padding-top: 40px; border-top: 1px solid var(--line); }
+.mx-credit__t { max-width: 20ch; font-size: clamp(20px, 1.65vw, 26px); font-weight: 600; line-height: 1.4; letter-spacing: -0.02em; }
+.mx-credit__s { margin-top: 10px; font-size: 14px; color: var(--ink-3); }
+.mx-credit dl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 7px 0; font-size: 14px; line-height: 1.55; }
+.mx-credit dt { color: var(--ink-3); }
+.mx-credit dd { color: var(--ink); }
+.mx .pager { margin-top: clamp(72px, 8vw, 120px); }
+
+.mx-anim .mx-fade { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.mx-anim .mx-fade.is-in { opacity: 1; transform: none; }
+
+@media (max-width: 860px) {
+  .mx-sec, .mx-credit { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  .mx-credit { row-gap: 28px; }
+  .mx .gal--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mx-hero__top { padding: 16px 0 14px; }
+}
+@media (max-width: 560px) { .mx .gal--grid { grid-template-columns: minmax(0, 1fr); } .mx .scards { grid-template-columns: minmax(0, 1fr); } .mx .stats { grid-template-columns: minmax(0, 1fr); } }
+.mx-docs .btn { min-height: 0; padding: 10px 16px; font-size: 13.5px; }
