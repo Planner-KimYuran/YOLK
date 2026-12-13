@@ -3798,3 +3798,8 @@ html.home-fit, html { scroll-snap-type: none !important; }
 .hx--static.hx--flow { height: auto; }
 .hx--static .hx__pin { position: relative; height: auto; min-height: 100svh; }
 .hx--static .hxf { display: none; }
+
+/* v53 — GNB 이름 옆 영문 이름 */
+.gnb__logo { display: inline-flex; align-items: baseline; gap: 10px; }
+.gnb__logo .gnb__en { font-size: .82em; font-weight: 400; color: #8A8A8A; letter-spacing: 0; }
+[data-theme="dark"] .gnb__logo .gnb__en { color: rgba(255, 255, 255, .55); }
