@@ -389,7 +389,7 @@
     (function () {
       var root = document.documentElement, main = document.getElementById('main');
       if (!main || !(document.getElementById('home') || main.classList.contains('ax') || main.querySelector(':scope > #experience.sd-sec'))) return;
-      var secs = [].slice.call(main.querySelectorAll(':scope > .sx:not(.sx--long)'));
+      var secs = [].slice.call(main.querySelectorAll(':scope > .sx:not(.sx--long):not(.sd-sec)'));
       function fit() {
         var on = innerWidth >= 1024 && innerHeight >= 560;
         root.classList.toggle('home-fit', on);

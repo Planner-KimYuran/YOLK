@@ -3702,7 +3702,7 @@ a, code, pre, .rs-addr dd { overflow-wrap: anywhere; }
 /* 이력서 */
 .sd-top { display: flex; flex-direction: row; gap: 32px; align-items: flex-end; padding-bottom: 8px; }
 .sd-id { flex: 1; min-width: 0; }
-.sd-ph { width: 210px; height: 266px; object-fit: cover; border-radius: 0; flex: none; }
+.sd-ph { width: 260px; height: 318px; object-fit: cover; border-radius: 0; flex: none; }
 .sd-nm { font-size: 32px; font-weight: 600; color: #555; letter-spacing: -0.02em; line-height: 1.3; }
 .sd-nm span { margin-left: 14px; font-size: 20px; font-weight: 400; color: #9A9A9A; letter-spacing: 0; }
 .sd-sl { margin-top: 6px; font-size: 20px; color: #9A9A9A; }
@@ -3743,7 +3743,7 @@ a, code, pre, .rs-addr dd { overflow-wrap: anywhere; }
   .sd-sec { padding: 64px 0 80px; }
   .sd-doc { font-size: 20px; }
   .sd-top { flex-direction: column-reverse; align-items: flex-start; gap: 20px; }
-  .sd-ph { width: 150px; height: 190px; }
+  .sd-ph { width: 180px; height: 220px; }
   .sd-pf td:first-child, .sd-t th:first-child, .sd-d { width: 100px; }
   .sd-pf td { white-space: normal; }
   .sd-d { white-space: normal; font-size: 18px; }
