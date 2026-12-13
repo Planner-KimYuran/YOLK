@@ -525,7 +525,8 @@
         gridEl.innerHTML = list.map(function (id, i) {
           var p = D.projects[id];
           return '<a class="card" href="project.html?id=' + id + '" aria-label="' + esc(p.cardTitle) + ' 프로젝트 보기">' +
-            '<div class="card__thumb">' + thumb(p, 'ph--fill') + '<span class="card__bar" aria-hidden="true">VIEW PROJECT ↗</span></div>' + '</a>';
+            '<div class="card__thumb">' + thumb(p, 'ph--fill') + '<span class="card__bar" aria-hidden="true">VIEW PROJECT ↗</span></div>' +
+            (p.brief ? '<div class="card__info"><p class="card__cat">' + esc(p.brief.cat) + '</p><h2 class="card__head">' + esc(p.brief.head) + '</h2><p class="card__name">' + esc(p.brief.name) + '</p><p class="card__period"><span>기간</span>' + esc(p.brief.period) + '</p></div>' : '') + '</a>';
         }).join('');
       }
       $$('[data-type]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-type') === state.type ? 'true' : 'false'); });

@@ -3940,3 +3940,12 @@ html.home-fit, html { scroll-snap-type: none !important; }
 .sd-cl .sd-sl2 { font-size: 17px; }
 .sd-cl .sd-ct li { font-size: 17.5px; }
 .sd-cl .sd-ct span { font-size: 16px; }
+
+/* 프로젝트 목록 카드 — 분야 · 한 문장 · 프로젝트명 · 기간 */
+.card__info { padding: 22px 2px 6px; display: flex; flex-direction: column; }
+.card__cat { font-size: 14px; color: var(--muted); }
+.card__head { margin-top: 12px; font-size: 20px; font-weight: 700; line-height: 1.5; letter-spacing: -0.03em; word-break: keep-all; }
+.card__name { margin-top: 10px; font-size: 15px; color: var(--ink-2); word-break: keep-all; }
+.card__period { margin-top: 14px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.card__period span { margin-right: 12px; }
+.card:hover .card__head, .card:focus-visible .card__head { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
