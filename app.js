@@ -705,42 +705,75 @@
     chs = chs.filter(function (c) { return c.scenes.length; });
     var plain = function (t) { var d = document.createElement('div'); d.innerHTML = String(t || ''); return d.textContent; };
     var subName = function (x) { var t = plain(x.title); return x.kind === 'core' ? '핵심 문제' : (/[가-힣]/.test(t) ? t : x.name); };
-    var chapterHtml = chs.map(function (c, ci) {
-      var no = two(ci + 1), chips = [], subs = [];
-      c.scenes.forEach(function (id, k) {
-        var label = function (nm) { return '<p class="cx-sk"><span class="en">' + no + '-' + (k + 1) + '</span><span class="' + (id === 'summary' ? 'dx-ey' : 'cx-skn') + '">' + esc(nm) + '</span></p>'; };
-        if (id === 'summary') { subs.push({ id: 'summary', nm: '프로젝트 요약', html: summarySub(label('프로젝트 요약')) }); return; }
-        var x = byId[id];
-        if (x.kind === 'core') {
-          subs.push({ id: x.id, nm: subName(x), html: '<section class="cx-sub cx-core" id="' + x.id + '">' + label(subName(x)) +
-            '<div class="cp"><p class="cp__label"><i class="dot" aria-hidden="true"></i>CORE PROBLEM</p><h3 class="cp__line"><s>' + esc(x.phen) + '</s><span class="arr" aria-hidden="true">→</span>' + esc(x.core) + '</h3><p class="cp__next">' + esc(x.next) + '</p></div></section>' });
-          return;
-        }
-        var blocks = (x.blocks || []).filter(function (bk) { if (bk.t === 'chips') { bk.items.forEach(function (m) { if (chips.indexOf(m) < 0) chips.push(m); }); return false; } return true; });
-        subs.push({ id: x.id, nm: subName(x), html: '<section class="cx-sub" id="' + x.id + '" data-name="' + esc(x.name) + '">' + label(subName(x)) +
-          (x.lead ? '<h3 class="cx-sh">' + bold(x.lead) + '</h3>' : '') +
-          (blocks.length ? '<div class="cx-stack dsec__stack">' + blocks.map(block).join('') + '</div>' : '') + '</section>' });
+    /* ---------- 상세 구조 — sinho.site/memo 형식
+       히어로(대표 이미지 · 분류 · 기간) → Project Overview → 장면마다 [영문 라벨 | 한 줄 제목 · 본문 · Read more] → 자료 블록 → 크레딧 ---------- */
+    var mxP = function (t) { return '<p>' + esc(t) + '</p>'; };
+    function mxFold(rest) {
+      if (!rest) return '';
+      return '<div class="mx-fold" hidden>' + rest + '</div><button type="button" class="mx-more" aria-expanded="false">Read more</button>';
+    }
+    function mxSec(label, h3, paras, extra, id) {
+      paras = (paras || []).filter(Boolean);
+      var rest = paras.slice(1).map(mxP).join('') + (extra && extra.fold ? extra.fold : '');
+      return '<section class="mx-sec mx-fade"' + (id ? ' id="' + id + '"' : '') + '><h2 class="mx-lab">' + esc(label) + '</h2>' +
+        '<div class="mx-txt">' + (h3 ? '<h3>' + h3 + '</h3>' : '') + (paras[0] ? mxP(paras[0]) : '') + mxFold(rest) + (extra && extra.after ? extra.after : '') + '</div></section>';
+    }
+    var order = []; chs.forEach(function (c) { c.scenes.forEach(function (id) { if (id !== 'summary' && order.indexOf(id) < 0) order.push(id); }); });
+    var docBtns = P.docs.filter(function (d) { return d.file; }).map(function (d, i) { return pdfBtn(P, d, 'btn btn--sm' + (i ? ' btn--line' : '')); }).join('');
+    var heroImg = P.cover && P.cover.src;
+    var mxHero = '<section class="mx-hero' + (heroImg ? '' : ' mx-hero--plain') + '" aria-labelledby="d-title">' +
+      (heroImg ? '<img src="' + esc(P.cover.src) + '" alt="' + esc(P.cardTitle || P.title) + ' 대표 이미지">' : '') +
+      '<div class="mx-hero__top"><div class="wrap"><div class="mx-hero__meta"><p>' + esc((P.tags || []).map(function (t) { return String(t).replace(/^#/, ''); }).join(', ')) + '</p><p>' + esc(P.period || '') + '</p></div>' +
+        '<a class="mx-hero__down" href="#overview" aria-label="본문으로 내려가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div>' +
+      '<h1 class="mx-sr" id="d-title">' + esc(P.title) + '</h1>' +
+    '</section>';
+    var paoHtml = P.pao ? '<dl class="mx-pao">' + [['문제', P.pao[0]], ['접근', P.pao[1]], ['결과', P.pao[2]]].map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '';
+    var mxOverview = mxSec('Project Overview', esc(P.title),
+      [P.summary, P.core ? plain(P.core) : '', P.homeSummary && P.homeSummary !== P.summary ? P.homeSummary : ''],
+      { fold: paoHtml, after: docBtns ? '<div class="mx-docs">' + docBtns + '</div>' : '' }, 'overview');
+    var mxScenes = order.map(function (id) {
+      var x = byId[id]; if (!x) return '';
+      if (x.kind === 'core') return mxSec(x.name || 'Core Problem', esc(x.core), [x.phen ? x.phen + ' — ' + x.core : '', x.next], null, x.id);
+      var paras = [], tags = [], calls = [], rest = [];
+      (x.blocks || []).forEach(function (bk) {
+        if (bk.t === 'text') paras = paras.concat(bk.paras);
+        else if (bk.t === 'chips') bk.items.forEach(function (m) { if (tags.indexOf(m) < 0) tags.push(m); });
+        else if (bk.t === 'callout') calls.push(bk);
+        else rest.push(bk);
       });
-      var cs = c.scenes.map(function (id) { return byId[id]; }).filter(function (x) { return x && x.kind === 'core'; })[0];
-      var first = c.scenes.map(function (id) { return byId[id]; }).filter(function (x) { return x && x.lead; })[0];
-      var sentence = ci === 0 ? bold(P.homeSummary || P.core) : cs ? '<span class="cx-ph">' + esc(cs.phen) + '</span> <b>' + esc(cs.core) + '</b>' : first ? bold(first.lead) : '';
-      return '<section class="cx-ch" id="ch' + (ci + 1) + '" data-scene="' + esc(c.name) + '">' +
-        '<header class="cx-chh"><p class="cx-no en">' + no + '</p><h2 class="cx-cht">' + esc(c.name) + '</h2>' +
-          (chips.length ? '<div class="cx-chips">' + chips.map(function (m) { return '<span class="chip">' + esc(m) + '</span>'; }).join('') + '</div>' : '') + '</header>' +
-        (sentence || subs.length > 1 ? '<div class="cx-sum"><p class="cx-k">요약</p>' + (sentence ? '<p class="cx-st">' + sentence + '</p>' : '') +
-          (subs.length > 1 ? '<ol class="cx-idx">' + subs.map(function (u, k) { return '<li><a href="#' + u.id + '"><span class="en">' + (k + 1) + '</span>' + esc(u.nm) + '</a></li>'; }).join('') + '</ol>' : '') + '</div>' : '') +
-        subs.map(function (u) { return u.html; }).join('') + '</section>';
+      var t = plain(x.title), h3 = x.lead ? bold(x.lead) : (/[가-힣]/.test(t) ? esc(t) : '');
+      if (!paras.length && calls.length) { paras.push(calls[0].text); calls = calls.slice(1); }
+      var after = (calls.length ? calls.map(function (c) { return '<p class="mx-call">' + esc(c.text) + (c.sub ? '<span>' + esc(c.sub) + '</span>' : '') + '</p>'; }).join('') : '') +
+        (tags.length ? '<p class="mx-tags">' + tags.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</p>' : '');
+      return mxSec(x.name || t, h3, paras, { after: after }, x.id) +
+        (rest.length ? '<div class="mx-blocks mx-fade">' + rest.map(block).join('') + '</div>' : '');
     }).join('');
+    var credRows = [['기간', P.period], ['팀', P.team], ['내 역할', P.role], ['수업', P.course], ['산출물', P.deliverable]].filter(function (r) { return r[1]; });
+    var mxCredit = '<section class="mx-credit mx-fade" aria-label="프로젝트 정보"><div class="mx-credit__l"><p class="mx-credit__t">' + esc(P.cardTitle || P.title) + '</p>' + (P.tagline ? '<p class="mx-credit__s">' + esc(P.tagline) + '</p>' : '') + '</div>' +
+      '<div class="mx-credit__r"><dl>' + credRows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' + (docBtns ? '<div class="mx-docs">' + docBtns + '</div>' : '') + '</div></section>';
     var tail = '<nav class="pager" aria-label="이전 · 다음 프로젝트"><a href="project.html?id=' + prevId + '"><small>← PREVIOUS PROJECT</small><span>' + esc(D.projects[prevId].title) + '</span></a>' +
       '<a href="project.html?id=' + nextId + '"><small>NEXT PROJECT →</small><span>' + esc(D.projects[nextId].title) + '</span></a></nav>' +
       '<p class="back-list"><a class="tlink" href="works.html">프로젝트 목록으로 돌아가기</a></p>';
 
-    root.classList.add('cx');
-    root.innerHTML = topHtml +
-      '<nav class="pindex dx-tabs cx-toc" aria-label="프로젝트 목차"><div class="wrap"><ol>' +
-        chs.map(function (c, i) { return '<li><a href="#ch' + (i + 1) + '" data-sec="ch' + (i + 1) + '"><span class="en">' + two(i + 1) + '</span>' + esc(c.name) + '</a></li>'; }).join('') +
-      '</ol></div></nav>' +
-      '<div class="cx-body"><div class="cx-w">' + chapterHtml + tail + '</div></div>';
+    root.classList.add('mx');
+    root.innerHTML = mxHero + '<div class="mx-body"><div class="wrap">' + mxOverview + mxScenes + mxCredit + tail + '</div></div>';
+
+    /* Read more 접기 · 펼치기 */
+    root.addEventListener('click', function (e) {
+      var m = e.target.closest('.mx-more'); if (!m) return;
+      var f = m.previousElementSibling, open = m.getAttribute('aria-expanded') !== 'true';
+      f.hidden = !open; m.setAttribute('aria-expanded', open ? 'true' : 'false'); m.textContent = open ? 'Close' : 'Read more';
+    });
+    /* 아래로 화살표 */
+    var down = root.querySelector('.mx-hero__down');
+    if (down) down.addEventListener('click', function (e) { e.preventDefault(); var t = document.getElementById('overview'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gnb-h')) || 72) - 40, behavior: 'smooth' }); });
+    /* 스크롤 등장 */
+    var fades = $$('.mx-fade', root);
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.add('mx-anim');
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+      fades.forEach(function (f) { io.observe(f); });
+    }
 
     /* 이미지 크게 보기 */
     root.addEventListener('click', function (e) {
@@ -748,15 +781,6 @@
       var k = b.getAttribute('data-g');
       if (k === 'cover') openGallery([gallery.cover], 0); else { var kk = k.split(':'); openGallery(gallery[+kk[0]], +kk[1]); }
     });
-
-    /* 챕터 목차 스크롤 스파이 */
-    var links = $$('.pindex a'), secs = links.map(function (a) { return document.getElementById(a.getAttribute('data-sec')); });
-    function idxSpy() {
-      var y = window.innerHeight * 0.3, cur = secs[0].id;
-      secs.forEach(function (sec) { if (sec.getBoundingClientRect().top <= y) cur = sec.id; });
-      links.forEach(function (a) { var on = a.getAttribute('data-sec') === cur; if (on && a.getAttribute('aria-current') !== 'true') { var ol = a.closest('ol'); if (ol) ol.scrollTo({ left: a.offsetLeft - ol.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' }); } a.setAttribute('aria-current', on ? 'true' : 'false'); });
-    }
-    window.addEventListener('scroll', idxSpy, { passive: true }); idxSpy();
   }
   /* =========================================================
      섹션 진행 표시 — 왼쪽 아래 '03 / 06 장면 이름' + 하단 구간 막대
