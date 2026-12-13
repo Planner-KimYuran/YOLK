@@ -388,7 +388,7 @@
     /* HOME 구역 맞춤 — 한 구역의 내용이 화면(GNB 아래)보다 길면 그 구역만 살짝 축소해 한 화면 안에 담음 */
     (function () {
       var root = document.documentElement, main = document.getElementById('main');
-      if (!main || !(document.getElementById('home') || main.classList.contains('ax') || main.querySelector(':scope > #experience.doc--home'))) return;
+      if (!main || !(document.getElementById('home') || main.classList.contains('ax') || main.querySelector(':scope > #experience.sd-sec'))) return;
       var secs = [].slice.call(main.querySelectorAll(':scope > .sx:not(.sx--long)'));
       function fit() {
         var on = innerWidth >= 1024 && innerHeight >= 560;
@@ -416,7 +416,7 @@
        · 한 구역이 화면보다 길면 그 안에서는 평소처럼 스크롤 */
     (function () {
       var main = document.getElementById('main');
-      if (!main || !(document.getElementById('home') || main.classList.contains('ax') || main.querySelector(':scope > #experience.doc--home'))) return;
+      if (!main || !(document.getElementById('home') || main.classList.contains('ax') || main.querySelector(':scope > #experience.sd-sec'))) return;
       var root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       var anim = false, pos = 0, target = 0, lastT = 0, gEnd = 0, gStep = 0, gDir = 0;
       function on() { return root.classList.contains('home-fit') && innerWidth >= 1024 && !document.querySelector('.loader:not(.is-done)'); }
