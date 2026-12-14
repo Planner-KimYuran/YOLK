@@ -19,6 +19,7 @@
     prev: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5 7 10l5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     next: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     full: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8V4h4M16 8V4h-4M4 12v4h4M16 12v4h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    zoom: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 3.5 3.5M9 6.8v4.4M6.8 9h4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
     grid: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h5v5H4zM11 4h5v5h-5zM4 11h5v5H4zM11 11h5v5h-5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     close: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
   };
@@ -93,11 +94,16 @@
       '<div class="pv-col">' +
         '<section class="pv-main" aria-label="원본 문서">' +
           '<div class="pv-stage" tabindex="0" aria-label="문서 — 좌우 방향키로 넘기기"><figure class="pv-slide"><img alt=""></figure></div>' +
+          '<button type="button" class="pv-nav pv-nav--prev" data-a="prev" aria-label="이전 쪽">' + ICON.prev + '</button>' +
+          '<button type="button" class="pv-nav pv-nav--next" data-a="next" aria-label="다음 쪽">' + ICON.next + '</button>' +
           '<div class="pv-bar" role="toolbar" aria-label="문서 보기 도구">' +
-            '<button type="button" class="pv-b" data-a="zout" aria-label="축소">−</button><span class="pv-zoom">100%</span><button type="button" class="pv-b" data-a="zin" aria-label="확대">+</button>' +
-            '<i class="pv-sep"></i><button type="button" class="pv-b" data-a="full" aria-label="전체 화면">' + ICON.full + '</button>' +
-            '<i class="pv-sep"></i><button type="button" class="pv-b" data-a="prev" aria-label="이전 쪽">' + ICON.prev + '</button><span class="pv-count"><b>1</b> / <span>1</span></span><button type="button" class="pv-b" data-a="next" aria-label="다음 쪽">' + ICON.next + '</button>' +
-            '<i class="pv-sep"></i><button type="button" class="pv-b" data-a="grid" aria-label="모든 쪽 모아 보기">' + ICON.grid + '</button>' +
+            '<span class="pv-count" aria-live="polite"><b>01</b><i>/</i><span>01</span></span>' +
+            '<div class="pv-track" role="slider" tabindex="0" aria-label="쪽 이동" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"><i class="pv-track__fill"></i><i class="pv-track__knob"></i></div>' +
+            '<div class="pv-tools">' +
+              '<button type="button" class="pv-t" data-a="zoom" aria-pressed="false" aria-label="확대해서 보기" title="확대 (더블클릭)">' + ICON.zoom + '</button>' +
+              '<button type="button" class="pv-t" data-a="grid" aria-pressed="false" aria-label="모든 쪽 모아 보기" title="모아 보기">' + ICON.grid + '</button>' +
+              '<button type="button" class="pv-t" data-a="full" aria-label="전체 화면" title="전체 화면">' + ICON.full + '</button>' +
+            '</div>' +
           '</div>' +
           '<div class="pv-grid" hidden><div class="pv-grid__in"></div></div>' +
         '</section>' +
@@ -116,7 +122,8 @@
     var cur = 0, page = 0, zoom = 1;
     var $ = function (s) { return pv.querySelector(s); };
     var stage = $('.pv-stage'), fig = $('.pv-slide'), img = $('.pv-slide img'), grid = $('.pv-grid'), gin = $('.pv-grid__in');
-    var cnt = $('.pv-count b'), tot = $('.pv-count span'), zl = $('.pv-zoom'), pdf = $('.pv-link--pdf');
+    var cnt = $('.pv-count b'), tot = $('.pv-count span'), pdf = $('.pv-link--pdf'), track = $('.pv-track'), fill = $('.pv-track__fill'), knob = $('.pv-track__knob');
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
     var ratio = 16 / 9;
 
     function fit() {
@@ -124,11 +131,11 @@
       var bw = Math.min(w, h * ratio);
       fig.style.width = Math.round(bw * zoom) + 'px';
       stage.classList.toggle('is-zoomed', zoom > 1);
-      zl.textContent = Math.round(zoom * 100) + '%';
+      var zb = $('[data-a="zoom"]'); zb.setAttribute('aria-pressed', String(zoom > 1)); zb.classList.toggle('is-on', zoom > 1);
     }
     function loadDoc(k) {
       cur = k; var d = docs[k];
-      tot.textContent = d.pages.length;
+      tot.textContent = two(d.pages.length); track.setAttribute('aria-valuemax', d.pages.length);
       pdf.href = d.file; pdf.querySelector('span').textContent = d.name + ' 원본';
       pv.querySelectorAll('.pv-doc').forEach(function (t) { t.setAttribute('aria-pressed', String(+t.getAttribute('data-d') === k)); });
       gin.innerHTML = d.pages.map(function (p, j) { return '<button type="button" class="pv-gi" data-k="' + j + '"><img loading="lazy" src="' + p.small + '" alt=""><span>' + (j + 1) + '</span></button>'; }).join('');
@@ -140,15 +147,16 @@
       img.onload = function () { if (img.naturalWidth) { ratio = img.naturalWidth / img.naturalHeight; fit(); } };
       img.src = d.pages[page].big;
       img.alt = (P.cardTitle || P.title) + ' ' + d.name + ' ' + (page + 1) + '쪽';
-      cnt.textContent = page + 1;
-      $('[data-a="prev"]').disabled = page === 0; $('[data-a="next"]').disabled = page === n - 1;
+      cnt.textContent = two(page + 1);
+      var r = n > 1 ? page / (n - 1) : 1; fill.style.width = (r * 100) + '%'; knob.style.left = (r * 100) + '%'; track.setAttribute('aria-valuenow', page + 1); track.setAttribute('aria-valuetext', (page + 1) + ' / ' + n + '쪽');
+      pv.querySelectorAll('[data-a="prev"]').forEach(function (b) { b.disabled = page === 0; }); pv.querySelectorAll('[data-a="next"]').forEach(function (b) { b.disabled = page === n - 1; });
       [page - 1, page + 1].forEach(function (j) { if (j >= 0 && j < n) { var im = new Image(); im.src = d.pages[j].big; } });
       gin.querySelectorAll('.pv-gi').forEach(function (g, j) { g.classList.toggle('is-on', j === page); });
       stage.scrollTop = 0;
     }
     function setZoom(z) { zoom = Math.max(1, Math.min(3, Math.round(z * 4) / 4)); fit(); }
     function toggleGrid(on) {
-      grid.hidden = !on; $('[data-a="grid"]').classList.toggle('is-on', on);
+      grid.hidden = !on; var gb = $('[data-a="grid"]'); gb.classList.toggle('is-on', on); gb.setAttribute('aria-pressed', String(on));
       if (on) { var a = gin.querySelector('.is-on'); if (a) a.scrollIntoView({ block: 'center' }); }
     }
 
@@ -160,14 +168,24 @@
       var act = a.getAttribute('data-a');
       if (act === 'prev') show(page - 1);
       if (act === 'next') show(page + 1);
-      if (act === 'zin') setZoom(zoom + 0.25);
-      if (act === 'zout') setZoom(zoom - 0.25);
+      if (act === 'zoom') setZoom(zoom > 1 ? 1 : 2);
       if (act === 'grid') toggleGrid(grid.hidden);
       if (act === 'full') {
         var m = $('.pv-main');
         if (document.fullscreenElement) document.exitFullscreen(); else if (m.requestFullscreen) m.requestFullscreen();
       }
     });
+    function seek(e) { var r = track.getBoundingClientRect(), n = docs[cur].pages.length; var x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); var k = Math.round(x * (n - 1)); if (k !== page) show(k); }
+    track.addEventListener('pointerdown', function (e) { track.setPointerCapture(e.pointerId); track.classList.add('is-drag'); seek(e); });
+    track.addEventListener('pointermove', function (e) { if (track.classList.contains('is-drag')) seek(e); });
+    ['pointerup', 'pointercancel'].forEach(function (t) { track.addEventListener(t, function () { track.classList.remove('is-drag'); }); });
+    track.addEventListener('keydown', function (e) {
+      var n = docs[cur].pages.length;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); show(page + 1); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); show(page - 1); }
+      if (e.key === 'Home') { e.preventDefault(); show(0); } if (e.key === 'End') { e.preventDefault(); show(n - 1); }
+    });
+    stage.addEventListener('dblclick', function () { setZoom(zoom > 1 ? 1 : 2); });
     document.addEventListener('fullscreenchange', function () { setTimeout(fit, 60); });
     document.addEventListener('keydown', function (e) {
       if (e.target.closest && e.target.closest('input, textarea, .yb, .pv-text')) return;
