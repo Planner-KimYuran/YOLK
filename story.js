@@ -1563,3 +1563,6 @@
     g.items = items;
   }
 })();
+
+/* 12. 14. — 위버스 카드 썸네일 교체 (제목이 들어간 표지 이미지 그대로) */
+(function () { var P = window.YOLK && window.YOLK.projects; if (P && P['07']) P['07'].thumb = { src: 'img/th/07.jpg?v=3', thumb: 'img/th/07-t.jpg?v=3', uni: true }; })();
