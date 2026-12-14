@@ -332,7 +332,8 @@
 
   /* 12. 14. — GNB 오른쪽 위 자리(.gnb__bot)가 있으면 실행 버튼을 그 안으로 옮김 */
   var gnbSlot = document.querySelector('.gnb__bot');
-  if (gnbSlot) { gnbSlot.appendChild(root.querySelector('.yb-launch')); document.documentElement.classList.add('yb-in-gnb'); }
+  /* 12. 14. — 다시 오른쪽 아래(탑 버튼 아래)로 되돌림 */
+  if (gnbSlot) gnbSlot.remove();
   var launch = document.querySelector('.yb-launch'), panel = root.querySelector('.yb-panel'),
       log = root.querySelector('.yb-log'), chips = root.querySelector('.yb-chips'),
       form = root.querySelector('.yb-form'), input = root.querySelector('.yb-input');

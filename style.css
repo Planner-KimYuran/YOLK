@@ -4279,3 +4279,26 @@ html body .gnb, html body .gnb.is-scrolled { box-shadow: none !important; border
   .pv-side__in { padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
   .pv-text { padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
 }
+/* 12. 14. — 노른자 봇: 메뉴 안이 아니라 오른쪽 아래, 탑 버튼 바로 아래로 */
+.gnb__bot { display: none !important; }
+/* 12. 14. — Contact 규격 정리: 두 열 높이 · 간격 · 안쪽 여백 · 모서리를 하나로 */
+#contact .cgrid { display: grid !important; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) !important; gap: 16px !important; align-items: stretch !important; }
+#contact .cmail, #contact .cinfo > div { background: #fff; border: 1px solid var(--card-line, #ECECEC) !important; border-radius: 6px !important; }
+#contact .cmail { padding: 40px !important; gap: 14px; justify-content: center; }
+#contact .cinfo { display: grid !important; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 16px !important; margin: 0 !important; height: 100%; }
+#contact .cinfo > div { display: flex; flex-direction: column; justify-content: center; padding: 20px 28px !important; margin: 0 !important; min-height: 0; }
+#contact .cinfo dt { margin: 0 !important; }
+#contact .cinfo dd { margin: 6px 0 0 !important; line-height: 1.5; }
+#contact .cinfo dd:has(.copy-btn) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+@media (max-width: 900px) {
+  #contact .cgrid { grid-template-columns: minmax(0, 1fr) !important; }
+  #contact .cmail { padding: 28px 24px !important; }
+  #contact .cinfo { grid-template-rows: none; }
+  #contact .cinfo > div { padding: 18px 24px !important; }
+}
+#contact .cmail { padding: 36px 32px !important; justify-content: flex-start; }
+#contact .cmail__note { margin-top: 4px !important; }
+#contact .cinfo > div { padding: 20px 32px !important; }
+@media (max-width: 900px) { #contact .cmail { padding: 28px 24px !important; } #contact .cinfo > div { padding: 18px 24px !important; } }
+#contact .cinfo { grid-template-rows: repeat(4, auto) !important; align-content: stretch; }
+#contact .cmail { justify-content: center !important; }
