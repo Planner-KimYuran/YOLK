@@ -1018,3 +1018,28 @@ document.addEventListener('click', function (e) {
   }
   [].forEach.call(document.querySelectorAll('.rs-photo img'), function (im) { if (!im.complete) im.addEventListener('load', align); });
 })();
+
+/* 12. 14. — 이력서 · 자기소개서 전환 (작은 탭 하나로 둘 중 하나만 보이기) */
+(function () {
+  var rs = document.getElementById('resume-doc'), cl = document.getElementById('cover');
+  if (!rs || !cl) return;
+  var wrap = rs.parentNode;
+  var sw = document.createElement('div');
+  sw.className = 'sd-switch'; sw.setAttribute('role', 'tablist'); sw.setAttribute('aria-label', '문서 선택');
+  sw.innerHTML = '<button type="button" role="tab" data-doc="resume-doc">이력서</button><button type="button" role="tab" data-doc="cover">자기소개서</button>';
+  wrap.insertBefore(sw, wrap.firstChild);
+  function show(k, scroll) {
+    [rs, cl].forEach(function (d) { d.hidden = d.id !== k; });
+    sw.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-doc') === k)); });
+    if (scroll) { var g = document.querySelector('.gnb'), t = sw.getBoundingClientRect().top + scrollY - (g ? g.offsetHeight : 0) - 16; if (Math.abs(scrollY - t) > 4 && scrollY > t) window.scrollTo({ top: t }); }
+  }
+  var fromHash = function () { return /^#(cover|자기소개서)/.test(decodeURIComponent(location.hash)) ? 'cover' : (location.hash === '#resume-doc' ? 'resume-doc' : null); };
+  show(fromHash() || (document.body.getAttribute('data-page') === 'cover' ? 'cover' : 'resume-doc'));
+  sw.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.getAttribute('data-doc'), true); });
+  window.addEventListener('hashchange', function () { var k = fromHash(); if (k) show(k); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="#cover"], a[href*="#resume-doc"]'); if (!a) return;
+    var u = new URL(a.href, location.href); if (u.pathname !== location.pathname) return;
+    show(u.hash === '#cover' ? 'cover' : 'resume-doc');
+  });
+})();
