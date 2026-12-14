@@ -1465,3 +1465,6 @@
   H.story.splice(i < 0 ? H.story.length : i + 1, 0, sec);
   (H.chapters || []).forEach(function (c) { if (c.name === '최종 산출물' && c.scenes.indexOf('web') < 0) { var k = c.scenes.indexOf('prototype'); c.scenes.splice(k < 0 ? 0 : k + 1, 0, 'web'); } });
 })();
+
+/* HAELON 상세 — 상단 대표 이미지(공항 전경) 삭제 (12. 14.) */
+(function () { var H = window.YOLK && window.YOLK.projects['01']; if (H) H.cover = null; })();
