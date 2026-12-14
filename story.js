@@ -1566,3 +1566,10 @@
 
 /* 12. 14. — 위버스 카드 썸네일 교체 (제목이 들어간 표지 이미지 그대로) */
 (function () { var P = window.YOLK && window.YOLK.projects; if (P && P['07']) P['07'].thumb = { src: 'img/th/07.png?v=4', thumb: 'img/th/07.png?v=4', uni: true }; })();
+
+/* 12. 14. — 프로젝트에서 '이음선'(04) · '포트폴리오 웹사이트'(10) 삭제 */
+(function () {
+  var D = window.YOLK; if (!D) return;
+  ['04', '10'].forEach(function (k) { delete D.projects[k]; });
+  ['curatedOrder', 'mainOrder'].forEach(function (o) { if (D[o]) D[o] = D[o].filter(function (k) { return D.projects[k]; }); });
+})();
