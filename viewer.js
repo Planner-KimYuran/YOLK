@@ -50,65 +50,60 @@
     if (root.querySelector('.pv')) return true;
     document.body.classList.add('pv-page');
 
-    /* 소개 패널 머리 */
-    var b = P.brief || {};
-    var chips = [P.period, P.team, P.role].filter(Boolean);
-    var head = '<div class="pv-ph">' +
-      '<div class="pv-ph__top"><p class="pv-kicker">' + esc(b.cat || (P.tags || []).join(' ')) + '</p><button type="button" class="pv-x" aria-label="소개 닫기">' + ICON.close + '</button></div>' +
-      '<h1 class="pv-title" id="d-title">' + esc(P.cardTitle || P.title) + '</h1>' +
-      '<ul class="pv-chips">' + chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
-      (b.head || P.tagline ? '<p class="pv-lead">' + esc(b.head || P.tagline) + '</p>' : '') +
-      (P.pao ? '<ol class="pv-pao">' + [['문제', P.pao[0]], ['접근', P.pao[1]], ['결과', P.pao[2]]].map(function (x) { return '<li><span>' + x[0] + '</span><p>' + esc(x[1]) + '</p></li>'; }).join('') + '</ol>' : '') +
-      '</div>';
-
-    /* app.js가 만든 본문을 패널로 옮김 — 다운로드 · 링크 카드 · 하단 내비는 뺀다 */
+    /* 본문 — app.js가 만든 장면 · 자료 블록 · 크레딧을 문서 아래로 옮김 (다운로드 · 링크 카드 · 하단 내비 제외) */
     var body = document.createElement('div'); body.className = 'pv-body';
     var wrap = root.querySelector('.mx-body .wrap');
-    Array.prototype.slice.call(wrap.children).forEach(function (el) {
-      if (el.matches('.pager, .back-list, .dv')) return;
-      body.appendChild(el);
-    });
+    Array.prototype.slice.call(wrap.children).forEach(function (el) { if (!el.matches('.pager, .back-list, .dv')) body.appendChild(el); });
     body.querySelectorAll('.mx-docs, .mx-pao, .protos, .wlinks, .vid, .wdocs, .dmore, a[download], .mx-hero__down').forEach(function (el) {
       var blk = el.closest('.b'); (blk && blk.parentNode ? blk : el).remove();
     });
-    body.querySelectorAll('.mx-blocks').forEach(function (m) { if (!m.children.length) m.remove(); });
     body.querySelectorAll('.mx-fade').forEach(function (el) { el.classList.add('is-in'); });
-    body.querySelectorAll('.mx-sec').forEach(function (s) { if (!s.querySelector('.mx-txt') || !s.textContent.trim()) s.remove(); });
     var ov = body.querySelector('#overview h3'); if (ov) ov.remove();
     ['prototype', 'web', 'webdoc', 'slides'].forEach(function (k) { var sc = body.querySelector('.mx-sec#' + k); if (sc) { var nx = sc.nextElementSibling; if (nx && nx.classList.contains('mx-blocks') && !nx.textContent.trim()) nx.remove(); sc.remove(); } });
+    body.querySelectorAll('.mx-blocks').forEach(function (m) { if (!m.textContent.trim() && !m.querySelector('img')) m.remove(); });
 
     var keys = D.curatedOrder || Object.keys(D.projects), i = keys.indexOf(id);
     var prevId = keys[(i - 1 + keys.length) % keys.length], nextId = keys[(i + 1) % keys.length];
-    var foot = '<nav class="pv-pn" aria-label="이전 · 다음 프로젝트"><a href="project.html?id=' + prevId + '"><small>이전 프로젝트</small><span>' + esc(D.projects[prevId].cardTitle || D.projects[prevId].title) + '</span></a>' +
-      '<a href="project.html?id=' + nextId + '"><small>다음 프로젝트</small><span>' + esc(D.projects[nextId].cardTitle || D.projects[nextId].title) + '</span></a></nav>';
+    var b = P.brief || {};
+    var chips = [P.period, P.team, P.role].filter(Boolean);
+
+    var side =
+      '<a class="pv-back" href="works.html">' + ICON.back + '<span>프로젝트 목록</span></a>' +
+      '<div class="pv-id"><p class="pv-kicker">' + esc(b.cat || '') + '</p>' +
+        '<h1 class="pv-title" id="d-title">' + esc(P.cardTitle || P.title) + '</h1>' +
+        '<ul class="pv-chips">' + chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
+      '<nav class="pv-group" aria-label="문서"><p class="pv-gh">문서</p>' +
+        docs.map(function (d, k) { return '<button type="button" class="pv-doc" data-d="' + k + '" aria-pressed="' + (k === 0) + '"><span>' + esc(d.name) + '</span><em>' + d.pages.length + '쪽</em></button>'; }).join('') + '</nav>' +
+      '<nav class="pv-group" aria-label="새 창으로 보기"><p class="pv-gh">보기</p>' +
+        '<a class="pv-link pv-link--pdf" target="_blank" rel="noopener"><span>' + esc(docs[0].name) + ' 원본</span>' + ICON.out + '</a>' +
+        links.map(function (l) { return '<a class="pv-link" href="' + esc(l.href) + '" target="_blank" rel="noopener"><span>' + esc(l.name) + '</span>' + ICON.out + '</a>'; }).join('') + '</nav>' +
+      '<a class="pv-more" href="#pv-body">프로젝트 설명 보기' + ICON.down + '</a>' +
+      '<nav class="pv-pn" aria-label="이전 · 다음 프로젝트"><a href="project.html?id=' + prevId + '"><small>이전</small><span>' + esc(D.projects[prevId].cardTitle || D.projects[prevId].title) + '</span></a>' +
+        '<a href="project.html?id=' + nextId + '"><small>다음</small><span>' + esc(D.projects[nextId].cardTitle || D.projects[nextId].title) + '</span></a></nav>';
+
+    var intro = '<header class="pv-intro">' +
+      (b.head || P.tagline ? '<p class="pv-lead">' + esc(b.head || P.tagline) + '</p>' : '') +
+      (P.pao ? '<ol class="pv-pao">' + [['문제', P.pao[0]], ['접근', P.pao[1]], ['결과', P.pao[2]]].map(function (x) { return '<li><span>' + x[0] + '</span><p>' + esc(x[1]) + '</p></li>'; }).join('') + '</ol>' : '') +
+      '</header>';
 
     var pv = document.createElement('div');
     pv.className = 'pv';
     pv.innerHTML =
-      '<header class="pv-hd">' +
-        '<div class="pv-hd__l"><a class="pv-back" href="works.html" aria-label="프로젝트 목록으로 돌아가기">' + ICON.back + '</a>' +
-          '<p class="pv-name">' + esc(P.cardTitle || P.title) + '</p>' +
-          (docs.length > 1 ? '<div class="pv-tabs" role="tablist" aria-label="문서">' + docs.map(function (d, k) { return '<button type="button" role="tab" class="pv-tab" data-d="' + k + '" aria-selected="' + (k === 0) + '">' + esc(d.name) + '</button>'; }).join('') + '</div>' : '') +
-        '</div>' +
-        '<div class="pv-hd__r"><div class="pv-links">' +
-          '<a class="pv-link pv-link--pdf" target="_blank" rel="noopener"><span>' + esc(docs[0].name) + ' 보기</span>' + ICON.out + '</a>' +
-          links.map(function (l) { return '<a class="pv-link" href="' + esc(l.href) + '" target="_blank" rel="noopener"><span>' + esc(l.name) + '</span>' + ICON.out + '</a>'; }).join('') +
-        '</div><button type="button" class="pv-intro" aria-expanded="true" aria-controls="pv-panel">소개' + ICON.down + '</button></div>' +
-      '</header>' +
-      '<div class="pv-main">' +
-        '<div class="pv-stage" tabindex="0" aria-label="문서 — 좌우 방향키로 넘기기"><figure class="pv-slide"><img alt=""></figure></div>' +
-        '<div class="pv-bar" role="toolbar" aria-label="문서 보기 도구">' +
-          '<button type="button" class="pv-b" data-a="zout" aria-label="축소">−</button><span class="pv-zoom">100%</span><button type="button" class="pv-b" data-a="zin" aria-label="확대">+</button>' +
-          '<i class="pv-sep"></i><button type="button" class="pv-b" data-a="full" aria-label="전체 화면">' + ICON.full + '</button>' +
-          '<i class="pv-sep"></i><button type="button" class="pv-b" data-a="prev" aria-label="이전 쪽">' + ICON.prev + '</button><span class="pv-count"><b>1</b> / <span>1</span></span><button type="button" class="pv-b" data-a="next" aria-label="다음 쪽">' + ICON.next + '</button>' +
-          '<i class="pv-sep"></i><button type="button" class="pv-b" data-a="grid" aria-label="모든 쪽 모아 보기">' + ICON.grid + '</button>' +
-        '</div>' +
-        '<div class="pv-grid" hidden><div class="pv-grid__in"></div></div>' +
-      '</div>' +
-      '<aside class="pv-panel" id="pv-panel" aria-label="프로젝트 소개"><div class="pv-panel__in">' + head + '</div></aside>';
-    var inner = pv.querySelector('.pv-panel__in');
-    inner.appendChild(body);
-    inner.insertAdjacentHTML('beforeend', foot);
+      '<aside class="pv-side" aria-label="프로젝트 정보와 문서 선택"><div class="pv-side__in">' + side + '</div></aside>' +
+      '<div class="pv-col">' +
+        '<section class="pv-main" aria-label="원본 문서">' +
+          '<div class="pv-stage" tabindex="0" aria-label="문서 — 좌우 방향키로 넘기기"><figure class="pv-slide"><img alt=""></figure></div>' +
+          '<div class="pv-bar" role="toolbar" aria-label="문서 보기 도구">' +
+            '<button type="button" class="pv-b" data-a="zout" aria-label="축소">−</button><span class="pv-zoom">100%</span><button type="button" class="pv-b" data-a="zin" aria-label="확대">+</button>' +
+            '<i class="pv-sep"></i><button type="button" class="pv-b" data-a="full" aria-label="전체 화면">' + ICON.full + '</button>' +
+            '<i class="pv-sep"></i><button type="button" class="pv-b" data-a="prev" aria-label="이전 쪽">' + ICON.prev + '</button><span class="pv-count"><b>1</b> / <span>1</span></span><button type="button" class="pv-b" data-a="next" aria-label="다음 쪽">' + ICON.next + '</button>' +
+            '<i class="pv-sep"></i><button type="button" class="pv-b" data-a="grid" aria-label="모든 쪽 모아 보기">' + ICON.grid + '</button>' +
+          '</div>' +
+          '<div class="pv-grid" hidden><div class="pv-grid__in"></div></div>' +
+        '</section>' +
+        '<article class="pv-text" id="pv-body">' + intro + '</article>' +
+      '</div>';
+    pv.querySelector('.pv-text').appendChild(body);
 
     root.classList.remove('mx');
     root.innerHTML = '';
@@ -121,7 +116,7 @@
     var cur = 0, page = 0, zoom = 1;
     var $ = function (s) { return pv.querySelector(s); };
     var stage = $('.pv-stage'), fig = $('.pv-slide'), img = $('.pv-slide img'), grid = $('.pv-grid'), gin = $('.pv-grid__in');
-    var cnt = $('.pv-count b'), tot = $('.pv-count span'), zl = $('.pv-zoom'), pdf = $('.pv-link--pdf'), intro = $('.pv-intro');
+    var cnt = $('.pv-count b'), tot = $('.pv-count span'), zl = $('.pv-zoom'), pdf = $('.pv-link--pdf');
     var ratio = 16 / 9;
 
     function fit() {
@@ -134,8 +129,8 @@
     function loadDoc(k) {
       cur = k; var d = docs[k];
       tot.textContent = d.pages.length;
-      pdf.href = d.file; pdf.querySelector('span').textContent = d.name + ' 보기';
-      pv.querySelectorAll('.pv-tab').forEach(function (t) { t.setAttribute('aria-selected', String(+t.getAttribute('data-d') === k)); });
+      pdf.href = d.file; pdf.querySelector('span').textContent = d.name + ' 원본';
+      pv.querySelectorAll('.pv-doc').forEach(function (t) { t.setAttribute('aria-pressed', String(+t.getAttribute('data-d') === k)); });
       gin.innerHTML = d.pages.map(function (p, j) { return '<button type="button" class="pv-gi" data-k="' + j + '"><img loading="lazy" src="' + p.small + '" alt=""><span>' + (j + 1) + '</span></button>'; }).join('');
       show(0);
     }
@@ -152,21 +147,15 @@
       stage.scrollTop = 0;
     }
     function setZoom(z) { zoom = Math.max(1, Math.min(3, Math.round(z * 4) / 4)); fit(); }
-    function setPanel(open) {
-      document.body.classList.toggle('pv-open', open);
-      intro.setAttribute('aria-expanded', String(open));
-      setTimeout(fit, 260); fit();
-    }
     function toggleGrid(on) {
       grid.hidden = !on; $('[data-a="grid"]').classList.toggle('is-on', on);
       if (on) { var a = gin.querySelector('.is-on'); if (a) a.scrollIntoView({ block: 'center' }); }
     }
 
     pv.addEventListener('click', function (e) {
-      var t = e.target.closest('.pv-tab'); if (t) { loadDoc(+t.getAttribute('data-d')); return; }
+      var t = e.target.closest('.pv-doc'); if (t) { loadDoc(+t.getAttribute('data-d')); return; }
       var g = e.target.closest('.pv-gi'); if (g) { show(+g.getAttribute('data-k')); toggleGrid(false); return; }
-      if (e.target.closest('.pv-intro')) { setPanel(!document.body.classList.contains('pv-open')); return; }
-      if (e.target.closest('.pv-x')) { setPanel(false); return; }
+      var mo = e.target.closest('.pv-more'); if (mo) { e.preventDefault(); var tg = document.getElementById('pv-body'); if (tg) window.scrollTo({ top: tg.getBoundingClientRect().top + scrollY, behavior: 'smooth' }); return; }
       var a = e.target.closest('[data-a]'); if (!a) return;
       var act = a.getAttribute('data-a');
       if (act === 'prev') show(page - 1);
@@ -181,7 +170,8 @@
     });
     document.addEventListener('fullscreenchange', function () { setTimeout(fit, 60); });
     document.addEventListener('keydown', function (e) {
-      if (e.target.closest && e.target.closest('input, textarea, .yb, .pv-panel')) return;
+      if (e.target.closest && e.target.closest('input, textarea, .yb, .pv-text')) return;
+      if (stage.getBoundingClientRect().bottom < 120) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); show(page + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); show(page - 1); }
       if (e.key === 'Escape' && !grid.hidden) toggleGrid(false);
@@ -192,7 +182,6 @@
     window.addEventListener('resize', fit);
 
     loadDoc(0);
-    setPanel(window.innerWidth >= 1100);
   }
 
   if (!build()) { var n = 0, t = setInterval(function () { if (build() || ++n > 50) clearInterval(t); }, 80); }
