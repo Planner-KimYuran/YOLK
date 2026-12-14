@@ -4390,3 +4390,12 @@ html body .gnb, html body .gnb.is-scrolled { box-shadow: none !important; border
   .pv-bar { bottom: 14px; height: 50px; gap: 12px; padding: 0 6px 0 16px; width: calc(100% - 24px); }
   .pv-tools { padding-left: 6px; } .pv-t { width: 36px; height: 36px; } .pv-t[data-a="zoom"] { display: none; }
 }
+
+/* 인터랙티브 플로우 미리보기 (블루독 사용자 플로우) */
+.embed { border: 1px solid #ECECE8; border-radius: 6px; overflow: hidden; background: #fff; }
+.embed__shot { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: #fff; cursor: pointer; overflow: hidden; }
+.embed__shot iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; pointer-events: none; transition: opacity .2s; }
+.embed__shot:hover iframe { opacity: .9; }
+.embed__shot .proto__play { background: #111; color: #fff; }
+.embed__shot:hover .proto__play { background: #FFC21A; color: #333; }
+.embed__acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }

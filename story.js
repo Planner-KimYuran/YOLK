@@ -1573,3 +1573,13 @@
   ['04', '10'].forEach(function (k) { delete D.projects[k]; });
   ['curatedOrder', 'mainOrder'].forEach(function (o) { if (D[o]) D[o] = D[o].filter(function (k) { return D.projects[k]; }); });
 })();
+
+/* 12. 15. — 블루독: 인터랙티브 사용자 플로우 (서비스 플로우 · 정보구조도 반영) */
+(function () {
+  var P = window.YOLK && window.YOLK.projects; var B = P && P['05']; if (!B || !B.story) return;
+  var idx = -1; B.story.forEach(function (s, i) { if (s.id === 'ia') idx = i; });
+  B.story.splice(idx + 1, 0, { id: 'flow', name: 'User Flow', title: '사용자 플로우', lead: '서비스 플로우와 정보구조도를 반영한 7개 플로우 — 갈림길을 직접 골라 따라가 보세요',
+    blocks: [{ t: 'embed', src: 'bluedog-flow.html', alt: '블루독 사용자 플로우 — 왼쪽 플로우 목록, 가운데 플로우차트, 오른쪽 경로 패널', title: '블루독 인터랙티브 사용자 플로우',
+      note: '앱 시작 · 하우스 · 돌봄 게임 · 패밀리독 입양 · 플레이독 산책 · 위드독 · 마이독 — 원본 서비스 플로우와 디벨롭안을 전환하고, 개선 포인트 11개를 함께 볼 수 있습니다. 전체 화면에서 드래그·휠로 이동하고 Ctrl(⌘) + 휠로 확대합니다.' }] });
+  (B.chapters || []).forEach(function (ch) { if (ch.name === '해결 설계' && ch.scenes.indexOf('flow') < 0) ch.scenes.splice(ch.scenes.indexOf('ia') + 1, 0, 'flow'); });
+})();

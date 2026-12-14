@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>블루독 사용자 플로우</title>
+<meta name="claude:search" content="과천 은퇴견과 시민을 잇는 블루독(Blue Dog) 앱의 사용자 플로우를 갈림길마다 직접 골라 따라가는 인터랙티브 플로우차트입니다. 왼쪽에서 앱 시작, 하우스, 돌봄 게임, 패밀리독 입양, 플레이독 산책, 위드독, 마이독을 고르고, 원본 서비스 플로우와 정보구조도·화면 설계 반영안을 전환합니다. 오른쪽 패널에서 현재 경로, 개선 포인트, 표기를 확인하는 3단 구성의 미니멀한 화면입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0f13);--panel:light-dark(#fafbfc,#12151b);--ink:light-dark(#0e1116,#eceef2);--mute:light-dark(#727985,#8f96a3);--faint:light-dark(#a9afb8,#5d6470);
+--line:light-dark(#e6e8ec,#232833);--lane:light-dark(#f6f7f9,#151920);--acc:#2f6bff;--acct:light-dark(#eef3ff,#16213b);--red:light-dark(#e5484d,#ff6b6f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.55 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;font-weight:400}
+b,strong,h1,h2,h3{font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-columns:232px minmax(0,1fr) 340px;height:100%}
+aside{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel);overflow:auto}
+.brand{padding:26px 24px 22px}
+.brand h1{margin:0;font-size:30px;line-height:1.05;font-weight:100;letter-spacing:-.01em}
+.brand p{margin:6px 0 0;font-size:12px;color:var(--mute)}
+.lbl{font-size:11.5px;color:var(--mute);padding:0 24px;margin:6px 0 8px}
+#nav{display:flex;flex-direction:column;padding:0 12px}
+#nav button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:none;cursor:pointer;text-align:left;font-size:14.5px;color:var(--mute)}
+#nav button span{font-size:11.5px;color:var(--faint)}
+#nav button:hover{background:light-dark(#f0f2f5,#1a1e26);color:var(--ink)}
+#nav button[aria-current=true]{color:var(--ink);background:var(--bg);box-shadow:inset 2px 0 0 var(--acc)}
+#basis{margin:22px 24px 0;padding-top:20px;border-top:1px solid var(--line)}
+#basis .lbl{padding:0;margin:0 0 10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
+.seg button{min-height:36px;border:0;border-radius:6px;background:none;cursor:pointer;font-size:12.5px;color:var(--mute);padding:4px 6px;line-height:1.25}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#bdesc{margin:12px 0 0;font-size:12.5px;color:var(--mute)}
+#bdesc dt{color:var(--ink);margin-bottom:4px}
+#bdesc dd{margin:0 0 3px}
+.foot{margin-top:auto;padding:20px 24px 24px;font-size:11.5px;color:var(--faint)}
+main{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+#top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding:22px 28px 16px;border-bottom:1px solid var(--line)}
+#top h2{margin:0;font-size:32px;line-height:1.05;font-weight:100;letter-spacing:-.01em}
+#top p{margin:6px 0 0;font-size:12.5px;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tools .grp{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tools button{min-height:34px;min-width:36px;padding:0 12px;border:0;background:var(--bg);cursor:pointer;font-size:12.5px;color:var(--mute)}
+.tools .grp button+button{border-left:1px solid var(--line)}
+.tools button:hover{color:var(--ink);background:light-dark(#f4f5f7,#1a1e26)}
+.tools button:disabled{opacity:.35;cursor:default}
+#zv{min-width:56px}
+#stage{position:relative;overflow:hidden;overflow:clip;background:var(--bg)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#cv.drag{cursor:grabbing}
+#world{transform-origin:0 0}
+#world.cam{transition:transform .6s cubic-bezier(.4,0,.2,1)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<div id="app">
+<aside>
+  <div class="brand"><h1>Blue Dog</h1><p>사용자 플로우 · 화면 설계서 기준</p></div>
+  <div class="lbl">플로우</div>
+  <nav id="nav" aria-label="플로우 선택"></nav>
+  <section id="basis" aria-label="기준">
+    <div class="lbl">기준</div>
+    <div class="seg" id="seg"><button data-v="A" aria-pressed="false">원본</button><button data-v="B" aria-pressed="true">디벨롭</button></div>
+    <dl id="bdesc"></dl>
+  </section>
+  <div class="foot">화면 설계서 v3.0 · 정보구조도 · 서비스 플로우 1~4 · Screen Definition · 사용자 경험 분석</div>
+</aside>
+<main>
+  <div id="top">
+    <div><h2 id="ttl"></h2><p id="sub"></p></div>
+    <div class="tools" role="toolbar" aria-label="보기 도구">
+      <div class="grp"><button data-act="back" id="bback">뒤로</button><button data-act="home">처음</button><button data-act="def">기본 경로</button></div>
+      <div class="grp"><button data-act="zo" aria-label="축소">−</button><button data-act="fit" id="zv" title="전체 보기">100%</button><button data-act="zi" aria-label="확대">+</button></div>
+    </div>
+  </div>
+  <div id="stage">
+    <svg id="cv" role="img" aria-label="사용자 플로우 차트">
+      <defs>
+        <marker id="m-flow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--ink)" stroke-width="1.3"/></marker>
+        <marker id="m-back" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--red)" stroke-width="1.3"/></marker>
+        <marker id="m-auto" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--ink)" stroke-width="1.3"/></marker>
+        <marker id="m-req" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--mute)" stroke-width="1.3"/></marker>
+        <marker id="m-res" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--acc)" stroke-width="1.3"/></marker>
+        <marker id="m-ai" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--acc)" stroke-width="1.3"/></marker>
+      </defs>
+      <g id="world"></g>
+    </svg>
+  </div>
+</main>
+<style>
+#insp{display:grid;grid-template-rows:auto minmax(0,1fr);border-left:1px solid var(--line);background:var(--panel);overflow:hidden}
+#itabs{display:flex;gap:4px;padding:18px 20px 0;border-bottom:1px solid var(--line)}
+#itabs button{min-height:40px;padding:0 10px;border:0;background:none;cursor:pointer;font-size:13.5px;color:var(--mute);box-shadow:inset 0 -1px 0 transparent}
+#itabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+#ibody{overflow:auto;padding:20px 22px 40px}
+.st{font-size:13px;color:var(--mute);margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.st em{font-style:normal;color:var(--ink)}
+.st.go{border-color:var(--acc);color:var(--ink)}
+.st.go em{color:var(--acc)}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:16px 18px;margin:0 0 22px}
+.card .k{font-size:11.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.card h3{margin:4px 0 8px;font-size:20px;line-height:1.3;font-weight:100}
+.card p{margin:0 0 8px;font-size:13px}
+.card .src{font-size:12px;color:var(--mute)}
+.card .x{float:right;border:0;background:none;cursor:pointer;color:var(--mute);font-size:18px;line-height:1;width:32px;height:32px;margin:-8px -10px 0 0;border-radius:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.opts button,.lnk{min-height:34px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:12.5px}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lnk{border-color:var(--acc);color:var(--acc);margin:10px 6px 0 0}
+.sh{font-size:11.5px;color:var(--mute);margin:0 0 10px}
+ol.path{list-style:none;margin:0;padding:0;position:relative}
+ol.path li{position:relative;padding:0 0 0 22px}
+ol.path li::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:1px;background:var(--line)}
+ol.path li:last-child::before{bottom:50%}
+ol.path li:first-child::before{top:50%}
+ol.path li::after{content:"";position:absolute;left:1px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;border:1px solid var(--faint);background:var(--panel)}
+ol.path li.d::after{transform:rotate(45deg);border-radius:1px}
+ol.path li.now::after{border-color:var(--acc);background:var(--acc)}
+ol.path button{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:36px;padding:6px 8px;border:0;border-radius:6px;background:none;cursor:pointer;text-align:left;font-size:13px}
+ol.path button:hover{background:light-dark(#f0f2f5,#1a1e26)}
+ol.path button span{color:var(--acc);font-size:12px;white-space:nowrap}
+ol.path li.sel button{background:var(--acct)}
+.ilist{display:flex;flex-direction:column;gap:8px;margin:0 0 24px}
+.ip{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ip>button{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;width:100%;padding:12px 14px;border:0;background:none;cursor:pointer;text-align:left}
+.ip>button i{font-style:normal;font-size:12px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--ink)}
+.ip.u>button i{border-color:var(--acc);color:var(--acc)}
+.ip>button b{display:block;font-size:13.5px}
+.ip>button small{display:block;font-size:11.5px;color:var(--mute)}
+.ip.on{border-color:var(--acc)}
+.ip dl{margin:0;padding:0 14px 14px 46px;display:grid;gap:8px;font-size:12.5px}
+.ip dt{color:var(--mute);font-size:11.5px}
+.ip dd{margin:0}
+.ip ul{margin:0;padding-left:1.1em}
+.lg{display:grid;gap:4px;margin:0 0 20px}
+.lg div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;min-height:46px}
+.lg svg{width:64px;height:40px;overflow:visible}
+.lg b{display:block;font-size:13px}
+.lg small{display:block;font-size:11.5px;color:var(--mute)}
+.note{font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:1100px){#app{grid-template-columns:200px minmax(0,1fr) 300px}.brand h1{font-size:26px}}
+@media(max-width:860px){
+ body{overflow:auto}
+ #app{display:flex;flex-direction:column;height:auto;min-height:100%}
+ aside{border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+ .brand{padding:18px 16px 10px}.brand h1{font-size:24px}
+ aside>.lbl,.foot{display:none}
+ #nav{flex-direction:row;overflow-x:auto;padding:0 10px 6px}
+ #nav button{flex:none;min-height:40px}
+ #nav button span{display:none}
+ #nav button[aria-current=true]{box-shadow:inset 0 -2px 0 var(--acc)}
+ #basis{margin:4px 16px 14px;padding-top:12px}
+ main{height:64vh;min-height:420px}
+ #top{padding:14px 16px 12px}#top h2{font-size:24px}
+ #insp{border-left:0;border-top:1px solid var(--line);overflow:visible}
+ #ibody{overflow:visible}
+}
+</style>
+<section id="insp" aria-label="세부 정보">
+  <div id="itabs" role="tablist"><button role="tab" data-tab="path" aria-selected="true">경로</button><button role="tab" data-tab="imp" aria-selected="false">개선 포인트</button><button role="tab" data-tab="leg" aria-selected="false">표기</button></div>
+  <div id="ibody"></div>
+</section>
+</div>
+<style>
+.lane2{fill:var(--lane)}
+.ln{stroke:var(--line)}
+.lnt{font-size:13px;fill:var(--ink)}.lns{font-size:11px;fill:var(--mute)}
+.stl{stroke:var(--line);stroke-width:1}.stl.on{stroke:var(--acc);stroke-width:2}
+.stt{font-size:12.5px;fill:var(--mute)}.stt.on{fill:var(--acc)}
+.e{fill:none;stroke-linejoin:round;stroke-linecap:round;transition:opacity .3s}
+.e.flow{stroke:var(--ink);stroke-width:1}
+.e.auto{stroke:var(--ink);stroke-width:1;stroke-dasharray:6 4}
+.e.back{stroke:var(--red);stroke-width:1;stroke-dasharray:4 3}
+.e.req{stroke:var(--mute);stroke-width:1;stroke-dasharray:1.5 3.5}
+.e.res,.e.ai{stroke:var(--acc);stroke-width:1;stroke-dasharray:1.5 3.5}
+.e.on.flow,.e.on.auto,.e.on.back{stroke-width:1.6}
+.e.on.req,.e.on.res,.e.on.ai{stroke-width:1.4;animation:march 1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-10}}
+.el{font-size:10.5px;transition:opacity .3s}.el.req{fill:var(--mute)}.el.res,.el.ai{fill:var(--acc)}
+.off{opacity:.16}
+.n{cursor:pointer;transition:opacity .3s}
+.n:focus{outline:none}.n:focus-visible .bx{stroke:var(--acc);stroke-width:2}
+.bx{fill:var(--bg);stroke:var(--faint);stroke-width:1;transition:stroke .3s,fill .3s}
+.n .l{fill:var(--ink);font-size:13.5px}.n .s{fill:var(--mute);font-size:11px}
+.term .bx{stroke:var(--ink)}
+.dec .l{font-size:12.5px}
+.ai .bx,.sys .bx,.db .bx{fill:var(--bg)}
+.tg{font-size:9.5px;fill:var(--mute)}.ai .tg{fill:var(--acc)}
+.ex .bx{stroke:var(--red)}.ex .l{fill:var(--red)}
+.prop .bx{stroke:var(--acc);stroke-dasharray:4 3}
+.gap .bx{stroke-dasharray:3 3}.gap .l,.gap .s{fill:var(--mute)}
+.out{font-size:10px;fill:var(--acc)}
+.n.on .bx{stroke:var(--ink);stroke-width:1.2}
+.n.on.prop .bx{stroke:var(--acc)}.n.on.ex .bx{stroke:var(--red)}
+.n.cur .bx{stroke:var(--acc);stroke-width:1.8}
+.n.sel .bx{fill:var(--acct);stroke:var(--acc)}
+.ch{cursor:pointer;transition:opacity .3s}
+.ch .c{fill:var(--bg);stroke:var(--faint);stroke-width:1}
+.ch text{font-size:11px;fill:var(--mute)}
+.ch.on .c{fill:var(--ink);stroke:var(--ink)}.ch.on text{fill:var(--bg)}
+.ch.cur .c{stroke:var(--acc);animation:pulse 1.6s ease-in-out infinite}.ch.cur text{fill:var(--acc)}
+@keyframes pulse{50%{stroke-width:3;stroke-opacity:.5}}
+.ch:hover .c{stroke:var(--ink)}
+.hit{fill:transparent}
+.bd{cursor:pointer;transition:opacity .3s}.bd .b{fill:var(--bg);stroke:var(--ink)}.bd text{font-size:10.5px;fill:var(--ink)}
+.bd.u .b{stroke:var(--acc)}.bd.u text{fill:var(--acc)}
+.bd.on .b{fill:var(--ink)}.bd.on text{fill:var(--bg)}.bd.u.on .b{fill:var(--acc);stroke:var(--acc)}
+#frame{fill:none;stroke:var(--acc);stroke-width:1;stroke-dasharray:5 4;transition:opacity .3s}
+#frameT{fill:var(--acc);font-size:12px}
+</style>
+<script>
+{
+const LT=84,LM=560,LB=800,AY=690,NO='설계서에 없음';
+const SZ={term:[150,56],proc:[150,56],io:[162,56],doc:[150,64],dec:[150,88],ai:[156,72],sys:[156,72],db:[100,72],gap:[150,56]};
+const n=(id,t,x,y,l,s,o)=>Object.assign({id,t,x,y:y||330,l,s},o||{});
+const VN={A:'서비스 플로우',B:'화면 설계 반영'};
+
+const FL={
+onboard:{name:'앱 시작',L:['사용자','처음 쓰는 시민'],W:3520,start:{A:'sA',B:'sB'},
+ PH:[{l:'앱 실행 · 정보 입력 · 서비스 플로우 1',a:100,b:3520}],
+ ST:[{l:'1. 시작 준비',a:100,b:820},{l:'2. 로그인',a:820,b:1360},{l:'3. 프로필 만들기',a:1360,b:2980},{l:'4. AI 분석 · 메인 진입',a:2980,b:3520}],
+ STv:{A:[{l:'1. 앱 접속',a:640,b:820},{l:'2. 로그인',a:820,b:1360},{l:'3. 프로필 만들기',a:1360,b:2980},{l:'4. AI 분석 · 메인 진입',a:2980,b:3520}]},
+ vl:'기준',vn:{A:'서비스 플로우',B:'정보구조도 반영'},vd:'B',
+ AB:{x:120,y:108,w:470,A:{t:'서비스 플로우 1 그대로',ls:[['시작','앱 접속 → 회원 여부'],['출처','화면 설계서 서비스 플로우 1 · 앱 실행/정보입력']]},
+  B:{t:'정보구조도 반영 (디벨롭)',ls:[['추가','스플래시 → 동네·위치 설정 → 온보딩 설정'],['출처','정보구조도 1~2 Depth · 서비스 실행']]}},
+ DEF:{dmem:'Y',dprof:'Y',dans:'Y',dsel:'Y',dfix:'N',ddone:'Y',dai:'Y'},
+ N:[n('sB','term',190,0,'앱 실행',0,{v:'B',d:'블루독 앱을 실행합니다.'}),
+  n('splash','proc',370,0,'스플래시','로고',{v:'B',d:'정보구조도 1 Depth의 스플래시 화면입니다. 로고를 보여준 뒤 사용자 조작 없이 다음 단계로 넘어갑니다.',sc:'정보구조도 · 서비스 실행'}),
+  n('loc','io',550,0,'동네·위치 설정','위치 정보 · 지역 검색',{v:'B',d:'정보구조도의 ‘동네 및 위치 설정’입니다. 위치 정보로 동네를 잡거나 지역을 검색해 고릅니다.',sc:'정보구조도 · 2 Depth'}),
+  n('geo','sys',550,AY,'위치 확인','현재 위치 · 지역 검색',{v:'B',d:'현재 위치를 받아 동네를 정합니다. 하우스의 과천 실시간 매칭 지도와 플레이독 보호소 거리가 이 위치를 기준으로 합니다.'}),
+  n('perm','proc',730,0,'온보딩 설정','개인정보 · 권한 · 화면',{v:'B',d:'정보구조도의 온보딩 설정(개인정보, 권한 설정, 앱 화면 설정) 단계입니다.',sc:'정보구조도 · 온보딩'}),
+  n('sA','term',730,0,'앱 접속',0,{v:'A',d:'서비스 플로우 1의 시작점입니다.',sc:'서비스 플로우 1 · 앱 실행/정보입력'}),
+  n('dmem','dec',910,0,'회원\n여부?',0,{d:'회원이면 로그인, 아니면 회원가입이나 비회원 로그인으로 들어갑니다.'}),
+  n('login','proc',1090,200,'로그인',0,{d:'기존 회원이 로그인합니다.'}),
+  n('guest','proc',1090,0,'비회원 로그인',0,{d:'가입 없이 둘러봅니다. 입양 신청(HO-MA-003)과 게시판 글쓰기(WD-CM-002)는 로그인 회원만 할 수 있습니다.'}),
+  n('join','proc',1090,460,'회원가입',0,{d:'새 계정을 만듭니다.'}),
+  n('auth','sys',1090,AY,'계정 생성','가입 정보 확인',{d:'가입 정보를 받아 계정을 만듭니다. 인증 방식은 '+NO+'.'}),
+  n('prof','proc',1270,0,'개인 프로필 생성',0,{d:'블루독에서 쓸 개인 프로필을 만들기 시작합니다.'}),
+  n('dprof','dec',1450,0,'프로필을\n만들까?',0,{d:'원본 플로우의 ‘프로필 생성 여부’입니다. 지금 만들지, 건너뛰고 바로 들어갈지 정합니다.'}),
+  n('skip','io',1630,200,'건너뛰기',0,{d:'질문을 건너뛰고 메인 화면으로 바로 들어갑니다.'}),
+  n('q1','io',1630,0,'기본 정보 질문',0,{d:'프로필을 채우기 위한 기본 질문을 보여줍니다.'}),
+  n('dans','dec',1810,0,'질문에\n응답할까?',0,{d:'원본 플로우의 ‘질문 응답 여부’입니다. 답하지 않으면 건너뛰기로 갑니다.'}),
+  n('qlist','proc',1990,0,'질문 목록·선택',0,{d:'질문 목록에서 해당하는 항목을 고릅니다.'}),
+  n('dsel','dec',2170,0,'선택을\n마쳤나?',0,{d:'원본 플로우의 ‘선택하시겠습니까?’입니다. 고르지 않으면 건너뛰기로 갑니다.'}),
+  n('selok','proc',2350,0,'선택 완료',0,{d:'고른 항목을 확정합니다.'}),
+  n('dfix','dec',2530,0,'고칠 곳이\n있나?',0,{d:'원본 플로우에서 ‘선택 완료’ 옆에 붙은 ‘수정’ 박스를 판단으로 풀었습니다.'}),
+  n('edit','proc',2530,460,'선택 수정',0,{d:'고른 항목을 다시 고릅니다.'}),
+  n('save','proc',2710,0,'정보 저장',0,{d:'입력한 프로필 정보를 저장합니다.'}),
+  n('pdb','db',2710,AY,'사용자 프로필',0,{d:'프로필 정보가 보관됩니다.'}),
+  n('ddone','dec',2890,0,'프로필\n생성 완료?',0,{d:'원본 플로우의 ‘프로필 생성 완료 여부’입니다.'}),
+  n('tmp','proc',2890,460,'중간 저장',0,{d:'원본 플로우의 N 경로 ‘정보 저장’입니다. 다 만들지 못한 상태로 저장합니다.'}),
+  n('tgap','gap',3070,460,'이어서 작성',NO,{d:'중간 저장 뒤 어디로 가는지는 '+NO+'.'}),
+  n('dai','dec',3070,0,'AI 프로필\n분석?',0,{d:'원본 플로우의 ‘AI프로필 분석’ 판단입니다. 분석하지 않으면 메인으로 바로 갑니다.'}),
+  n('aip','ai',3250,AY,'AI 프로필 분석','산책 성향 · 활동 데이터',{d:'시민의 산책 성향과 은퇴견의 활동 데이터를 분석해 맞는 파트너십을 제안한다는 프로젝트 브리프의 첫 단계입니다. 분석 항목의 세부는 '+NO+'.'}),
+  n('done','doc',3250,0,'분석 완료','맞춤 추천 준비',{out:1,d:'Output: 프로필 분석이 끝나 맞춤 추천의 기준이 생깁니다.'}),
+  n('main','term',3430,0,'메인 화면 접속','하우스',{go:'house',d:'하우스(메인)로 들어갑니다.'})],
+ E:[{f:'sB',t:'splash',v:'B'},{f:'splash',t:'loc',k:'auto',v:'B'},{f:'loc',t:'perm',v:'B'},{f:'perm',t:'dmem',v:'B'},{f:'sA',t:'dmem',v:'A'},
+  {f:'dmem',t:'login',b:'Y',s:'t>l'},{f:'dmem',t:'guest',b:'비회원'},{f:'dmem',t:'join',b:'N',s:'b>l'},
+  {f:'login',t:'prof',s:'r>t'},{f:'guest',t:'prof'},{f:'join',t:'prof',s:'r>b'},
+  {f:'prof',t:'dprof'},{f:'dprof',t:'q1',b:'Y'},{f:'dprof',t:'skip',b:'N',s:'t>l'},
+  {f:'q1',t:'dans'},{f:'dans',t:'qlist',b:'Y'},{f:'dans',t:'skip',b:'N',s:'t>r'},
+  {f:'qlist',t:'dsel'},{f:'dsel',t:'selok',b:'Y'},{f:'dsel',t:'skip',b:'N',s:'t>r'},
+  {f:'selok',t:'dfix'},{f:'dfix',t:'save',b:'N'},{f:'dfix',t:'edit',b:'Y',s:'b>t'},{f:'edit',t:'qlist',k:'back',s:'l>b'},
+  {f:'save',t:'ddone'},{f:'ddone',t:'dai',b:'Y'},{f:'ddone',t:'tmp',b:'N',s:'b>t'},{f:'tmp',t:'tgap'},
+  {f:'dai',t:'done',b:'Y'},{f:'dai',t:'main',b:'N',s:'t>t',via:[[3070,215],[3430,215]]},{f:'done',t:'main'},
+  {f:'skip',t:'main',s:'t>t',via:[[1630,140],[3430,140]]},
+  {f:'loc',t:'geo',k:'req',l:'위치 권한',v:'B'},{f:'geo',t:'loc',k:'res',l:'동네',v:'B'},
+  {f:'join',t:'auth',k:'req',l:'가입 정보'},{f:'auth',t:'join',k:'res',l:'계정'},
+  {f:'save',t:'pdb',k:'req',l:'저장',fo:0,to:0},{f:'pdb',t:'aip',k:'ai',l:'프로필',s:'r>l'},{f:'aip',t:'done',k:'res',l:'분석 결과',fo:0,to:0}]},
+
+house:{name:'하우스',L:['사용자','명예 핸들러'],W:3000,start:'h0',
+ PH:[{l:'하우스 · 메인 대시보드 · HO-MA-001 ~ 004',a:100,b:3000}],
+ ST:[{l:'1. 오늘의 강아지',a:100,b:640},{l:'2. 미션 · 보상',a:640,b:1360},{l:'3. 발자국 기록',a:1360,b:2080},{l:'4. 둘러보기 · 입양 연결',a:2080,b:3000}],
+ DEF:{dfav:'Y',dmis:'Y',drec:'Y',dsave:'Y',dlog:'Y'},
+ N:[n('h0','term',190,0,'하우스 진입',0,{d:'앱 접속 후나 하단 GNB의 하우스 탭으로 메인에 들어옵니다.',sc:'HO-MA-001'}),
+  n('dfav','dec',370,0,'애정 강아지가\n있나?',0,{d:'등록한 애정 강아지가 있는지에 따라 대시보드 내용이 달라집니다.'}),
+  n('addfav','proc',370,460,'추가 안내','빈 상태 문구',{d:'애정 강아지가 없으면 “애정하는 강아지를 추가해보세요.” 안내 문구를 보여줍니다.',sc:'HO-MA-001 · 2-1'}),
+  n('dash','proc',550,0,'애정 강아지 대시보드','친밀도 · 달성률 · 걸음 수',{go:'game',d:'애정 강아지의 인사말과 친밀도 레벨, 오늘의 미션 달성률, 명예 핸들러 걸음 수를 보여줍니다. 게이미피케이션 진입 영역을 누르면 돌봄 게임으로 갑니다.',sc:'HO-MA-001 · 2'}),
+  n('live','sys',550,AY,'상태 실시간 반영','활동 · 돌봄 데이터',{d:'강아지 상태는 연결된 은퇴견의 활동·돌봄 데이터를 기준으로 실시간 반영됩니다.',sc:'HO-MA-001 · 2-2'}),
+  n('dmis','dec',730,0,'오늘 미션을\n할까?',0,{d:'오늘의 활동 미션을 할지 정합니다.'}),
+  n('mcard','proc',910,0,'오늘의 활동','미션 카드',{d:'수행할 수 있는 미션을 카드로 보여줍니다. ‘더 알아보기’를 누르면 오늘의 활동 상세로 갑니다.',sc:'HO-MA-002 · 2'}),
+  n('mdo','io',1090,0,'건강 스캔 미션','산책 중 1회 스캔',{d:'와이어프레임의 미션 1 ‘산책 중 은퇴견의 건강 스캔 1회 완료하기’입니다.',sc:'HO-MA-001 와이어프레임'}),
+  n('scan','ai',1090,AY,'건강 스캔 분석','카메라 인식',{d:'스캔한 이미지를 분석해 건강 기록으로 남깁니다. 분석 방식은 '+NO+'.'}),
+  n('reward','doc',1270,0,'토리 지급','완료 시 5 토리',{out:1,d:'Output: 미션을 마치면 5 토리(Token)가 지급됩니다.'}),
+  n('wallet','db',1270,AY,'토큰 지갑',0,{d:'정보구조도 마이페이지의 ‘지갑 · 토큰/과천토리’입니다.'}),
+  n('drec','dec',1450,0,'하루를\n기록할까?',0,{d:'발자국 다이어리의 ‘기록하기’ 버튼을 누를지 정합니다.'}),
+  n('pop','io',1630,0,'간편 기록 팝업','최대 200자',{d:'은퇴견과의 하루를 간단히 적는 팝업입니다. 입력 글자 수를 실시간으로 보여줍니다.',sc:'HO-MA-002 · 3-3'}),
+  n('autorec','ai',1630,AY,'기록 초안 채우기','디벨롭 제안',{prop:1,d:'디벨롭 제안입니다. 그날의 미션·산책 활동으로 기록 초안을 미리 채워 두면 사용자는 확인만 하면 됩니다. 설계서에는 없는 단계입니다.'}),
+  n('dsave','dec',1810,0,'작성을\n마쳤나?',0,{d:'작성 완료를 누르면 저장되고, 닫기를 누르면 저장하지 않고 닫힙니다.'}),
+  n('diary','doc',1990,0,'발자국 다이어리','날짜별 기록',{out:1,d:'Output: 기록이 발자국 다이어리에 날짜별로 저장됩니다.',sc:'HO-MA-002 · 3'}),
+  n('sheet','proc',2170,0,'바텀시트 펼치기','위로 드래그',{d:'화면 하단을 위로 끌어 올려 세로 스크롤 콘텐츠를 펼칩니다.',sc:'HO-MA-001 · 3'}),
+  n('map','proc',2350,0,'과천 실시간 매칭','접속 반경 지도',{d:'현재 위치를 기준으로 주변 은퇴견과 매칭 가능한 지점을 지도로 보여줍니다. 확대·축소 버튼이 있습니다.',sc:'HO-MA-003 · 1'}),
+  n('mgeo','sys',2350,AY,'주변 은퇴견 위치','접속 반경 기준',{d:'사용자 접속 반경을 기준으로 주변 은퇴견 위치 정보를 줍니다.'}),
+  n('today','proc',2530,0,'오늘의 은퇴견','추천 리스트',{d:'사용자의 발걸음이 필요한 은퇴견을 이미지, 이름, 출신, 나이, 성별, 지역과 함께 추천합니다.',sc:'HO-MA-003 · 2'}),
+  n('dlog','dec',2710,0,'로그인\n회원?',0,{d:'입양 신청은 로그인 회원만 할 수 있습니다.',sc:'HO-MA-003 · 2-2'}),
+  n('lgate','proc',2710,460,'로그인 안내',0,{ex:1,d:'비회원은 입양 신청을 시작할 수 없어 로그인으로 안내합니다. 정확한 안내 문구는 '+NO+'.'}),
+  n('adoptgo','term',2890,0,'입양 신청 시작',0,{go:'adopt',d:'선택한 은퇴견 기준으로 입양 신청 절차가 시작됩니다.'})],
+ E:[{f:'h0',t:'dfav'},{f:'dfav',t:'dash',b:'Y'},{f:'dfav',t:'addfav',b:'N',s:'b>t'},{f:'addfav',t:'dash',s:'r>b'},
+  {f:'dash',t:'dmis'},{f:'dmis',t:'mcard',b:'Y'},{f:'dmis',t:'drec',b:'N',s:'b>b',via:[[730,520],[1450,520]]},
+  {f:'mcard',t:'mdo'},{f:'mdo',t:'reward'},{f:'reward',t:'drec'},
+  {f:'drec',t:'pop',b:'Y'},{f:'drec',t:'sheet',b:'N',s:'t>t',via:[[1450,200],[2170,200]]},
+  {f:'pop',t:'dsave'},{f:'dsave',t:'diary',b:'Y'},{f:'dsave',t:'sheet',b:'N',s:'b>b',via:[[1810,520],[2170,520]]},{f:'diary',t:'sheet'},
+  {f:'sheet',t:'map'},{f:'map',t:'today'},{f:'today',t:'dlog'},{f:'dlog',t:'adoptgo',b:'Y'},{f:'dlog',t:'lgate',b:'N',s:'b>t'},
+  {f:'live',t:'dash',k:'res',l:'강아지 상태',fo:0,to:0},
+  {f:'mdo',t:'scan',k:'req',l:'스캔 이미지'},{f:'scan',t:'mdo',k:'res',l:'결과'},
+  {f:'reward',t:'wallet',k:'req',l:'5 토리',fo:0,to:0},
+  {f:'autorec',t:'pop',k:'res',l:'초안',fo:0,to:0},
+  {f:'map',t:'mgeo',k:'req',l:'접속 위치'},{f:'mgeo',t:'map',k:'res',l:'주변 은퇴견'}]},
+
+game:{name:'돌봄 게임',L:['사용자','명예 핸들러'],W:2800,start:'g0',
+ PH:[{l:'하우스 › 게이미피케이션 · HO-GA-001 ~ 003',a:100,b:2800}],
+ ST:[{l:'1. 상태 확인 · 돌봄',a:100,b:640},{l:'2. 아이템 상점',a:640,b:1360},{l:'3. 산책 · 펫룸 놀이',a:1360,b:2080},{l:'4. 레벨업',a:2080,b:2800}],
+ DEF:{dshop:'Y',dbuy:'구매',dwalk:'Y',dlv:'Y'},
+ N:[n('g0','term',190,0,'강아지 이미지 선택',0,{d:'하우스 대시보드의 게이미피케이션 진입 영역(강아지 이미지)을 누릅니다.',sc:'HO-GA-001 Page Path'}),
+  n('gmain','proc',370,0,'게이미피케이션 메인','코인 · 상태 지표',{d:'상단에는 코인과 상태 지표, 가운데에는 연결한 강아지 캐릭터와 레벨·경험치가 있습니다.',sc:'HO-GA-001'}),
+  n('gstat','sys',370,AY,'상태 지표','배고픔 · 건강 · 청결 · 에너지',{d:'보유 코인과 배고픔, 건강도, 청결도, 에너지 데이터로 표시합니다. 무료 코인과 유료 코인은 나눠 보여줍니다.',sc:'HO-GA-001 · 2'}),
+  n('care','io',550,0,'돌봄 기능','먹이 · 놀이 · 옷 · 산책기록',{d:'먹이주기, 놀아주기, 옷 입히기, 산책기록 버튼으로 돌봄을 실행합니다.',sc:'HO-GA-001 · 3-3'}),
+  n('dshop','dec',730,0,'아이템이\n필요한가?',0,{d:'상점에서 아이템을 살지 정합니다.'}),
+  n('shop','proc',910,0,'아이템 상점','옷 · 사료 · 장난감',{d:'카테고리 탭과 아이템 캐러셀로 아이템을 고르고, 착용 아이템을 미리 봅니다.',sc:'HO-GA-002 · 1·2'}),
+  n('dbuy','dec',1090,0,'어떻게\n담을까?',0,{d:'바로 구매할지, 장바구니에 담을지 고릅니다.'}),
+  n('buy','proc',1270,0,'구매하기','즉시 구매',{d:'선택한 아이템을 바로 삽니다.',sc:'HO-GA-002 · 2-3'}),
+  n('coin','sys',1270,AY,'코인 결제','유료 코인 갱신',{d:'유료 코인은 결제나 보상 지급 때 갱신됩니다.',sc:'HO-GA-001 Service Policy'}),
+  n('cart','proc',1090,460,'장바구니 담기',0,{d:'선택한 아이템을 장바구니에 넣습니다.',sc:'HO-GA-002 · 2-4'}),
+  n('dwalk','dec',1450,0,'산책 중\n인가?',0,{d:'산책 상호작용 기능은 산책이 진행 중일 때만 켜집니다.',sc:'HO-GA-002 · 5'}),
+  n('wmap','proc',1630,0,'산책 지도 · 기록','위치 · 이동 경로',{d:'현재 산책 위치와 이동 경로, 활동 기록을 보여줍니다.',sc:'HO-GA-002 · 3·4'}),
+  n('inter','io',1810,0,'산책 상호작용','배변 · 물 · 쓰다듬기 · 사진',{d:'배변 치우기, 물 주기, 쓰다듬기, 사진 찍기로 산책 중 펫과 교감합니다.',sc:'HO-GA-002 · 5'}),
+  n('room','io',1990,0,'펫룸 놀이','공 · 삑삑이 · 터그 · 원반',{d:'놀이 캐러셀에서 공, 삑삑이, 터그, 뼈다귀, 원반 중 하나를 고르면 상호작용이 실행됩니다.',sc:'HO-GA-003 · 2'}),
+  n('gexp','sys',1990,AY,'경험치 · 상태 반영','돌봄 활동 누적',{d:'놀이를 하면 펫의 경험치와 상태 지표에 반영됩니다. 레벨과 경험치는 돌봄 활동 데이터로 누적됩니다.'}),
+  n('dlv','dec',2170,0,'경험치\n기준 도달?',0,{d:'경험치가 기준치에 닿았는지 확인합니다.'}),
+  n('lvup','doc',2350,0,'레벨업 팝업','자동 노출 · 보상 안내',{out:1,d:'경험치가 기준치에 닿으면 레벨업 결과와 보상을 알리는 팝업이 자동으로 뜹니다.',sc:'HO-GA-003 · 3'}),
+  n('lclose','proc',2530,0,'팝업 닫기',0,{d:'닫기 버튼으로 게이미피케이션 화면으로 돌아갑니다.',sc:'HO-GA-003 · 3-1'}),
+  n('gend','term',2710,0,'돌봄 마무리',0,{d:'오늘의 돌봄을 마칩니다.'})],
+ E:[{f:'g0',t:'gmain'},{f:'gmain',t:'care'},{f:'care',t:'dshop'},{f:'dshop',t:'shop',b:'Y'},{f:'dshop',t:'dwalk',b:'N',s:'b>b',via:[[730,525],[1450,525]]},
+  {f:'shop',t:'dbuy'},{f:'dbuy',t:'buy',b:'구매'},{f:'dbuy',t:'cart',b:'장바구니',s:'b>t'},{f:'buy',t:'dwalk'},{f:'cart',t:'dwalk',s:'r>b',to:-24},
+  {f:'dwalk',t:'wmap',b:'Y'},{f:'dwalk',t:'room',b:'N',s:'t>t',via:[[1450,200],[1990,200]]},
+  {f:'wmap',t:'inter'},{f:'inter',t:'room'},{f:'room',t:'dlv'},{f:'dlv',t:'lvup',b:'Y',k:'auto'},{f:'dlv',t:'gend',b:'N',s:'t>t',via:[[2170,200],[2710,200]]},
+  {f:'lvup',t:'lclose'},{f:'lclose',t:'gend'},
+  {f:'gstat',t:'gmain',k:'res',l:'상태',fo:0,to:0},{f:'care',t:'gstat',k:'req',l:'돌봄 결과',s:'b>r',fo:0,to:0},
+  {f:'buy',t:'coin',k:'req',l:'구매'},{f:'coin',t:'buy',k:'res',l:'잔액'},
+  {f:'room',t:'gexp',k:'req',l:'놀이',fo:0,to:0},{f:'gexp',t:'dlv',k:'res',l:'경험치',s:'r>b',fo:0,to:0}]},
+
+adopt:{name:'패밀리독 입양',L:['사용자','예비 입양자'],W:3040,start:{A:'a0',B:'b0'},
+ PH:[{l:'패밀리독 · 은퇴견 입양 · 서비스 플로우 2 / FD-MA-001 ~ FD-AD-006',a:100,b:3040}],
+ ST:[{l:'1. 은퇴견 찾기',a:100,b:820},{l:'2. 입양 신청',a:820,b:1360},{l:'3. 준비 확인',a:1360,b:2080},{l:'4. 심사 · 입양',a:2080,b:3040}],
+ STv:{A:[{l:'1. 탐색',a:100,b:820},{l:'2. 신청서',a:820,b:1540},{l:'3. 모의고사 · 심사',a:1540,b:3040}]},
+ vl:'기준',vn:VN,vd:'B',
+ AB:{x:2290,y:108,w:520,A:{t:'서비스 플로우 2 그대로',ls:[['순서','탐색 → 신청서 → 수정 → 모의고사 → 심사'],['출처','화면 설계서 서비스 플로우 2 · 입양 접속']]},
+  B:{t:'화면 설계 반영 (디벨롭)',ls:[['순서','신청서 → AI 모의고사 → 체험 산책 → 산책 일지 → 심사'],['출처','FD-MA-001 ~ FD-AD-006의 Page Path']]}},
+ DEF:{dlog:'Y',dreq:'Y',dsel:'Y',dpass:'Y',dretry:'재도전',dmemA:'Y',dfixA:'Y',dpassA:'Y',dreA:'N'},
+ N:[n('a0','term',190,0,'입양 탐색',0,{v:'A',d:'서비스 플로우 2의 시작점입니다.',sc:'서비스 플로우 2 · 입양 접속'}),
+  n('dmemA','dec',370,0,'회원\n인가?',0,{v:'A',d:'원본 플로우의 ‘입양 탐색’ 판단입니다. N이면 회원가입으로 갑니다.'}),
+  n('joinA','proc',370,460,'회원가입',0,{v:'A',d:'회원이 아니면 가입합니다.'}),
+  n('gapA','gap',550,460,'가입 이후',NO,{v:'A',d:'가입 뒤 다시 입양 탐색으로 오는지는 '+NO+'.'}),
+  n('profA','proc',550,0,'은퇴견 상세 프로필',0,{v:'A',d:'원본 플로우의 ‘은퇴견 상세 프로필 확인’입니다.'}),
+  n('pickA','proc',730,0,'강아지 선택',0,{v:'A',d:'입양할 강아지를 고릅니다.'}),
+  n('formA','io',910,0,'입양 신청서 작성',0,{v:'A',d:'입양 신청서를 작성합니다.'}),
+  n('dfixA','dec',1090,0,'수정\n여부?',0,{v:'A',d:'원본 그대로입니다. Y는 수정 → 수정완료 → 모의고사로 이어지고, N은 신청서 작성으로 되돌아갑니다.'}),
+  n('fixA','proc',1270,0,'수정',0,{v:'A',d:'신청서를 고칩니다.'}),
+  n('fixokA','proc',1450,0,'수정 완료',0,{v:'A',d:'수정을 마칩니다.'}),
+  n('examA','io',1630,0,'돌발 상황 모의고사',0,{v:'A',d:'산책 중 돌발 상황 대처를 묻는 모의고사입니다.'}),
+  n('dpassA','dec',1810,0,'심사\n통과?',0,{v:'A',d:'심사 통과 여부로 갈립니다.'}),
+  n('matchA','doc',1990,0,'입양 결정','만남 스케줄링',{v:'A',out:1,d:'Output: 입양이 결정되고 만남 일정을 잡습니다.'}),
+  n('retryA','proc',1810,460,'재도전 / 상담 신청',0,{v:'A',d:'심사를 통과하지 못하면 재도전하거나 상담을 신청합니다.'}),
+  n('dreA','dec',1990,460,'재신청\n여부?',0,{v:'A',d:'원본에는 N만 그려져 있고 입양 신청서 작성으로 돌아갑니다.'}),
+  n('gapA2','gap',2170,460,'재신청 이후',NO,{v:'A',d:'Y 경로는 '+NO+'.'}),
+  n('b0','term',190,0,'패밀리독 탭',0,{v:'B',d:'하단 GNB에서 패밀리독을 고르거나, 하우스의 오늘의 은퇴견에서 넘어옵니다.',sc:'FD-MA-001 Page Path'}),
+  n('fmain','proc',370,0,'패밀리독 메인','추천 · 입양 절차 · 체험',{v:'B',d:'함께할 은퇴견 만나기, 입양 진행 단계, 체험 산책 예약, 입양 전 확인 항목을 한 화면에 보여줍니다.',sc:'FD-MA-001'}),
+  n('cards','proc',550,0,'은퇴견 카드 탐색','좌우 스와이프 · 3장',{v:'B',d:'은퇴견 카드 3장을 좌우로 넘겨 봅니다. 고른 카드는 강조됩니다.',sc:'FD-MA-001 · 1-2'}),
+  n('prof','proc',730,0,'은퇴견 상세 프로필','건강·돌봄 정보 · 소개글',{v:'B',d:'대표 이미지, 이름, 출신, 나이, 성별, 성향과 건강 상태, 예방접종, 특이사항, 권장 활동을 확인합니다.',sc:'FD-PF-001'}),
+  n('shelter','sys',730,AY,'보호소 연동 데이터','입양 가능 상태 반영',{v:'B',d:'은퇴견 기본 정보는 보호소 연동 데이터를 기준으로 하며, 입양 가능 상태에 따라 업데이트됩니다.',sc:'FD-PF-001 Service Policy'}),
+  n('dlog','dec',910,0,'로그인\n회원?',0,{v:'B',d:'입양 신청은 로그인 회원만 할 수 있습니다(HO-MA-003 정책).'}),
+  n('join','proc',910,460,'로그인 · 회원가입',0,{v:'B',d:'로그인하거나 가입한 뒤 신청서로 이어갑니다.'}),
+  n('form','io',1090,0,'입양 신청서','정보 · 거주 · 경험 · 사유',{v:'B',d:'이름·연락처·이메일, 거주 형태(4개 중 1개), 반려 경험(4개 중 1개), 입양 사유(최대 200자)를 입력합니다.',sc:'FD-AD-001'}),
+  n('dreq','dec',1270,0,'필수 항목을\n다 채웠나?',0,{v:'B',d:'필수 입력 항목을 다 채워야 ‘다음’ 버튼이 켜집니다.',sc:'FD-AD-001 Service Policy'}),
+  n('exam','io',1450,0,'AI 모의고사','돌발 상황 · 답 1개',{v:'B',d:'진행 바로 현재 문항 위치를 보며, 산책 중 돌발 상황 질문에 4개 답 중 하나를 고릅니다. Tip 영역이 대처 방향을 알려줍니다.',sc:'FD-AD-002'}),
+  n('qbank','ai',1450,AY,'상황 질문 · Tip','산책 돌발 상황',{v:'B',d:'돌발 상황 질문과 대처 Tip을 줍니다. 답변을 어떻게 평가하는지는 '+NO+'.'}),
+  n('walk','io',1630,0,'체험 산책 예약','날짜 · 시간 · 인원',{v:'B',d:'날짜 캐러셀, 시간 캐러셀, 참여 인원 드롭다운으로 예약합니다. 본인 포함 최소 1명입니다.',sc:'FD-AD-003'}),
+  n('slot','sys',1630,AY,'예약 가능 시간','선택 날짜 기준',{v:'B',d:'예약 가능한 날짜만 켜지고, 선택한 날짜 기준으로 예약 가능한 시간만 보여줍니다.',sc:'FD-MA-001 · 3-1·3-2'}),
+  n('dsel','dec',1810,0,'모두\n골랐나?',0,{v:'B',d:'날짜, 시간, 참여 인원을 모두 골라야 진행할 수 있습니다.',sc:'FD-MA-001 Service Policy'}),
+  n('journal','io',1990,0,'산책 일지 작성','상태 · 메모 · 사진 3장',{v:'B',d:'체험 산책 뒤 오늘의 산책 상태(좋았어요·보통이에요·힘들었어요), 메모(최대 200자), 사진(최대 3장)을 남깁니다.',sc:'FD-AD-004'}),
+  n('review','sys',1990,AY,'입양 심사','결과 안내',{v:'B',d:'설계서에는 심사 결과 화면만 있고, 무엇을 기준으로 심사하는지는 '+NO+'.'}),
+  n('dpass','dec',2170,0,'심사\n통과?',0,{v:'B',d:'심사 결과에 따라 입양 완료나 보완 단계로 갈립니다.'}),
+  n('done','doc',2350,0,'입양 완료','강아지명 · 입양일 · 번호',{v:'B',out:1,d:'Output: 완료된 단계를 체크로 보여주고, 입양 정보와 함께 다마고치 활성화·리워드 연동·마이독 자동 진입을 안내합니다.',sc:'FD-AD-005, FD-AD-006'}),
+  n('contract','proc',2530,0,'최종 계약서 작성',0,{v:'B',d:'최종 계약서 작성 화면으로 갑니다.'}),
+  n('family','term',2710,0,'새로운 가족 맞이',0,{v:'B',d:'완료 버튼을 누르면 패밀리독 메인으로 돌아갑니다.'}),
+  n('fail','proc',2350,460,'보완 단계 안내','심사 미통과',{v:'B',ex:1,d:'완료한 단계는 체크로, 재도전에 필요한 보완 단계는 먼저 안내합니다.',sc:'FD-AD-005 심사 미통과'}),
+  n('dretry','dec',2530,460,'어떻게\n할까?',0,{v:'B',d:'상담을 신청하거나, 보완이 필요한 화면으로 가서 재도전합니다.'}),
+  n('counsel','proc',2710,460,'상담 신청',0,{v:'B',d:'상담 화면으로 갑니다.'}),
+  n('cgap','gap',2890,460,'상담 이후',NO,{v:'B',d:'상담 뒤의 흐름은 '+NO+'.'})],
+ E:[{f:'a0',t:'dmemA',v:'A'},{f:'dmemA',t:'profA',b:'Y',v:'A'},{f:'dmemA',t:'joinA',b:'N',s:'b>t',v:'A'},{f:'joinA',t:'gapA',v:'A'},
+  {f:'profA',t:'pickA',v:'A'},{f:'pickA',t:'formA',v:'A'},{f:'formA',t:'dfixA',v:'A'},
+  {f:'dfixA',t:'fixA',b:'Y',v:'A'},{f:'dfixA',t:'formA',b:'N',k:'back',s:'b>b',via:[[1090,520],[910,520]],v:'A'},
+  {f:'fixA',t:'fixokA',v:'A'},{f:'fixokA',t:'examA',v:'A'},{f:'examA',t:'dpassA',v:'A'},
+  {f:'dpassA',t:'matchA',b:'Y',v:'A'},{f:'dpassA',t:'retryA',b:'N',s:'b>t',v:'A'},{f:'retryA',t:'dreA',v:'A'},
+  {f:'dreA',t:'formA',b:'N',k:'back',s:'b>b',via:[[1990,540],[910,540]],v:'A'},{f:'dreA',t:'gapA2',b:'Y',v:'A'},
+  {f:'b0',t:'fmain',v:'B'},{f:'fmain',t:'cards',v:'B'},{f:'cards',t:'prof',v:'B'},{f:'prof',t:'dlog',v:'B'},
+  {f:'dlog',t:'form',b:'Y',v:'B'},{f:'dlog',t:'join',b:'N',s:'b>t',v:'B'},{f:'join',t:'form',s:'r>b',v:'B'},
+  {f:'form',t:'dreq',v:'B'},{f:'dreq',t:'exam',b:'Y',v:'B'},{f:'dreq',t:'form',b:'N',k:'back',s:'t>t',via:[[1270,200],[1090,200]],v:'B'},
+  {f:'exam',t:'walk',v:'B'},{f:'walk',t:'dsel',v:'B'},{f:'dsel',t:'journal',b:'Y',v:'B'},{f:'dsel',t:'walk',b:'N',k:'back',s:'t>t',via:[[1810,200],[1630,200]],v:'B'},
+  {f:'journal',t:'dpass',v:'B'},{f:'dpass',t:'done',b:'Y',v:'B'},{f:'dpass',t:'fail',b:'N',s:'b>l',v:'B'},
+  {f:'done',t:'contract',v:'B'},{f:'contract',t:'family',v:'B'},
+  {f:'fail',t:'dretry',v:'B'},{f:'dretry',t:'counsel',b:'상담',v:'B'},{f:'dretry',t:'form',b:'재도전',k:'back',s:'b>b',via:[[2530,535],[1090,535]],v:'B'},{f:'counsel',t:'cgap',v:'B'},
+  {f:'shelter',t:'prof',k:'res',l:'프로필',fo:0,to:0,v:'B'},
+  {f:'exam',t:'qbank',k:'req',l:'답변',v:'B'},{f:'qbank',t:'exam',k:'res',l:'질문 · Tip',v:'B'},
+  {f:'walk',t:'slot',k:'req',l:'날짜',v:'B'},{f:'slot',t:'walk',k:'res',l:'가능 시간',v:'B'},
+  {f:'journal',t:'review',k:'req',l:'신청 정보',fo:0,to:0,v:'B'},{f:'review',t:'dpass',k:'res',l:'결과',s:'r>b',fo:0,to:-28,v:'B'}]},
+
+play:{name:'플레이독 산책',L:['사용자','명예 핸들러'],W:2420,start:{A:'p0A',B:'p0'},
+ PH:[{l:'플레이독 · 산책 예약 · 서비스 플로우 3 / PD-MA-001 ~ 002',a:100,b:2420}],
+ ST:[{l:'1. 보호소 · 유기견',a:100,b:640},{l:'2. 일정 선택',a:640,b:1000},{l:'3. 예약 확정',a:1000,b:1720},{l:'4. 확인 · 수정',a:1720,b:2420}],
+ STv:{A:[{l:'1. 예약 시작',a:100,b:640},{l:'2. 선택 · 확정',a:640,b:1360},{l:'3. 수정 · 스케줄 확인',a:1360,b:2420}]},
+ vl:'기준',vn:VN,vd:'B',
+ AB:{x:110,y:108,w:500,A:{t:'서비스 플로우 3 그대로',ls:[['선택','예약창에서 날짜·시간·은퇴견을 한 번에'],['출처','화면 설계서 서비스 플로우 3 · 산책/어질리티 예약']]},
+  B:{t:'화면 설계 반영 (디벨롭)',ls:[['선택','보호소 → 유기견 → 날짜·시간·인원'],['출처','PD-MA-001 ~ 002']]}},
+ DEF:{dgoA:'Y',dselA:'Y',dconfA:'Y',dnextA:'목록',dchkA:'Y',dexA:'Y',dselB:'Y',dconf:'예약하기',dnext:'확인'},
+ N:[n('p0A','term',190,0,'예약 탭',0,{v:'A',d:'서비스 플로우 3의 시작점입니다.',sc:'서비스 플로우 3 · 산책/어질리티 예약'}),
+  n('dgoA','dec',370,0,'예약\n실행?',0,{v:'A',d:'예약을 할지 정합니다. N이면 하우스로 돌아갑니다.'}),
+  n('houseA','term',730,200,'하우스로',0,{v:'A',d:'하우스로 돌아갑니다.'}),
+  n('winA','proc',550,0,'예약창',0,{v:'A',d:'예약창을 엽니다.'}),
+  n('dselA','dec',730,0,'날짜·시간·\n은퇴견 선택?',0,{v:'A',d:'원본 플로우의 ‘날짜, 시간, 은퇴견 선택 여부’입니다. N이면 하우스로 갑니다.'}),
+  n('finA','proc',910,0,'예약 최종 확인',0,{v:'A',d:'고른 내용을 최종 확인합니다.'}),
+  n('dconfA','dec',1090,0,'예약하시\n겠습니까?',0,{v:'A',d:'Y면 예약 완료, N이면 수정으로 갑니다.'}),
+  n('editA','proc',1090,460,'수정',0,{v:'A',d:'선택한 내용을 고칩니다.'}),
+  n('doneA','doc',1270,0,'예약 완료',0,{v:'A',out:1,d:'Output: 예약이 완료됩니다.'}),
+  n('dnextA','dec',1450,0,'다음은?',0,{v:'A',d:'원본에서 예약 완료 뒤 ‘수정’과 ‘은퇴견 산책 목록’으로 갈라지는 지점을 판단으로 풀었습니다.'}),
+  n('edit2A','proc',1450,460,'예약 수정',0,{v:'A',d:'완료된 예약을 고칩니다.'}),
+  n('dexA','dec',1630,460,'수정\n실행?',0,{v:'A',d:'Y면 수정 완료, N이면 예약 완료로 돌아갑니다.'}),
+  n('edokA','proc',1810,460,'수정 완료',0,{v:'A',d:'수정을 마칩니다.'}),
+  n('listA','proc',1630,0,'은퇴견 산책 목록',0,{v:'A',d:'예약한 산책 목록을 봅니다.'}),
+  n('dchkA','dec',1810,0,'확인하시\n겠습니까?',0,{v:'A',d:'Y면 스케줄 확인, N이면 예약 창을 닫습니다.'}),
+  n('closeA','term',1810,200,'예약 창 종료',0,{v:'A',d:'예약 창을 닫습니다.'}),
+  n('schedA','proc',1990,0,'은퇴견 스케줄 확인',0,{v:'A',d:'은퇴견의 스케줄을 확인합니다.'}),
+  n('finishA','term',2170,0,'예약창 완료',0,{v:'A',d:'예약 과정을 마칩니다.'}),
+  n('p0','term',190,0,'플레이독 탭',0,{v:'B',d:'하단 GNB에서 플레이독을 고릅니다.',sc:'PD-MA-001 Page Path'}),
+  n('shel','proc',370,0,'방문 보호소 선택','카드 · 지역 · 거리',{v:'B',d:'보호소 이미지, 이름, 지역, 거리를 담은 카드를 좌우로 넘겨 고릅니다. 고른 카드는 체크로 강조됩니다.',sc:'PD-MA-001 · 1'}),
+  n('sgeo','sys',370,AY,'보호소 거리','현재 위치 기준',{v:'B',d:'보호소 카드의 거리 정보입니다. 거리 계산 방식은 '+NO+'.'}),
+  n('dog','proc',550,0,'함께 산책할 유기견','카드 캐러셀',{v:'B',d:'유기견 이미지, 이름, 나이, 성별 카드를 넘겨 고릅니다. 전체 보기로 목록 전체를 볼 수 있습니다.',sc:'PD-MA-001 · 2'}),
+  n('when','io',730,0,'날짜 · 시간 · 인원',0,{v:'B',d:'산책 날짜, 시간, 참여 인원을 고릅니다.'}),
+  n('dselB','dec',910,0,'필수 정보를\n다 골랐나?',0,{v:'B',d:'예약 필수 정보를 다 골라야 예약 단계로 들어갑니다.',sc:'PD-MA-002 Service Policy'}),
+  n('sum','proc',1090,0,'산책 정보 요약','보호소 · 날짜 · 유기견 · 인원',{v:'B',d:'선택한 보호소 정보와 날짜, 시간, 유기견, 참여 인원을 요약해 보여줍니다.',sc:'PD-MA-001 · 3·4'}),
+  n('cpop','io',1270,0,'예약 진행 확인','팝업',{v:'B',d:'예약을 최종 진행할지 묻는 팝업입니다.',sc:'PD-MA-002 · 1'}),
+  n('dconf','dec',1450,0,'예약할까?',0,{v:'B',d:'예약하기를 누르면 확정되고, 취소를 누르면 팝업을 닫고 이전 화면으로 갑니다.'}),
+  n('doneB','doc',1630,0,'예약 완료','예약 번호',{v:'B',out:1,d:'Output: 보호소, 날짜, 시간, 유기견, 참여 인원, 예약 번호를 요약해 보여줍니다.',sc:'PD-MA-002 · 2·3'}),
+  n('book','sys',1630,AY,'예약 확정','예약 번호 발급',{v:'B',d:'선택한 정보를 기준으로 예약을 확정합니다.',sc:'PD-MA-002 · 1-2'}),
+  n('dnext','dec',1810,0,'다음은?',0,{v:'B',d:'확인 버튼으로 다음 화면에 가거나, 예약 수정 버튼으로 예약을 고칩니다.'}),
+  n('modB','proc',1810,460,'예약 수정',0,{v:'B',d:'기존 예약 정보를 수정하는 화면으로 갑니다. 설계서상 일정 선택부터 다시 고릅니다.',sc:'PD-MA-002 · 5'}),
+  n('quick','proc',1990,200,'바꿀 항목만 수정','디벨롭 제안',{v:'B',prop:1,d:'디벨롭 제안입니다. 예약 번호는 그대로 두고 바꿀 항목(날짜나 시간)만 고친 뒤 바로 확정합니다.'}),
+  n('fin','term',1990,0,'산책 준비 완료',0,{v:'B',d:'예약 확인을 마칩니다. 확인 버튼 뒤의 다음 화면은 '+NO+'.'})],
+ E:[{f:'p0A',t:'dgoA',v:'A'},{f:'dgoA',t:'winA',b:'Y',v:'A'},{f:'dgoA',t:'houseA',b:'N',s:'t>l',v:'A'},{f:'winA',t:'dselA',v:'A'},
+  {f:'dselA',t:'finA',b:'Y',v:'A'},{f:'dselA',t:'houseA',b:'N',s:'t>b',v:'A'},{f:'finA',t:'dconfA',v:'A'},
+  {f:'dconfA',t:'doneA',b:'Y',v:'A'},{f:'dconfA',t:'editA',b:'N',s:'b>t',v:'A'},{f:'editA',t:'dselA',k:'back',s:'l>b',v:'A'},
+  {f:'doneA',t:'dnextA',v:'A'},{f:'dnextA',t:'listA',b:'목록',v:'A'},{f:'dnextA',t:'edit2A',b:'수정',s:'b>t',v:'A'},
+  {f:'edit2A',t:'dexA',v:'A'},{f:'dexA',t:'edokA',b:'Y',v:'A'},{f:'dexA',t:'doneA',b:'N',k:'back',s:'b>b',via:[[1630,535],[1270,535]],v:'A'},{f:'edokA',t:'finishA',s:'r>b',v:'A'},
+  {f:'listA',t:'dchkA',v:'A'},{f:'dchkA',t:'schedA',b:'Y',v:'A'},{f:'dchkA',t:'closeA',b:'N',s:'t>b',v:'A'},{f:'schedA',t:'finishA',v:'A'},
+  {f:'p0',t:'shel',v:'B'},{f:'shel',t:'dog',v:'B'},{f:'dog',t:'when',v:'B'},{f:'when',t:'dselB',v:'B'},
+  {f:'dselB',t:'sum',b:'Y',v:'B'},{f:'dselB',t:'when',b:'N',k:'back',s:'t>t',via:[[910,200],[730,200]],v:'B'},
+  {f:'sum',t:'cpop',v:'B'},{f:'cpop',t:'dconf',v:'B'},{f:'dconf',t:'doneB',b:'예약하기',v:'B'},{f:'dconf',t:'sum',b:'취소',k:'back',s:'t>t',via:[[1450,200],[1090,200]],v:'B'},
+  {f:'doneB',t:'dnext',v:'B'},{f:'dnext',t:'fin',b:'확인',v:'B'},{f:'dnext',t:'modB',b:'수정',s:'b>t',v:'B'},{f:'dnext',t:'quick',b:'빠른 변경',s:'t>l',v:'B'},
+  {f:'modB',t:'when',k:'back',s:'l>b',v:'B'},{f:'quick',t:'fin',s:'b>t',v:'B'},
+  {f:'sgeo',t:'shel',k:'res',l:'거리',fo:0,to:0,v:'B'},
+  {f:'cpop',t:'book',k:'req',l:'예약 정보',s:'b>l',fo:0,v:'B'},{f:'book',t:'doneB',k:'res',l:'예약 번호',fo:0,to:0,v:'B'}]},
+
+with:{name:'위드독',L:['사용자','지역 커뮤니티'],W:2440,start:'w0',
+ PH:[{l:'위드독 · 챌린지 · 공지 · 게시판 · WD-MA-001 ~ WD-CM-004',a:100,b:2440}],
+ ST:[{l:'1. 위드독 메인',a:100,b:640},{l:'2. 챌린지 · 공지 · 게시판',a:640,b:1360},{l:'3. 챌린지 참여 신청',a:1360,b:2080},{l:'4. 참여 현황',a:2080,b:2440}],
+ DEF:{dtab:'챌린지',dopen:'Y',dok:'Y',dall:'Y',dlogw:'Y'},
+ N:[n('w0','term',190,0,'위드독 탭',0,{d:'하단 GNB에서 위드독을 고릅니다.',sc:'WD-MA-001 Page Path'}),
+  n('wmain','proc',370,0,'위드독 메인','챌린지 · 게시판 · 인기글',{d:'상단 탭(챌린지·공지), 대표 챌린지 배너, 게시판, 실시간 인기글, HOT 게시글을 세로 스크롤로 봅니다.',sc:'WD-MA-001 · WD-CM-001'}),
+  n('dtab','dec',550,0,'무엇을\n볼까?',0,{d:'챌린지, 공지, 게시판 중 어디로 갈지 고릅니다.'}),
+  n('nlist','proc',730,200,'공지 목록','최신순 · NEW 배지',{d:'공지는 최신 등록일 순서로 보여주고, 새 공지에는 일정 기간 NEW 배지를 붙입니다.',sc:'WD-NT-001'}),
+  n('ndet','doc',910,200,'공지 상세','점검 일시 · 영향 범위',{d:'제목, 작성일, 안내 문구, 점검 일시, 영향 범위를 보여줍니다. 점검 중 제한되는 기능은 본문에 적습니다.',sc:'WD-NT-002'}),
+  n('clist','proc',730,0,'챌린지 목록','전체 · 진행중 · 종료',{d:'필터 탭으로 나누고, 마감이 가까운 순이나 인기 순으로 먼저 보여줍니다.',sc:'WD-CH-001'}),
+  n('cdet','doc',910,0,'챌린지 상세','기간 · 인원 · 혜택',{d:'챌린지 운영 데이터를 기준으로 참여 기간, 목표 인원, 현재 인원, 참여 혜택을 보여줍니다.',sc:'WD-CH-002'}),
+  n('dopen','dec',1090,0,'참여할 수\n있나?',0,{d:'기간이 끝났거나 모집이 마감되면 참여하기 버튼이 꺼집니다.',sc:'WD-CH-002 Service Policy'}),
+  n('closed','proc',1090,200,'참여 불가 표시','종료 · 마감',{ex:1,d:'참여하기 버튼을 끄고 상태를 표시합니다.'}),
+  n('cpop','io',1270,0,'참여 확인 팝업',0,{d:'참여할지 다시 묻는 팝업입니다. 확정 뒤에는 참여 취소가 제한될 수 있습니다.',sc:'WD-CH-002 · 5'}),
+  n('dok','dec',1450,0,'참여\n확정?',0,{d:'참여하기를 누르면 신청 처리되고, 취소를 누르면 상세 화면으로 돌아갑니다.'}),
+  n('cres','io',1630,0,'챌린지 예약','유기견 · 시간 · 인원',{d:'장소를 확인하고 함께할 유기견, 시간(09:00~16:00 중), 참여 인원을 고릅니다.',sc:'WD-CH-003'}),
+  n('cbook','sys',1990,AY,'참여 신청 처리','예약 번호 발급',{d:'선택한 캠페인, 날짜, 시간, 장소, 매칭 파트너, 인원으로 참여를 처리합니다.',sc:'WD-CH-004 Service Policy'}),
+  n('dall','dec',1810,0,'모두\n골랐나?',0,{d:'유기견, 시간, 참여 인원을 모두 골라야 참여하기 버튼이 켜집니다.',sc:'WD-CH-003 Service Policy'}),
+  n('cdone','doc',1990,0,'참여 완료','예약 번호 · 수정하기',{out:1,d:'Output: 참여 예약 정보를 요약합니다. 수정하기는 챌린지 시작 전까지만 됩니다.',sc:'WD-CH-004'}),
+  n('crank','proc',2170,0,'참여 현황 · 랭킹',0,{d:'챌린지 참여 현황과 랭킹을 봅니다.',sc:'WD-CH-004 · 3'}),
+  n('cend','term',2350,0,'챌린지 참여 중',0,{d:'챌린지에 참여한 상태입니다.'}),
+  n('blist','proc',730,460,'게시판 목록','최신순',{d:'게시판(자유, 꿀팁 정보, 동행 매칭 후기, 산책 후기, 이벤트)을 골라 최신순 목록을 봅니다.',sc:'WD-CM-001 · 002'}),
+  n('dlogw','dec',910,460,'로그인\n했나?',0,{d:'글쓰기 버튼은 로그인 사용자에게만 켜집니다.',sc:'WD-CM-002 Service Policy'}),
+  n('write','io',1090,460,'글 작성','제목·본문 필수 · 사진 · 투표',{d:'제목과 본문을 모두 넣어야 등록됩니다. 사진 첨부, 투표, 익명 선택이 있습니다.',sc:'WD-CM-003'}),
+  n('tpl','ai',1090,AY,'답변 템플릿','디벨롭 제안',{prop:1,d:'디벨롭 제안입니다. 자주 쓰는 답변을 템플릿으로 불러와 타이핑 부담을 줄입니다. 설계서에는 없는 기능입니다.'}),
+  n('bdone','doc',1270,460,'등록 완료','5초 뒤 목록으로',{out:1,d:'Output: 등록 완료 안내를 5초 보여준 뒤 게시글 목록으로 자동 이동합니다.',sc:'WD-CM-004'}),
+  n('rules','sys',1270,AY,'이용 규칙 검토','관리자 검토',{d:'이용 규칙을 어긴 글은 관리자 검토 후 숨기거나 삭제할 수 있습니다.',sc:'WD-CM-003 · 1-1'})],
+ E:[{f:'w0',t:'wmain'},{f:'wmain',t:'dtab'},{f:'dtab',t:'clist',b:'챌린지'},{f:'dtab',t:'nlist',b:'공지',s:'t>l'},{f:'dtab',t:'blist',b:'게시판',s:'b>l'},
+  {f:'nlist',t:'ndet'},
+  {f:'clist',t:'cdet'},{f:'cdet',t:'dopen'},{f:'dopen',t:'cpop',b:'Y'},{f:'dopen',t:'closed',b:'N',s:'t>b'},
+  {f:'cpop',t:'dok'},{f:'dok',t:'cres',b:'Y'},{f:'dok',t:'cdet',b:'N',k:'back',s:'b>b',via:[[1450,405],[910,405]],to:55},
+  {f:'cres',t:'dall'},{f:'dall',t:'cdone',b:'Y'},{f:'dall',t:'cres',b:'N',k:'back',s:'t>t',via:[[1810,200],[1630,200]]},
+  {f:'cdone',t:'crank'},{f:'crank',t:'cend'},
+  {f:'blist',t:'dlogw'},{f:'dlogw',t:'write',b:'Y'},{f:'dlogw',t:'blist',b:'N',k:'back',s:'b>b',via:[[910,527],[730,527]]},
+  {f:'write',t:'bdone'},{f:'bdone',t:'blist',k:'auto',s:'b>b',via:[[1270,545],[730,545]],to:24},
+  {f:'cres',t:'cbook',k:'req',l:'선택 옵션',s:'b>l',fo:0},{f:'cbook',t:'cdone',k:'res',l:'예약 번호',fo:0,to:0},
+  {f:'tpl',t:'write',k:'res',l:'템플릿',fo:0,to:0},{f:'bdone',t:'rules',k:'req',l:'등록 글',fo:0,to:0}]},
+
+my:{name:'마이독',L:['사용자','내 계정'],W:2120,start:{A:'m0A',B:'m0'},
+ PH:[{l:'마이독 · 내 계정 관리 · 서비스 플로우 4 / MY-MA-001 ~ MY-PF-001',a:100,b:2120}],
+ ST:[{l:'1. 진입',a:100,b:460},{l:'2. 메뉴',a:460,b:640},{l:'3. 프로필 편집',a:640,b:2120}],
+ STv:{A:[{l:'1. 진입',a:100,b:460},{l:'2. 프로필 · 반려 생활',a:460,b:1180},{l:'3. 내 은퇴견 관리',a:1180,b:2120}]},
+ vl:'기준',vn:VN,vd:'B',
+ AB:{x:1540,y:420,w:520,A:{t:'서비스 플로우 4 그대로',ls:[['범위','프로필 수정 · 나의 반려 생활 · 강아지 등록'],['출처','화면 설계서 서비스 플로우 4 · 내 계정 관리']]},
+  B:{t:'화면 설계 반영 (디벨롭)',ls:[['범위','마이독 메인 · 이용권 · 고객센터 · 프로필 편집'],['출처','MY-MA-001 · MY-MA-002 · MY-PF-001']]}},
+ DEF:{dprofA:'N',dsvA:'저장',dlifeA:'은퇴견',dlistA:'Y',dinfoA:'Y',dregA:'Y',dgo:'프로필',dimg:'Y'},
+ N:[n('m0A','term',190,0,'마이페이지 진입',0,{v:'A',d:'서비스 플로우 4의 시작점입니다.',sc:'서비스 플로우 4 · 내 계정 관리'}),
+  n('mmainA','proc',370,0,'마이페이지 메인',0,{v:'A',d:'마이페이지 메인입니다.'}),
+  n('dprofA','dec',550,0,'프로필 수정\n탭?',0,{v:'A',d:'Y면 프로필 수정 화면, N이면 나의 반려 생활로 갑니다.'}),
+  n('peditA','proc',550,200,'프로필 수정 화면',0,{v:'A',d:'프로필을 고칩니다.'}),
+  n('dsvA','dec',730,200,'저장할까?',0,{v:'A',d:'저장하거나 취소하면 마이페이지 메인으로 돌아갑니다.'}),
+  n('savedA','proc',910,200,'저장',0,{v:'A',d:'바뀐 프로필을 저장합니다.'}),
+  n('lifeA','proc',730,0,'나의 반려 생활',0,{v:'A',d:'내 은퇴견 관리, 입양/봉사 신청 내역, 반려 일지로 나뉩니다.'}),
+  n('dlifeA','dec',910,0,'무엇을\n볼까?',0,{v:'A',d:'세 메뉴 중 하나를 고릅니다.'}),
+  n('applyA','proc',1090,200,'입양/봉사 신청 내역',0,{v:'A',d:'입양·봉사 신청 내역을 봅니다.'}),
+  n('diaryA','proc',1090,460,'반려 일지',0,{v:'A',d:'반려 일지를 봅니다.'}),
+  n('mydogA','proc',1090,0,'내 은퇴견 관리',0,{v:'A',d:'내 은퇴견을 관리합니다.'}),
+  n('dlistA','dec',1270,0,'강아지 목록\n탭?',0,{v:'A',d:'Y면 정보 입력으로, N이면 나의 반려 생활로 돌아갑니다.'}),
+  n('dinfoA','dec',1450,0,'정보를\n입력할까?',0,{v:'A',d:'N이면 강아지 목록 탭으로 돌아갑니다.'}),
+  n('editA','proc',1630,0,'정보 수정',0,{v:'A',d:'강아지 정보를 입력하거나 고칩니다.'}),
+  n('dregA','dec',1810,0,'강아지\n등록?',0,{v:'A',d:'N이면 강아지 목록 탭으로 돌아갑니다.'}),
+  n('regokA','doc',1990,0,'등록 완료',0,{v:'A',out:1,d:'Output: 강아지 등록이 끝납니다.'}),
+  n('m0','term',190,0,'마이독 탭',0,{v:'B',d:'하단 GNB에서 마이독을 고릅니다. 입양을 마치면 마이독으로 자동 진입하기도 합니다(FD-AD-006 안내).',sc:'MY-MA-001 Page Path'}),
+  n('mmain','proc',370,0,'마이독 메인','프로필 · 일지 · 토큰',{v:'B',d:'프로필 이미지와 닉네임, 은퇴견 일지 개수와 발자국 토큰 보유량, 주요 활동, 이용권·멤버십, 이용 내역을 보여줍니다.',sc:'MY-MA-001'}),
+  n('acc','sys',370,AY,'활동 누적','일지 · 토큰 · 결제 데이터',{v:'B',d:'은퇴견 일지와 발자국 토큰은 사용자 활동 데이터로 누적 표시하고, 이용 내역은 계정에 연결된 활동·결제 데이터를 기준으로 합니다.',sc:'MY-MA-001 Service Policy'}),
+  n('dgo','dec',550,0,'어디로\n갈까?',0,{v:'B',d:'프로필 편집, 이용권·멤버십, 고객센터 중 고릅니다.'}),
+  n('mem','proc',730,200,'이용권 · 멤버십','정기 후원 · 추천 이용권',{v:'B',d:'정기 후원 카드는 누적 동행 기록과 함께, 추천 이용권은 활동 이력과 이용 패턴을 기준으로 보여줍니다.',sc:'MY-MA-001 · 3'}),
+  n('tok','proc',910,200,'토큰 사용처 보기','디벨롭 제안',{v:'B',prop:1,d:'디벨롭 제안입니다. 기부하는 토큰이 어떤 물품(약품 등)으로 바뀌는지 바로 보여줍니다. 환산 기준은 '+NO+'.'}),
+  n('cs','proc',730,460,'고객센터','문의 · FAQ · 공지',{v:'B',d:'고객센터 안내, 나의 문의내역(최신순), 자주 찾는 질문, 공지사항(최신순)으로 갑니다.',sc:'MY-MA-002'}),
+  n('pedit','io',730,0,'프로필 편집','닉네임 · 기본정보',{v:'B',d:'닉네임과 이름, 생년월일, 휴대폰번호, 이메일, 집주소를 고칩니다. 수정 가능한 항목만 열려 있습니다.',sc:'MY-PF-001'}),
+  n('dimg','dec',910,0,'사진을\n바꿀까?',0,{v:'B',d:'프로필 이미지 수정 버튼을 누를지 정합니다.'}),
+  n('sheet','proc',910,460,'이미지 선택 시트','카메라 · 갤러리 · 기본',{v:'B',d:'카메라, 갤러리, 앱 기본 이미지 중에서 고르거나 지우기로 현재 이미지를 지웁니다.',sc:'MY-PF-001 · 3'}),
+  n('save','proc',1090,0,'저장','계정에 반영',{v:'B',d:'바뀐 프로필 이미지와 기본정보를 계정에 반영합니다.',sc:'MY-PF-001 저장 버튼'}),
+  n('udb','db',1090,AY,'사용자 계정',0,{v:'B',d:'프로필이 보관됩니다.'}),
+  n('mdone','term',1270,0,'마이독 메인으로',0,{v:'B',d:'편집을 마치고 마이독 메인으로 돌아갑니다.'})],
+ E:[{f:'m0A',t:'mmainA',v:'A'},{f:'mmainA',t:'dprofA',v:'A'},{f:'dprofA',t:'peditA',b:'Y',s:'t>b',v:'A'},{f:'dprofA',t:'lifeA',b:'N',v:'A'},
+  {f:'peditA',t:'dsvA',v:'A'},{f:'dsvA',t:'savedA',b:'저장',v:'A'},{f:'dsvA',t:'mmainA',b:'취소',k:'back',s:'t>t',via:[[730,128],[370,128]],v:'A'},
+  {f:'savedA',t:'mmainA',k:'back',s:'t>t',via:[[910,110],[370,110]],v:'A'},
+  {f:'lifeA',t:'dlifeA',v:'A'},{f:'dlifeA',t:'mydogA',b:'은퇴견',v:'A'},{f:'dlifeA',t:'applyA',b:'신청 내역',s:'t>l',v:'A'},{f:'dlifeA',t:'diaryA',b:'반려 일지',s:'b>l',v:'A'},
+  {f:'mydogA',t:'dlistA',v:'A'},{f:'dlistA',t:'dinfoA',b:'Y',v:'A'},{f:'dlistA',t:'lifeA',b:'N',k:'back',s:'b>b',via:[[1270,535],[730,535]],v:'A'},
+  {f:'dinfoA',t:'editA',b:'Y',v:'A'},{f:'dinfoA',t:'dlistA',b:'N',k:'back',s:'t>t',via:[[1450,215],[1270,215]],v:'A'},
+  {f:'editA',t:'dregA',v:'A'},{f:'dregA',t:'regokA',b:'Y',v:'A'},{f:'dregA',t:'dlistA',b:'N',k:'back',s:'t>t',via:[[1810,150],[1270,150]],v:'A'},
+  {f:'m0',t:'mmain',v:'B'},{f:'mmain',t:'dgo',v:'B'},{f:'dgo',t:'pedit',b:'프로필',v:'B'},{f:'dgo',t:'mem',b:'이용권',s:'t>l',v:'B'},{f:'dgo',t:'cs',b:'고객센터',s:'b>l',v:'B'},
+  {f:'mem',t:'tok',v:'B'},
+  {f:'pedit',t:'dimg',v:'B'},{f:'dimg',t:'sheet',b:'Y',s:'b>t',v:'B'},{f:'dimg',t:'save',b:'N',v:'B'},{f:'sheet',t:'save',s:'r>b',v:'B'},{f:'save',t:'mdone',v:'B'},
+  {f:'acc',t:'mmain',k:'res',l:'누적 정보',fo:0,to:0,v:'B'},{f:'save',t:'udb',k:'req',l:'변경 정보',fo:0,to:0,v:'B'}]}
+};
+
+const C=[
+ {id:1,f:'onboard',v:'B',a:['loc'],n:['splash','loc','geo','perm'],src:'s',sc:'정보구조도 ↔ 서비스 플로우 1',t:'위치·권한 설정 넣기',
+  b:'서비스 플로우 1은 ‘앱 접속 → 회원 여부’로 바로 시작함',c:['정보구조도에 있는 스플래시 → 동네·위치 설정 → 온보딩 설정(개인정보·권한·앱 화면)을 플로우 앞에 넣음'],
+  r:'하우스의 과천 실시간 매칭 지도와 플레이독의 보호소 거리가 위치를 기준으로 하므로, 처음에 동네와 위치 권한을 받아 두어야 뒤 화면이 비지 않음',ai:'위치 정보·지역 검색이 시스템 쪽 첫 요청이 됨'},
+ {id:2,f:'onboard',a:['dfix'],n:['selok','dfix','edit','qlist'],ch:{dfix:'Y'},src:'s',sc:'서비스 플로우 1',t:'‘수정’ 분기 조건 넣기',
+  b:'‘선택 완료’ 옆에 ‘수정’ 박스만 있고 언제 수정으로 가는지 조건이 없음',c:['‘고칠 곳이 있나?’ 판단을 넣어 Y는 질문 목록으로 되돌아가고, N은 정보 저장으로 이어지게 함'],
+  r:'분기 조건이 없으면 화면 설계와 개발에서 수정 진입 시점을 다르게 해석할 수 있음',ai:'변화 없음'},
+ {id:3,f:'adopt',v:'B',a:['dreq'],n:['form','dreq'],src:'s',sc:'서비스 플로우 2 ↔ FD-AD-001',t:'신청서 분기 조건 정리',
+  b:'‘수정여부’에서 N이면 신청서 작성으로 되돌아가고, Y여야 수정 → 수정완료 → 모의고사로 넘어감',c:['FD-AD-001 정책대로 ‘필수 항목을 다 채웠나?’로 판단','다 채우면 AI 모의고사로 가고, 아니면 신청서에 머묾(다음 버튼 꺼짐)'],
+  r:'원본대로라면 수정을 하지 않으면 다음 단계로 못 가는 구조로 읽힘. 화면 정책의 ‘필수 입력 완료 시 다음 버튼 활성화’에 맞춤',ai:'변화 없음'},
+ {id:4,f:'adopt',v:'B',a:['walk'],n:['exam','qbank','walk','slot','dsel','journal','review','dpass'],src:'s',sc:'서비스 플로우 2 ↔ FD-AD-002 ~ 005',t:'체험 산책·산책 일지 단계 넣기',
+  b:'서비스 플로우 2는 입양 신청서 → 돌발 상황 모의고사 → 심사 통과로 바로 이어짐',c:['화면 설계서 Page Path대로 AI 모의고사 → 체험 산책 예약 → 산책 일지 작성 → 심사 순서로 맞춤','체험 산책 예약은 날짜·시간·인원을 모두 골라야 넘어감'],
+  r:'FD-AD-003(AI 모의고사 완료 › 체험 산책 예약), FD-AD-004(체험 산책 완료 › 산책 일지 작성), FD-AD-005(산책 일지 작성 완료 › 심사)가 이미 이 순서를 정하고 있음',ai:'예약 가능 시간 조회와 입양 심사가 시스템 단계로 들어옴. 심사 기준은 '+NO},
+ {id:5,f:'play',v:'B',a:['shel'],n:['shel','sgeo','dog','when','dselB'],src:'s',sc:'서비스 플로우 3 ↔ PD-MA-001',t:'보호소·유기견 선택 나누기',
+  b:'서비스 플로우 3은 예약창에서 ‘날짜, 시간, 은퇴견 선택 여부’를 한 번에 판단함',c:['방문 보호소 → 함께 산책할 유기견 → 날짜·시간·인원 순서로 나눔','필수 정보를 다 골라야 산책 정보 요약으로 넘어감'],
+  r:'PD-MA-001 화면이 보호소 카드와 유기견 카드를 먼저 고르게 설계되어 있음',ai:'보호소 거리 정보가 필요해짐'},
+ {id:6,f:'my',v:'B',a:['pedit'],n:['dgo','pedit','dimg','sheet','save','udb','mem','cs'],src:'s',sc:'서비스 플로우 4 ↔ MY-MA-001 ~ MY-PF-001',t:'마이독 메뉴 구성 맞추기',
+  b:'서비스 플로우 4는 프로필 수정 탭과 나의 반려 생활(내 은퇴견 관리·신청 내역·반려 일지)로만 나뉨',c:['화면 설계대로 프로필 편집, 이용권·멤버십, 고객센터로 나눔','프로필 사진은 카메라·갤러리·기본 이미지 바텀시트에서 고름'],
+  r:'Screen Definition에 나의 반려 생활·강아지 등록 화면은 없고, 이용권·고객센터·프로필 편집 화면이 정의되어 있음',ai:'저장 시 사용자 계정에 바로 반영됨'},
+ {id:7,f:'house',a:['autorec'],n:['pop','autorec','dsave','diary'],src:'u',sc:'C. 가치 지향형 주말 봉사자 김지은 · 장면 8',t:'산책 후 기록 자동으로 채우기',
+  b:'산책 직후 매번 칭찬 배지를 챙겨 보내야 하는 과정이 귀찮게 느껴짐',c:['설계서: 하우스 간편 기록 팝업(최대 200자)','디벨롭 제안: 그날의 미션·산책 활동으로 기록 초안을 미리 채우고, 사용자는 확인만'],
+  r:'사용자 경험 분석 Insight ‘활동 기록은 자동화하고, 보상과 기부 결과는 직관적으로’',ai:'제안안은 활동 데이터로 기록 초안을 만드는 AI 단계가 필요함'},
+ {id:8,f:'my',v:'B',a:['tok'],n:['mmain','acc','dgo','mem','tok'],ch:{dgo:'이용권'},src:'u',sc:'C. 김지은 · 장면 9',t:'토큰 기부 결과 보여주기',
+  b:'기부할 때 내 토큰이 정확히 어떤 약품으로 바뀌는지 직관적으로 보이지 않음',c:['설계서: 마이독 활동 누적 정보(발자국 토큰), 정기 후원 카드','디벨롭 제안: 이용권·멤버십에서 토큰이 어떤 물품으로 바뀌는지 바로 보여줌'],
+  r:'같은 Insight의 ‘보상과 기부 결과는 직관적으로’',ai:'토큰과 물품의 환산 기준 데이터가 필요함. 환산 기준은 '+NO},
+ {id:9,f:'play',v:'B',a:['quick'],n:['doneB','dnext','modB','quick','fin'],ch:{dnext:'빠른 변경'},src:'u',sc:'D. 데이터 기반 전문 케어러 박진우 · 장면 5',t:'예약 변경을 가볍게',
+  b:'유동적인 스케줄을 반영하기엔 예약 취소·변경 과정이 경직되어 있음',c:['설계서: 예약 완료 화면의 ‘예약 수정’ 버튼(PD-MA-002 · 5)','디벨롭 제안: 처음부터 다시 고르지 않고 바꿀 항목만 고쳐 바로 확정'],
+  r:'근무 교대가 잦은 핸들러가 일정 하나를 바꾸려고 보호소부터 다시 고르지 않게',ai:'제안안은 기존 예약 번호를 유지한 채 바뀐 항목만 다시 확정하는 처리가 필요함'},
+ {id:10,f:'with',a:['tpl'],n:['write','tpl'],ch:{dtab:'게시판'},src:'u',sc:'D. 박진우 · 장면 4',t:'답변 입력 부담 줄이기',
+  b:'멘토링 크루에서 질문이 많아 하나하나 타이핑으로 답하기 피로함',c:['설계서: 글 작성(제목·본문 필수, 사진·투표·익명)','디벨롭 제안: 자주 쓰는 답변을 템플릿으로 불러오기'],
+  r:'사용자 경험 분석 Insight ‘자동 입력 템플릿’',ai:'제안안은 사용자별 답변 템플릿 저장이 필요함'},
+ {id:11,f:'house',a:['scan'],n:['mdo','scan','reward'],src:'u',sc:'D. 박진우 · 장면 8',t:'야외 스캔 인식 보정',
+  b:'산악 지형이나 역광에서는 배변 카메라 분석 인식률이 떨어져 여러 번 찍어야 함',c:['설계서: 건강 스캔 미션(완료 시 5 토리)','디벨롭 제안: 밝기·역광을 보정한 뒤 분석하고, 실패하면 촬영 각도를 안내'],
+  r:'사용자 경험 분석 Insight ‘환경 보정 기반의 케어 시스템’',ai:'스캔 분석 앞에 환경 보정 단계가 들어감'}
+];
+
+
+const SIDE=e=>e.k&&e.k!=='back'&&e.k!=='auto';
+Object.values(FL).forEach(Fl=>{
+ const dx=[...new Set(Fl.N.filter(m=>m.t==='dec'&&m.y!==AY&&Fl.E.some(e=>e.f===m.id&&e.b&&(e.s||'r>l').startsWith('r'))).map(m=>m.x))];
+ const sh=x=>x+50*dx.filter(d=>d<x).length;
+ Fl.N.forEach(m=>{m.x=sh(m.x)});
+ Fl.E.forEach(e=>{if(e.via)e.via=e.via.map(v=>[sh(v[0]),v[1]])});
+ const W0=Fl.W;[...Fl.ST,...Object.values(Fl.STv||{}).flat()].forEach(o=>{o.a=sh(o.a);o.b=o.b>=W0?W0+50*dx.length:sh(o.b)});
+ Fl.W+=50*dx.length;
+ Fl.N.forEach(m=>{[m.w,m.h]=SZ[m.t]});
+ Fl.B=Object.fromEntries(Fl.N.map(m=>[m.id,m]));
+ Fl.E.forEach(e=>{if(e.k==='req'){e.s=e.s||'b>t';e.fo??=-22;e.to??=-22}if(e.k==='res'||e.k==='ai'&&!e.s){e.s=e.s||'t>b';e.fo??=22;e.to??=22}});
+ Fl.H=LB+24;
+});
+const KEYS=Object.keys(FL);
+const S={f:'onboard',v:{},ch:{},focus:null,sel:null,tab:'path'};
+KEYS.forEach(k=>{S.v[k]=FL[k].vd||'B';S.ch[k]={}});
+const hist=[],T={x:0,y:0,k:1};
+const $=id=>document.getElementById(id);
+const stage=$('stage'),world=$('world'),cv=$('cv'),ibody=$('ibody');
+const F=()=>FL[S.f],V=()=>S.v[S.f],CH=()=>S.ch[S.f];
+const STS=Fl=>(Fl.STv&&Fl.vn&&Fl.STv[S.v[S.f]])||Fl.ST;
+const START=()=>{const s=F().start;return typeof s==='string'?s:s[V()]};
+const nv=m=>!!m&&(!m.v||!F().vn||m.v===V());
+const ev=e=>(!e.v||!F().vn||e.v===V())&&nv(F().B[e.f])&&nv(F().B[e.t]);
+const fc=()=>{const c=S.focus?C.find(x=>x.id===S.focus):null;return c&&c.f===S.f?c:null};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const one=t=>t.replace(/\n/g,' ');
+
+function port(m,s,o){o=o||0;if(s==='l'||s==='r'){const i=m.t==='io'?6:0;return [s==='r'?m.x+m.w/2-i:m.x-m.w/2+i,m.y+o]}
+ if(m.t==='dec'){const r=m.h/2*(1-Math.min(1,Math.abs(o)/(m.w/2)));return [m.x+o,s==='t'?m.y-r:m.y+r]}
+ if(m.t==='doc')return [m.x+o,s==='t'?m.y-28:m.y+28];
+ return s==='t'?[m.x+o,m.y-m.h/2]:[m.x+o,m.y+m.h/2]}
+function route(e){
+ const [fs,ts]=(e.s||'r>l').split('>'),B=F().B,p1=port(B[e.f],fs,e.fo),p2=port(B[e.t],ts,e.to),h=s=>s==='l'||s==='r';
+ if(e.via){const pts=[p1];e.via.forEach(v=>pts.push([...v]));const L=pts[pts.length-1];
+  if(h(ts))L[1]=p2[1];else L[0]=p2[0];const P=pts[1];if(h(fs))P[1]=p1[1];else P[0]=p1[0];pts.push(p2);return pts}
+ if(h(fs)&&h(ts)){if(p1[1]===p2[1])return [p1,p2];const m=(p1[0]+p2[0])/2;return [p1,[m,p1[1]],[m,p2[1]],p2]}
+ if(!h(fs)&&!h(ts)){if(p1[0]===p2[0])return [p1,p2];const m=(p1[1]+p2[1])/2;return [p1,[p1[0],m],[p2[0],m],p2]}
+ return h(fs)?[p1,[p2[0],p1[1]],p2]:[p1,[p1[0],p2[1]],p2];
+}
+function walk(){
+ const Fl=F(),B=Fl.B,ns=new Set(),es=new Set(),seq=[];let cur=START(),g=0,loop=false,stop=null,last=cur;
+ while(cur&&g++<99){ns.add(cur);last=cur;const st={id:cur};seq.push(st);const outs=Fl.E.filter(x=>x.f===cur&&!SIDE(x)&&ev(x));let nx;
+  if(B[cur].t==='dec'){const c=CH()[cur];if(!c){stop=cur;break}nx=outs.find(x=>x.b===c);st.b=c}else nx=outs[0];
+  if(!nx)break;es.add(nx);if(ns.has(nx.t)){loop=true;last=nx.t;seq.push({id:nx.t,back:1});break}cur=nx.t}
+ const side=Fl.E.filter(x=>SIDE(x)&&ev(x));
+ for(let i=0;i<3;i++)side.forEach(x=>{if((ns.has(x.f)||ns.has(x.t))&&(B[x.f].y===AY||B[x.t].y===AY)){ns.add(x.f);ns.add(x.t)}});
+ side.forEach(x=>{if(ns.has(x.f)&&ns.has(x.t))es.add(x)});
+ return {n:ns,e:es,stop,last,loop,seq};
+}
+const tw=s=>[...s].reduce((a,c)=>a+(c.charCodeAt(0)>255?12:7),0);
+function shape(m,x,y,w,h){
+ const x0=x-w/2,y0=y-h/2,x1=x+w/2,y1=y+h/2;
+ switch(m){
+  case 'dec':return `<polygon class="bx" points="${x},${y0} ${x1},${y} ${x},${y1} ${x0},${y}"/>`;
+  case 'term':return `<rect class="bx" x="${x0}" y="${y0}" width="${w}" height="${h}" rx="${h/2}"/>`;
+  case 'io':return `<polygon class="bx" points="${x0+12},${y0} ${x1},${y0} ${x1-12},${y1} ${x0},${y1}"/>`;
+  case 'doc':return `<path class="bx" d="M${x0} ${y-24}H${x1}V${y1-12}C${x1-w*.28} ${y1-26} ${x0+w*.3} ${y1+4} ${x0} ${y1-10}Z"/>`;
+  case 'ai':case 'sys':return `<rect class="bx" x="${x0}" y="${y0}" width="${w}" height="${h}" rx="4"/><text class="tg" x="${x0+10}" y="${y0+15}">${m==='ai'?'AI':'시스템'}</text>`;
+  case 'db':{const r=w/2;return `<path class="bx" d="M${x0} ${y0+9}a${r} 9 0 0 0 ${w} 0v${h-18}a${r} 9 0 0 1 -${w} 0z"/><ellipse class="bx" cx="${x}" cy="${y0+9}" rx="${r}" ry="9"/>`}
+  default:return `<rect class="bx" x="${x0}" y="${y0}" width="${w}" height="${h}" rx="4"/>`;
+ }
+}
+function label(m){
+ const L=m.l.split('\n');
+ if(m.t==='dec'){const y0=m.y-(L.length-1)*8+4;return L.map((l,i)=>`<text class="l" x="${m.x}" y="${y0+i*16}" text-anchor="middle">${l}</text>`).join('')}
+ const dy=m.t==='ai'||m.t==='sys'?8:m.t==='doc'?-4:m.t==='db'?6:0;
+ return m.s?`<text class="l" x="${m.x}" y="${m.y-3+dy}" text-anchor="middle">${m.l}</text><text class="s" x="${m.x}" y="${m.y+14+dy}" text-anchor="middle">${m.s}</text>`:`<text class="l" x="${m.x}" y="${m.y+5+dy}" text-anchor="middle">${m.l}</text>`;
+}
+const KIND=m=>m.t==='gap'?'설계서에 없음':m.prop?'디벨롭 제안':m.ex?'예외 · 안내':({term:'시작 / 끝',proc:'처리',io:'입력 / 선택',doc:'결과 화면',dec:'판단',ai:'AI',sys:'시스템',db:'저장소'})[m.t];
+let NE={},EE=[],CE=[],BE=[],prevOn=new Set();
+
+function build(){
+ const Fl=F(),W=Fl.W;let s='';
+ s+=`<rect class="lane2" x="0" y="${LM}" width="${W}" height="${LB-LM}"/><line class="ln" x1="0" x2="${W}" y1="${LM}" y2="${LM}"/>`;
+ s+=`<text class="lnt" x="20" y="${LT+30}">${Fl.L[0]}</text><text class="lns" x="20" y="${LT+48}">${Fl.L[1]}</text>`;
+ s+=`<text class="lnt" x="20" y="${LM+30}">블루독</text><text class="lns" x="20" y="${LM+48}">시스템 · AI</text>`;
+ STS(Fl).forEach((st,i)=>{s+=`<line class="stl" data-st="${i}" x1="${st.a+6}" x2="${st.b-6}" y1="34" y2="34"/><text class="stt" data-st="${i}" x="${st.a+6}" y="58">${st.l}</text>`});
+ s+=`<rect id="frame" rx="10" opacity="0"/><text id="frameT" opacity="0"></text>`;
+ EE=[];const vis=Fl.E.filter(ev);
+ vis.forEach((e,i)=>{const k=e.k||'flow',pts=route(e);EE.push({e,i,k});
+  s+=`<polyline class="e ${k}" data-e="${i}" points="${pts.join(' ')}" marker-end="url(#m-${k})"/>`;
+  if(e.l){let best=null;for(let j=0;j<pts.length-1;j++){const a=pts[j],b=pts[j+1],len=Math.abs(b[1]-a[1]);if(a[0]===b[0]&&(!best||len>best.len))best={x:a[0],y:(a[1]+b[1])/2,len}}
+   const r=k!=='req';
+   if(best&&best.len>40)s+=`<text class="el ${k}" data-el="${i}" x="${best.x+(r?6:-6)}" y="${best.y+(r?16:-6)}" text-anchor="${r?'start':'end'}">${e.l}</text>`;
+   else{let hb=null;for(let j=0;j<pts.length-1;j++){const a=pts[j],b=pts[j+1],len=Math.abs(b[0]-a[0]);if(a[1]===b[1]&&(!hb||len>hb.len))hb={x:(a[0]+b[0])/2,y:a[1],len}}
+    if(hb)s+=`<text class="el ${k}" data-el="${i}" x="${hb.x}" y="${hb.y-7}" text-anchor="middle">${e.l}</text>`}}
+ });
+ Fl.N.filter(nv).forEach(m=>{const cls=m.t+(m.prop?' prop':'')+(m.ex?' ex':'');
+  const ot=m.out?`<text class="out" x="${m.x-m.w/2}" y="${m.y-m.h/2-8}">Output</text>`:'';
+  s+=`<g class="n ${cls}" data-n="${m.id}" tabindex="0" role="button" aria-label="${one(m.l)}">${shape(m.t,m.x,m.y,m.w,m.h)}${label(m)}${ot}</g>`});
+ vis.filter(e=>e.b).forEach(e=>{const pts=route(e),[a,b]=pts,dx=Math.sign(b[0]-a[0]),dy=Math.sign(b[1]-a[1]);
+  const len=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]),w=e.b.length<=1?22:Math.max(22,tw(e.b)+14),he=dx?w/2:11,last=pts.length===2;
+  let cx,cy;if(2*he+6<=len-(last?14:4)){cx=a[0]+dx*(he+6);cy=a[1]+dy*(he+6)}else if(dx){cx=a[0]+dx*(w/2+2);cy=a[1]-40}else{cx=a[0]+w/2+10;cy=(a[1]+b[1])/2}
+  s+=`<g class="ch" data-d="${e.f}" data-b="${e.b}" tabindex="0" role="button" aria-label="${one(Fl.B[e.f].l)} ${e.b}"><rect class="hit" x="${cx-w/2-10}" y="${cy-20}" width="${w+20}" height="40"/><rect class="c" x="${cx-w/2}" y="${cy-10}" width="${w}" height="20" rx="10"/><text x="${cx}" y="${cy+4}" text-anchor="middle">${e.b}</text></g>`});
+ C.filter(c=>c.f===S.f).forEach(c=>{const m=c.a.map(i=>Fl.B[i]).find(nv);if(!m)return;const bx=m.t==='dec'?m.x-32:m.x+m.w/2-2,by=m.t==='dec'?m.y-m.h/2+10:m.y-m.h/2;
+  s+=`<g class="bd${c.src==='u'?' u':''}" data-g="${c.id}" tabindex="0" role="button" aria-label="개선 포인트 ${c.id}. ${c.t}"><circle class="hit" cx="${bx}" cy="${by}" r="18"/><circle class="b" cx="${bx}" cy="${by}" r="9.5"/><text x="${bx}" y="${by+3.5}" text-anchor="middle">${c.id}</text></g>`});
+ world.innerHTML=s;
+ NE={};world.querySelectorAll('[data-n]').forEach(el=>NE[el.dataset.n]=el);
+ const pl=world.querySelectorAll('[data-e]'),lb={};world.querySelectorAll('[data-el]').forEach(el=>lb[el.dataset.el]=el);
+ EE.forEach((o,j)=>{o.el=pl[j];o.lb=lb[o.i]});
+ CE=[...world.querySelectorAll('.ch')];BE=[...world.querySelectorAll('.bd')];prevOn=new Set();
+ chrome();
+}
+function chrome(){
+ const Fl=F();
+ $('nav').innerHTML=KEYS.map(k=>{const f=FL[k],cnt=f.N.filter(m=>m.y!==AY&&(!m.v||!f.vn||m.v===S.v[k])).length;return `<button data-flow="${k}" aria-current="${S.f===k}">${f.name}<span>${cnt}단계</span></button>`}).join('');
+ $('ttl').textContent=Fl.name;$('sub').textContent=Fl.PH[0].l;
+ const seg=$('seg'),bd=$('bdesc');
+ if(Fl.vn){seg.hidden=false;  [...seg.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V()));
+  const ab=Fl.AB&&Fl.AB[V()];bd.innerHTML=ab?`<dt>${ab.t}</dt>`+ab.ls.map(l=>`<dd>${l[0]?l[0]+' · ':''}${l[1]}</dd>`).join(''):''}
+ else{seg.hidden=true;bd.innerHTML='<dt>화면 설계 기준</dt><dd>이 플로우는 원본 서비스 플로우가 없어 Screen Definition만으로 구성했습니다.</dd>'}
+}
+
+function update(anim){
+ const Fl=F(),B=Fl.B,P=walk(),fin=fc();
+ const litN=id=>fin?fin.n.includes(id):P.n.has(id);
+ Object.entries(NE).forEach(([id,el])=>{const l=litN(id);el.classList.toggle('off',!l);el.classList.toggle('on',l);el.classList.toggle('cur',!fin&&P.stop===id);el.classList.toggle('sel',S.sel===id)});
+ const on=new Set();
+ EE.forEach(o=>{const lit=fin?(fin.n.includes(o.e.f)&&fin.n.includes(o.e.t)):P.e.has(o.e);o.el.classList.toggle('off',!lit);o.el.classList.toggle('on',lit);if(o.lb)o.lb.classList.toggle('off',!lit);if(lit)on.add(o.el);
+  if(lit&&anim&&!RM&&!prevOn.has(o.el)&&o.el.getTotalLength&&(o.k==='flow'||o.k==='back')){const L=o.el.getTotalLength();
+   o.el.animate([{strokeDasharray:`${L} ${L}`,strokeDashoffset:L},{strokeDasharray:`${L} ${L}`,strokeDashoffset:0}],{duration:Math.min(800,260+L*.7),easing:'cubic-bezier(.4,0,.2,1)'})}});
+ prevOn=on;
+ CE.forEach(el=>{const d=el.dataset.d,b=el.dataset.b,c=CH()[d];el.classList.toggle('on',c===b);el.classList.toggle('cur',!fin&&P.stop===d);el.classList.toggle('off',fin?!fin.n.includes(d):!P.n.has(d));el.setAttribute('aria-pressed',c===b)});
+ BE.forEach(el=>el.classList.toggle('on',S.focus===+el.dataset.g));
+ const fr=$('frame'),ft=$('frameT');
+ if(fin){const vn=fin.n.map(i=>B[i]).filter(nv),top=vn.filter(m=>m.y!==AY),all=top.length?top:vn;
+  const x0=Math.min(...all.map(m=>m.x-m.w/2))-20,x1=Math.max(...all.map(m=>m.x+m.w/2))+20,y0=Math.min(...all.map(m=>m.y-m.h/2))-40,y1=Math.max(...all.map(m=>m.y+m.h/2))+20;
+  fr.setAttribute('x',x0);fr.setAttribute('y',y0);fr.setAttribute('width',x1-x0);fr.setAttribute('height',y1-y0);fr.setAttribute('opacity',1);
+  ft.setAttribute('x',x0+12);ft.setAttribute('y',y0+20);ft.textContent=`개선 ${fin.id} · ${fin.t}`;ft.setAttribute('opacity',1)}
+ else{fr.setAttribute('opacity',0);ft.setAttribute('opacity',0)}
+ const ax=fin?null:B[P.stop||P.last].x,ai=fin?-1:STS(Fl).findIndex(st=>ax>=st.a&&ax<st.b);
+ world.querySelectorAll('[data-st]').forEach(el=>el.classList.toggle('on',+el.dataset.st===ai));
+ $('bback').disabled=!hist.length;
+ panel(P);
+ return P;
+}
+function panel(P){
+ const Fl=F(),B=Fl.B;
+ [...$('itabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+ let h='';
+ if(S.tab==='path'){
+  const u=[...P.n].filter(id=>B[id].y!==AY).length,a=[...P.n].filter(id=>B[id].y===AY).length;
+  h+=P.stop?`<p class="st go">다음 갈림길 <em>${one(B[P.stop].l)}</em><br>선택지를 눌러 경로를 이어가세요.</p>`
+   :P.loop?`<p class="st"><em>${one(B[P.last].l)}</em>(으)로 되돌아가는 경로입니다. 뒤로를 눌러 다른 선택을 해보세요.</p>`
+   :`<p class="st">경로 완료 · 사용자 단계 <em>${u}</em> · 시스템 <em>${a}</em></p>`;
+  if(S.sel&&B[S.sel])h+=nodeCard(B[S.sel]);
+  h+=`<p class="sh">현재 경로</p><ol class="path">`+P.seq.map((x,i)=>{const m=B[x.id];return `<li class="${m.t==='dec'?'d':''}${x.id===P.stop||(!P.stop&&i===P.seq.length-1)?' now':''}${S.sel===x.id?' sel':''}"><button data-pick="${x.id}">${x.back?'↩ ':''}${one(m.l)}${x.b?`<span>${x.b}</span>`:''}</button></li>`}).join('')+`</ol>`;
+ }else if(S.tab==='imp'){
+  const grp=(src,t)=>`<p class="sh">${t}</p><div class="ilist">`+C.filter(c=>c.src===src).map(c=>{const on=S.focus===c.id;
+   return `<div class="ip${src==='u'?' u':''}${on?' on':''}"><button data-pg="${c.id}" aria-expanded="${on}"><i>${c.id}</i><span><b>${c.t}</b><small>${FL[c.f].name} · ${c.sc}</small></span></button>`+(on?`<dl><dt>${src==='u'?'문제':'이전'}</dt><dd>${c.b}</dd><dt>정리</dt><dd><ul>${c.c.map(x=>`<li>${x}</li>`).join('')}</ul></dd><dt>이유</dt><dd>${c.r}</dd><dt>시스템</dt><dd>${c.ai}</dd></dl>`:'')+`</div>`}).join('')+`</div>`;
+  h+=grp('s','설계서끼리 비교해 정리')+grp('u','사용자 경험 분석에서 나온 보완');
+ }else{
+  const I=(svg,t,d)=>`<div><svg viewBox="-32 -20 64 40">${svg}</svg><span><b>${t}</b><small>${d}</small></span></div>`;
+  const box=(t,cls)=>`<g class="n ${cls||t} on" style="pointer-events:none">${shape(t,0,0,{dec:46,db:34}[t]||56,{dec:32,db:36}[t]||28)}</g>`;
+  h+=`<p class="sh">도형</p><div class="lg">`+[
+   [box('term'),'시작 / 끝','플로우의 시작과 끝'],[box('proc'),'처리','사용자가 하는 행동이나 보는 화면'],[box('io'),'입력 / 선택','사용자가 입력하거나 고르는 화면'],
+   [box('dec'),'판단','조건에 따라 갈라지는 지점'],[box('doc'),'결과 화면','완료·안내처럼 결과로 남는 화면'],[box('ai','ai'),'AI · 시스템','아래 칸에서 처리되는 단계'],
+   [box('db'),'저장소','정보가 보관되는 곳'],[box('proc','proc prop'),'디벨롭 제안','설계서에 없는 보완안'],[box('gap'),'설계서에 없음','정의되지 않은 구간']].map(x=>I(...x)).join('')+`</div>`;
+  const ln=(k,m)=>`<line class="e ${k} on" x1="-28" y1="0" x2="26" y2="0" marker-end="url(#m-${m||k})"/>`;
+  h+=`<p class="sh">선</p><div class="lg">`+[[ln('flow'),'선택 이동','터치·입력에 따른 화면 이동'],[ln('auto'),'자동 이동','조작 없이 다음 화면으로'],[ln('back'),'되돌아감','앞 단계로 돌아가는 경로'],
+   [ln('req'),'요청','화면이 시스템에 보내는 것'],[ln('res'),'결과','시스템이 화면에 돌려주는 것']].map(x=>I(...x)).join('')+`</div>`;
+  h+=`<p class="sh">표시</p><div class="lg">`+[
+   [`<g class="ch on"><rect class="c" x="-11" y="-10" width="22" height="20" rx="10"/><text x="0" y="4" text-anchor="middle">Y</text></g>`,'선택한 갈림길','파란 테두리는 지금 고를 차례'],
+   [`<g class="bd"><circle class="b" r="9.5"/><text y="3.5" text-anchor="middle">1</text></g>`,'개선 포인트','검은 번호 설계서 비교 · 파란 번호 사용자 경험']].map(x=>I(...x)).join('')+`</div>`;
+  h+=`<p class="note">기준: 블루독 화면 설계서(서비스 플로우 1~4, 정보구조도, Screen Definition)와 사용자 경험 분석.</p>`;
+ }
+ ibody.innerHTML=h;
+}
+function nodeCard(m){
+ let h=`<div class="card"><button class="x" data-act="close" aria-label="닫기">×</button><div class="k"><span>${KIND(m)}${m.v&&F().vn?' · '+(m.v==='A'?'원본':F().vn.B):''}</span></div><h3>${one(m.l)}</h3><p>${m.d}</p>${m.sc?`<p class="src">${m.sc}</p>`:''}`;
+ if(m.t==='dec'){const bs=F().E.filter(e=>e.f===m.id&&e.b&&ev(e));h+=`<div class="opts">${bs.map(e=>`<button data-pd="${m.id}" data-pb="${e.b}" aria-pressed="${CH()[m.id]===e.b}">${e.b} → ${one(F().B[e.t].l)}</button>`).join('')}</div>`}
+ if(m.go)h+=`<button class="lnk" data-flow="${m.go}">${FL[m.go].name} 플로우로</button>`;
+ const cc=C.find(x=>x.f===S.f&&x.n.includes(m.id)&&(!x.v||x.v===V()));if(cc)h+=`<button class="lnk" data-pg="${cc.id}">개선 ${cc.id} · ${cc.t}</button>`;
+ return h+`</div>`;
+}
+let camT=0;
+function apply(anim){const a=!!anim&&!RM;world.classList.toggle('cam',a);world.style.transform=`translate(${T.x}px,${T.y}px) scale(${T.k})`;$('zv').textContent=Math.round(T.k*100)+'%'}
+const vh=()=>stage.clientHeight-16;
+function clampX(){const sw=stage.clientWidth,W=F().W*T.k;if(W+40<sw)return;T.x=Math.min(16,Math.max(sw-W-24,T.x))}
+function startView(anim=true){T.k=Math.max(.38,Math.min(1,vh()/F().H));T.x=12;T.y=(stage.clientHeight-F().H*T.k)/2;if(T.y<4)T.y=4;apply(anim)}
+function fitAll(anim=true){const sw=stage.clientWidth,Fl=F();T.k=Math.min(1,(sw-32)/Fl.W,vh()/Fl.H);T.x=(sw-Fl.W*T.k)/2;T.y=Math.max(4,(stage.clientHeight-Fl.H*T.k)/2);apply(anim)}
+function follow(ids){
+ const B=F().B,ns=ids.map(i=>B[i]).filter(nv);if(!ns.length)return;const sw=stage.clientWidth;
+ const x0=Math.min(...ns.map(m=>m.x-m.w/2))-40,x1=Math.max(...ns.map(m=>m.x+m.w/2))+40,avail=sw-32;
+ const kH=Math.min(1,vh()/F().H);if((x1-x0)*T.k>avail||T.k<kH*.8)T.k=Math.max(.32,Math.min(kH,avail/(x1-x0)));
+ T.x=16+(avail-(x1-x0)*T.k)/2-x0*T.k;clampX();T.y=Math.max(4,(stage.clientHeight-F().H*T.k)/2);apply(true);
+}
+function view(ids){
+ const B=F().B,ns=ids.map(i=>B[i]).filter(nv);if(!ns.length)return;const sw=stage.clientWidth;
+ const x0=Math.min(...ns.map(m=>m.x-m.w/2))-40,x1=Math.max(...ns.map(m=>m.x+m.w/2))+40,avail=sw-40;
+ T.k=Math.max(.3,Math.min(1,avail/(x1-x0),vh()/F().H));T.x=20+(avail-(x1-x0)*T.k)/2-x0*T.k;T.y=Math.max(4,(stage.clientHeight-F().H*T.k)/2);apply(true);
+}
+const snap=()=>hist.push(JSON.stringify({f:S.f,v:S.v,ch:S.ch,focus:S.focus}));
+function choose(d,b){if(CH()[d]===b)return;snap();const before=walk().n;CH()[d]=b;S.focus=null;S.sel=null;S.tab='path';
+ const P=update(true),fresh=[...P.n].filter(i=>!before.has(i)&&F().B[i].y!==AY);follow([d,...fresh,...(P.stop?[P.stop]:[])])}
+function setF(f){if(S.f===f)return;snap();S.f=f;S.sel=null;S.focus=null;build();update(false);startView(false)}
+function setV(v){if(V()===v)return;snap();S.v[S.f]=v;S.focus=null;S.sel=null;build();update(true);startView(true)}
+function focusC(id){id=+id;if(S.focus===id){S.focus=null;update(false);return}snap();const c=C.find(x=>x.id===id);
+ const moved=c.f!==S.f,vch=c.v&&S.v[c.f]!==c.v;S.f=c.f;if(c.v)S.v[c.f]=c.v;if(c.ch)Object.assign(S.ch[c.f],c.ch);S.focus=id;S.sel=null;S.tab='imp';
+ if(moved||vch)build();update(false);view(c.n)}
+function select(id){S.sel=S.sel===id?null:id;S.focus=null;S.tab='path';update(false);if(S.sel)view([id])}
+function act(a){
+ if(a==='zi'||a==='zo'){const k=Math.min(2,Math.max(.15,T.k*(a==='zi'?1.2:1/1.2))),px=stage.clientWidth/2,py=stage.clientHeight/2;T.x=px-(px-T.x)*k/T.k;T.y=py-(py-T.y)*k/T.k;T.k=k;apply(true)}
+ else if(a==='fit')fitAll();
+ else if(a==='back'){const h=hist.pop();if(!h)return;const o=JSON.parse(h),rb=o.f!==S.f||o.v[o.f]!==S.v[o.f];Object.assign(S,{f:o.f,v:o.v,ch:o.ch,focus:o.focus,sel:null});if(rb)build();const P=update(false);if(fc())view(fc().n);else follow([P.stop||P.last])}
+ else if(a==='home'){snap();S.ch[S.f]={};S.focus=null;S.sel=null;S.tab='path';update(false);startView(true)}
+ else if(a==='def'){snap();S.ch[S.f]={...F().DEF};S.focus=null;S.sel=null;S.tab='path';update(true);if((stage.clientWidth-32)/F().W<.3)startView(true);else fitAll(true)}
+ else if(a==='close'){S.sel=null;S.focus=null;update(false)}
+}
+function hit(el){
+ const ch=el.closest('[data-d]');if(ch){choose(ch.dataset.d,ch.dataset.b);return}
+ const bd=el.closest('[data-g]');if(bd){focusC(bd.dataset.g);return}
+ const nd=el.closest('[data-n]');if(nd){select(nd.dataset.n);return}
+ if(S.sel||S.focus){S.sel=null;S.focus=null;update(false)}
+}
+let dn=null;
+cv.addEventListener('pointerdown',e=>{if(e.button!==0)return;dn={x:e.clientX,y:e.clientY,tx:T.x,ty:T.y,el:e.target,mv:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(!dn.mv&&Math.hypot(dx,dy)>4){dn.mv=true;cv.classList.add('drag')}if(dn.mv){T.x=dn.tx+dx;T.y=dn.ty+dy;apply(false)}});
+cv.addEventListener('pointerup',()=>{if(!dn)return;const d=dn;dn=null;cv.classList.remove('drag');if(!d.mv)hit(d.el)});
+cv.addEventListener('pointercancel',()=>{dn=null;cv.classList.remove('drag')});
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();
+ if(e.ctrlKey||e.metaKey){const k=Math.min(2,Math.max(.15,T.k*Math.exp(-e.deltaY*.01))),px=e.clientX-r.left,py=e.clientY-r.top;T.x=px-(px-T.x)*k/T.k;T.y=py-(py-T.y)*k/T.k;T.k=k}
+ else{T.x-=e.shiftKey?e.deltaY:e.deltaX;T.y-=e.shiftKey?0:e.deltaY}apply(false)},{passive:false});
+cv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('[data-d],[data-g],[data-n]');if(t){e.preventDefault();hit(t)}}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cv.contains(b))return;
+ if(b.dataset.flow)setF(b.dataset.flow);else if(b.dataset.v)setV(b.dataset.v);else if(b.dataset.act)act(b.dataset.act);else if(b.dataset.tab){S.tab=b.dataset.tab;update(false)}
+ else if(b.dataset.pg)focusC(b.dataset.pg);else if(b.dataset.pd)choose(b.dataset.pd,b.dataset.pb);else if(b.dataset.pick)select(b.dataset.pick)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){S.sel=null;S.focus=null;update(false)}});
+new ResizeObserver(()=>{if(!dn)startView(false)}).observe(stage);
+window.__BD={S,FL,build,update,fitAll,act,setF,setV,startView};
+const PV=/[?&]preview=1/.test(location.search);
+if(PV){for(const sh of document.styleSheets){try{for(let i=sh.cssRules.length-1;i>=0;i--){const r=sh.cssRules[i];if(r.conditionText&&/max-width/.test(r.conditionText))sh.deleteRule(i)}}catch(e){}}
+ const fit=()=>{document.documentElement.style.zoom=innerWidth/1600};fit();addEventListener('resize',fit);
+ document.documentElement.style.height=document.body.style.height='900px';S.f='adopt';Object.assign(S.ch.adopt,{dlog:'Y',dreq:'Y'});S.sel='exam'}
+build();update(false);startView(false);
+}
+</script>
+</body>
+</html>

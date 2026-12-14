@@ -695,6 +695,8 @@
               '<div class="proto__acts"><button type="button" class="btn btn--sm" data-proto="' + esc(it.src) + '" data-title="' + esc(it.name) + '">체험하기 ▶</button><a class="btn btn--sm btn--line" href="' + esc(it.src) + '" target="_blank" rel="noopener">새 창에서 크게 ↗</a></div>' +
               (it.note ? '<p class="proto__note">' + esc(it.note) + '</p>' : '') + '</div></article>';
           }).join('') + '</div>' + note(b.note) + '</div>';
+        case 'embed': return '<div class="b">' + lab(b.title) + '<div class="embed"><button type="button" class="embed__shot" data-proto="' + esc(b.src) + '" data-title="' + esc(b.title) + '" aria-label="' + esc(b.title) + ' 직접 체험하기"><iframe loading="lazy" tabindex="-1" aria-hidden="true" src="' + esc(b.src) + '?preview=1" title="' + esc(b.alt || b.title) + ' 미리보기"></iframe><span class="proto__play">▶ 직접 체험하기</span></button></div>' +
+            '<div class="embed__acts"><button type="button" class="btn btn--sm" data-proto="' + esc(b.src) + '" data-title="' + esc(b.title) + '">전체 화면으로 보기 ▶</button><a class="btn btn--sm btn--line" href="' + esc(b.src) + '" target="_blank" rel="noopener">새 창에서 크게 ↗</a></div>' + note(b.note) + '</div>';
         case 'weblinks': return '<div class="b">' + lab(b.title) + '<div class="wlinks">' + b.items.map(function (it) {
             return '<article class="wlink"><a class="wlink__shot" href="' + esc(it.src) + '" target="_blank" rel="noopener" aria-label="' + esc(it.name) + ' 새 창으로 열기"><img loading="lazy" src="' + esc(it.img) + '" alt=""><span class="wlink__open">새 창으로 열기 ↗</span></a>' +
               '<div class="wlink__body"><small>' + esc(it.kicker) + '</small><h4>' + esc(it.name) + '</h4><p>' + esc(it.desc) + '</p>' +
