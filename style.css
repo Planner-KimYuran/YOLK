@@ -4335,3 +4335,13 @@ html body .gnb, html body .gnb.is-scrolled { box-shadow: none !important; border
 /* GNB 현재 페이지 표시 — 연한 노른자색 */
 .gnb__links > li > a[aria-current="true"], .gnb__links > li > a[aria-current="true"]:hover { background: #FFF1C2 !important; color: #171717 !important; }
 .gnb__links > li > a:hover { background: #FFF8E1 !important; }
+/* GNB 채워온 이력 하위 메뉴 — 박스 없이 글자만, 가운데 정렬 */
+@media (min-width: 981px) {
+  .gnb__sub { left: 50% !important; min-width: 0 !important; width: max-content; padding: 4px 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; text-align: center; }
+  .gnb__links .gnb__sub a { align-items: center !important; text-align: center; padding: 8px 12px !important; background: none !important; border-radius: 0 !important; }
+  .gnb__links .gnb__sub a:hover { background: none !important; }
+  .gnb__links .gnb__sub a b { transition: color .15s; }
+  .gnb__links .gnb__sub a:hover b { color: #171717; text-decoration: underline; text-decoration-color: #FFC93C; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .gnb__sub b { font-size: 15px; font-weight: 600; color: #333; }
+  .gnb__sub span { font-size: 12px; color: #8A8A8A; }
+}
