@@ -4074,6 +4074,9 @@ html.home-fit, html { scroll-snap-type: none !important; }
   #resume-doc .sd-t th:first-child, #resume-doc .sd-d { width: 100px; }
   #resume-doc .sd-blk { margin-top: 22px; }
 }
-@media (min-width: 1680px) { #experience:has(#resume-doc) > .wrap { max-width: none !important; } }
-@media (min-width: 1680px) { #experience:has(#resume-doc) > .wrap { padding-inline: clamp(48px, 5.2vw, 100px) !important; } #experience:has(#resume-doc) { padding-top: calc(var(--gnb-h, 82px) + 28px) !important; } }
+@media (min-width: 1680px) { #experience:has(#resume-doc) { padding-top: calc(var(--gnb-h, 82px) + 28px) !important; } }
 @media (min-width: 1680px) { #experience:has(#resume-doc) { padding-top: 24px !important; } }
+
+/* 12. 14. — 사이트 좌우 여백 통일: AI 활용법 과정 재현 장면을 본문 폭 전체로 */
+#ai-process .vx-demo { max-width: none; }
+#ai-process .vx-win__body { height: clamp(440px, 33vw, 600px); }
