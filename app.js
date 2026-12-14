@@ -677,6 +677,16 @@
               '<div class="wdoc__acts"><a class="btn btn--sm" href="' + esc(it.href) + '" target="_blank" rel="noopener">웹 문서로 읽기 ↗</a>' +
               '<a class="btn btn--sm btn--line" href="' + esc(it.pdf) + '" download>PDF 받기</a></div></article>';
           }).join('') + '</div>' + note(b.note) + '</div>';
+        case 'abwire':
+          var aset = gallery.push([{ src: b.asis.src, cap: b.title + ' — AS-IS' }, { src: b.tobe.src, cap: b.title + ' — TO-BE' }]) - 1;
+          var pins = function (ps, cls) { return (ps || []).map(function (p) { return '<i class="abw__pin ' + cls + '" style="left:' + p[0] + '%;top:' + p[1] + '%">' + esc(p[2]) + '</i>'; }).join(''); };
+          var shot = function (sd, gi, cls, tag) { return '<figure class="abw__ph abw__ph--' + cls + '"><figcaption class="abw__tag">' + tag + '</figcaption><button type="button" class="g-open abw__img" data-g="' + aset + ':' + gi + '" aria-label="' + esc(b.title) + ' ' + tag + ' 크게 보기"><img loading="lazy" src="' + esc(sd.src) + '" alt="' + esc(b.title) + ' ' + tag + ' 화면">' + pins(sd.pins, 'abw__pin--' + cls) + '</button></figure>'; };
+          var notes = function (sd, cls, tag) { return '<div class="abw__col abw__col--' + cls + '"><small>' + tag + '</small><ol>' + sd.notes.map(function (n) { return '<li><i class="abw__pin abw__pin--' + cls + '">' + esc(n[0]) + '</i><div><b>' + esc(n[1]) + '</b><p>' + esc(n[2]) + '</p></div></li>'; }).join('') + '</ol></div>'; };
+          return '<div class="b abw">' + lab(b.title) + (b.head ? '<p class="abw__h">' + bold(b.head) + '</p>' : '') +
+            '<div class="abw__stage">' + shot(b.asis, 0, 'asis', 'AS-IS') + '<span class="abw__arr" aria-hidden="true">→</span>' + shot(b.tobe, 1, 'tobe', 'TO-BE') + '</div>' +
+            '<div class="abw__notes">' + notes(b.asis, 'asis', 'AS-IS · 문제') + notes(b.tobe, 'tobe', 'TO-BE · 개선') + '</div></div>';
+        case 'wideimg': var wset = gallery.push([{ src: b.src, cap: b.cap }]) - 1;
+          return '<div class="b">' + lab(b.title) + '<figure class="wimg' + (b.dark ? ' wimg--dark' : '') + '"><button type="button" class="g-open" data-g="' + wset + ':0" aria-label="' + esc(b.cap) + ' 크게 보기"><img loading="lazy" src="' + esc(b.src) + '" alt="' + esc(b.cap) + '"></button><figcaption>' + esc(b.cap) + '</figcaption></figure></div>';
         case 'learned': return '<div class="b learned"><small>LEARNED</small><p>' + esc(b.text) + '</p></div>';
         case 'video': return '<div class="b">' + lab(b.title) + '<figure class="vid"><video controls playsinline preload="none" poster="' + esc(b.poster) + '"><source src="' + esc(b.src) + '" type="video/mp4"></video>' + (b.cap ? '<figcaption>' + esc(b.cap) + '</figcaption>' : '') + '</figure></div>';
         case 'proto': return '<div class="b">' + lab(b.title) + '<div class="protos">' + b.items.map(function (it) {
