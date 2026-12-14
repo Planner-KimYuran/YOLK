@@ -713,7 +713,7 @@
     var mxP = function (t) { return '<p>' + esc(t) + '</p>'; };
     function mxFold(rest) {
       if (!rest) return '';
-      return '<div class="mx-fold" hidden>' + rest + '</div><button type="button" class="mx-more" aria-expanded="false">Read more</button>';
+      return '<div class="mx-fold">' + rest + '</div>';
     }
     function mxSec(label, h3, paras, extra, id) {
       paras = (paras || []).filter(Boolean);
