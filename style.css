@@ -3996,3 +3996,42 @@ html.home-fit, html { scroll-snap-type: none !important; }
 .wlink__btn { margin-top: 4px; }
 .wlink__note { font-size: 14px !important; color: #999 !important; }
 @media (max-width: 760px) { .wlinks { grid-template-columns: minmax(0, 1fr); } }
+
+/* 12. 14. — 웹 이력서 · 자기소개서 글자 1px 더 축소 (v62 블록을 다시 1px 작게) */
+.sd-doc { font-size: 16.5px; }
+.sd-pdf { font-size: 14px; }
+.sd-nm { font-size: 28px; }
+.sd-nm span { font-size: 16px; }
+.sd-sl { font-size: 16px; }
+.sd-pf td { font-size: 16.5px; }
+.sd-pf td:first-child { font-size: 15px; }
+.sd-h { font-size: 21px; }
+.sd-t th { font-size: 14px; }
+.sd-d { font-size: 15px; }
+.sd-s { font-size: 15px; }
+.sd-c em { font-size: 12px; }
+.sd-nm2 { font-size: 22px; }
+.sd-rl { font-size: 14px; }
+.sd-sl2 { font-size: 14px; }
+.sd-ct li { font-size: 14px; }
+.sd-ct span { font-size: 12px; }
+.sd-en { font-size: 12.5px !important; }
+.sd-lb { font-size: 14px; }
+.sd-ti { font-size: 21px; }
+@media (max-width: 760px) { .sd-doc { font-size: 16px; } }
+@media (max-width: 760px) { .sd-d { font-size: 14px; } }
+@media (max-width: 760px) { .sd-pf td { font-size: 12px; } }
+@media (max-width: 760px) { .sd-pf td:first-child { font-size: 10px; } }
+.sd-cl .sd-nm2 { font-size: 28px; }
+.sd-cl .sd-rl { font-size: 16px; }
+.sd-cl .sd-sl2 { font-size: 16px; }
+.sd-cl .sd-ct li { font-size: 16.5px; }
+.sd-cl .sd-ct span { font-size: 15px; }
+
+/* 이력서 수상 · 선정 — 프로젝트로 이동하는 화살표 (행 전체 클릭) */
+.sd-t tr.sd-link td.sd-c { position: relative; padding-right: 48px; }
+.sd-go { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; color: #B5B5B5; text-decoration: none; }
+.sd-go span { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; transition: background .15s, color .15s, transform .15s; }
+.sd-t tr.sd-link:hover td { background: #FAFAF9; }
+.sd-t tr.sd-link:hover .sd-go span, .sd-go:focus-visible span { background: #333; color: #fff; transform: translateX(2px); }
+@media print { .sd-go { display: none; } .sd-t tr.sd-link td.sd-c { padding-right: 0; } }
