@@ -4306,3 +4306,17 @@ html body .gnb, html body .gnb.is-scrolled { box-shadow: none !important; border
 #grid.grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 64px 32px !important; }
 @media (max-width: 980px) { #grid.grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 48px 20px !important; } }
 @media (max-width: 600px) { #grid.grid { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* 12. 14. — 메인 오른쪽: 프라이팬 계란 뒤집기 인터랙션 */
+.hx-pan { position: absolute; z-index: 2; top: 50%; right: max(24px, calc((100vw - 1520px) / 2)); width: min(44vw, 780px); height: min(72vh, 700px); transform: translateY(-48%); }
+.hx-pan__cv { display: block; width: 100%; height: 100%; touch-action: none; outline: none; -webkit-user-select: none; user-select: none; }
+.hx-pan__cv.is-grab { cursor: grabbing !important; }
+.hx-pan__cv:focus-visible { outline: 2px solid #222; outline-offset: 6px; border-radius: 12px; }
+.hx-pan__hint { position: absolute; left: 38%; bottom: 4%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; color: #8A8A8A; pointer-events: none; transition: opacity .4s; }
+.hx-pan__hint::before { content: ""; width: 1px; height: 22px; background: linear-gradient(#bbb, transparent); animation: hxPanHint 1.6s ease-in-out infinite; }
+@keyframes hxPanHint { 0%, 100% { transform: translateY(-4px); opacity: .4; } 50% { transform: translateY(4px); opacity: 1; } }
+.hx-pan.is-used .hx-pan__hint { opacity: 0; }
+@media (max-width: 1099px) {
+  .hx { flex-direction: column; justify-content: center; }
+  .hx-pan { position: relative; top: auto; right: auto; transform: none; width: min(100%, 520px); height: 340px; margin: 8px auto 64px; }
+}
