@@ -262,7 +262,7 @@
     var lab = doc.label || type;
     var attrs = ' data-pdf="' + esc(shortName(p) + ' · ' + lab) + '"' + (doc.file ? ' data-file="' + esc(doc.file) + '"' : '');
     if (doc.file && doc.pages) {
-      var list = [], st = doc.pages.start || 1; for (var i = st; i < st + doc.pages.count; i++) list.push(doc.pages.prefix + ('00' + i).slice(-3) + '.jpg');
+      var list = [], st = doc.pages.start || 1; for (var i = st; i < st + doc.pages.count; i++) if ((doc.pages.skip || []).indexOf(i) < 0) list.push(doc.pages.prefix + ('00' + i).slice(-3) + '.jpg');
       attrs += ' data-dl="' + esc(doc.dl || doc.file) + '" data-pages="' + esc(list.join(',')) + '"';
     }
     return '<button type="button" class="' + cls + '"' + attrs + '>' + esc(lab) + ' 보기 ↗</button>' +

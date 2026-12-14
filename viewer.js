@@ -26,7 +26,7 @@
   /* ---------- 문서(쪽 이미지) ---------- */
   var docs = (P.docs || []).filter(function (d) { return d.pages && d.pages.prefix && d.pages.count; }).map(function (d) {
     var slug = d.pages.prefix.replace(/^img\//, '').replace(/-p-$/, ''), st = d.pages.start || 1, list = [];
-    for (var i = st; i < st + d.pages.count; i++) list.push({ big: d.pages.prefix + pad(i) + '.jpg', small: 'img/strip/' + slug + '-' + pad(i) + '.jpg' });
+    for (var i = st; i < st + d.pages.count; i++) if ((d.pages.skip || []).indexOf(i) < 0) list.push({ big: d.pages.prefix + pad(i) + '.jpg', small: 'img/strip/' + slug + '-' + pad(i) + '.jpg' });
     return { name: d.label && d.label !== d.type ? d.label : d.type, file: d.file, pages: list };
   });
   if (!docs.length) return;

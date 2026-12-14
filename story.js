@@ -1549,3 +1549,17 @@
   if (W.chapters) W.chapters.forEach(function (c) { if (c.name === '개선안 설계' && c.scenes.indexOf('wire') < 0) c.scenes.push('wire'); });
   W.deliverable = '보고서 2종(16p · 15p) · 화면설계서 2종 · 와이어프레임 · 페이퍼 · 디지털 프로토타입';
 })();
+
+/* 12. 14. 위버스 보고서 2종 — 목차(2쪽) 삭제 (PDF · 웹 뷰어 · 슬라이드 모두) */
+(function () {
+  var W = window.YOLK && window.YOLK.projects && window.YOLK.projects['07']; if (!W) return;
+  (W.docs || []).forEach(function (d) { if (d.type === '보고서' && d.pages) d.pages.skip = [2]; });
+  W.deliverable = W.deliverable.replace('16p · 15p', '15p · 14p');
+  var sl = (W.story || []).filter(function (s) { return s.id === 'slides'; })[0];
+  if (sl) {
+    sl.lead = '보고서 15장 (크게 보기는 보고서 보기에서)';
+    var g = sl.blocks[0], items = g.items.filter(function (it) { return !/wv-p-002\.jpg$/.test(it.src); });
+    items.forEach(function (it, i) { it.cap = (i < 9 ? '0' : '') + (i + 1) + ' / ' + items.length; });
+    g.items = items;
+  }
+})();
