@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&display=swap">
 <script>try{localStorage.removeItem("yolk-theme");if(localStorage.getItem("yolk-accent")==="on")document.documentElement.setAttribute("data-accent","yolk");}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=201">
+<link rel="stylesheet" href="style.css?v=207">
 </head>
 <body data-page="ai">
 <a class="skip" href="#main">본문 바로가기</a>
@@ -47,7 +47,7 @@
         <dl class="ax-stack">
           <div><dt class="en">TOOL</dt><dd>Claude Code</dd></div>
           <div><dt class="en">PLAN</dt><dd>Claude Pro</dd></div>
-          <div><dt class="en">MODEL</dt><dd>Fable · Opus</dd></div>
+          <div><dt class="en">MODEL</dt><dd>Opus</dd></div>
         </dl>
         <p class="ax-hero__cta"><a class="ax-btn ax-btn--line" href="#" data-yolkbot><i class="dot" aria-hidden="true"></i>노른자 봇에게 물어보기</a></p>
       </div>
@@ -201,9 +201,8 @@
   <section class="sx" id="ai-token" aria-labelledby="ai-tk-t">
     <div class="wrap">
       <div class="sh"><p class="pill">모델 · 토큰</p><h2 class="sh__title en" id="ai-tk-t">Model &amp; Token</h2><p class="sh__sub">일의 크기에 맞는 모델을 고르고, 필요한 곳에만 씁니다.</p></div>
-      <div class="ax-model">
-        <article class="ax-mcard"><p class="en">FABLE</p><h3>크고 긴 일</h3><p>긴 자료를 한 번에 읽고 구조화, 구조 설계와 큰 구현</p></article>
-        <article class="ax-mcard"><p class="en">OPUS</p><h3>짧고 잦은 일</h3><p>짧은 정리, 문구 · 간격 같은 작은 수정, 체크리스트 대조</p></article>
+      <div class="ax-model ax-model--one">
+        <article class="ax-mcard"><p class="en">OPUS</p><h3>크고 작은 일 모두</h3><p>긴 자료 구조화 · 구조 설계부터 짧은 정리, 문구 · 간격 같은 작은 수정, 체크리스트 대조까지</p></article>
         <ol class="ax-rules">
           <li><span class="en">01</span><div><h3>작게 쪼개기</h3><p>한 번에 하나의 화면, 하나의 변경. 긴 요청은 번호를 붙여 순서대로.</p></div></li>
           <li><span class="en">02</span><div><h3>다시 쓰지 않기</h3><p>전체 재작성 대신 바뀐 부분만. 결과물은 파일로 받습니다.</p></div></li>
@@ -288,7 +287,7 @@
 <script src="data.js?v=194"></script>
 <script src="story.js?v=198"></script>
 <script src="app.js?v=199"></script>
-<script src="yolkbot.js?v=194"></script>
+<script src="yolkbot.js?v=195"></script>
 <script src="vibe-demo.js?v=194"></script>
 </body>
 </html>

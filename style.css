@@ -4035,3 +4035,45 @@ html.home-fit, html { scroll-snap-type: none !important; }
 .sd-t tr.sd-link:hover td { background: #FAFAF9; }
 .sd-t tr.sd-link:hover .sd-go span, .sd-go:focus-visible span { background: #333; color: #fff; transform: translateX(2px); }
 @media print { .sd-go { display: none; } .sd-t tr.sd-link td.sd-c { padding-right: 0; } }
+
+/* 12. 14. — 웹 이력서 3단 배치: 1920×1080 한 화면에 전체가 보이게
+   좁은 화면에서는 단을 풀고(display: contents) 원래 순서(order)로 한 줄 배치 */
+.sd-cols { display: flex; flex-direction: column; }
+.sd-col { display: contents; }
+.sd-o0 { order: 0; } .sd-o1 { order: 1; } .sd-o2 { order: 2; } .sd-o3 { order: 3; } .sd-o4 { order: 4; } .sd-o5 { order: 5; } .sd-o6 { order: 6; }
+@media (min-width: 1680px) {
+  .sd-wrap:has(#resume-doc) { max-width: 1760px; }
+  .sd-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.1fr); gap: 0 clamp(36px, 3vw, 64px); align-items: start; }
+  .sd-col { display: block; min-width: 0; }
+  #resume-doc .sd-top { flex-direction: row; align-items: center !important; gap: 22px; padding-bottom: 0; }
+  #resume-doc .sd-ph { width: 120px; height: auto; flex: none; order: -1; }
+  #resume-doc .sd-id { min-width: 0; }
+  #resume-doc .sd-sl { margin-top: 2px; }
+  #resume-doc .sd-pf { margin-top: 10px; }
+  #resume-doc .sd-pf td { padding: 1px 0; white-space: normal; }
+  #resume-doc .sd-pf td:first-child { width: 64px; }
+  #resume-doc .sd-blk { margin-top: 26px; }
+  #resume-doc .sd-col > .sd-blk:first-child { margin-top: 0; }
+  #resume-doc .sd-h { margin-bottom: 2px; }
+  #resume-doc .sd-t th { padding: 4px 0 6px; }
+  #resume-doc .sd-t th:first-child, #resume-doc .sd-d { width: 108px; }
+  #resume-doc .sd-t td { padding: 8px 0; line-height: 1.5; }
+  #resume-doc .sd-d { white-space: normal; padding-right: 12px; }
+  #resume-doc .sd-s { display: block; }
+  #resume-doc .sd-t tr.sd-link td.sd-c { padding-right: 36px; }
+}
+/* AI 활용법 — 모델 카드 Opus 1장 (Fable 삭제, 12. 14.) */
+.ax-model--one { grid-template-columns: 1fr 1.6fr; }
+@media (max-width: 1100px) { .ax-model--one { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .ax-model--one { grid-template-columns: 1fr; } }
+@media (min-width: 1680px) {
+  #experience:has(#resume-doc) > .wrap.sd-wrap { max-width: 1720px; }
+  #resume-doc .sd-t td { padding: 6px 0; line-height: 1.45; }
+  #resume-doc .sd-s { display: inline; }
+  #resume-doc .sd-s--br { display: block; }
+  #resume-doc .sd-t th:first-child, #resume-doc .sd-d { width: 100px; }
+  #resume-doc .sd-blk { margin-top: 22px; }
+}
+@media (min-width: 1680px) { #experience:has(#resume-doc) > .wrap { max-width: none !important; } }
+@media (min-width: 1680px) { #experience:has(#resume-doc) > .wrap { padding-inline: clamp(48px, 5.2vw, 100px) !important; } #experience:has(#resume-doc) { padding-top: calc(var(--gnb-h, 82px) + 28px) !important; } }
+@media (min-width: 1680px) { #experience:has(#resume-doc) { padding-top: 24px !important; } }
