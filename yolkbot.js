@@ -330,7 +330,10 @@
     '</section>';
   document.body.appendChild(root);
 
-  var launch = root.querySelector('.yb-launch'), panel = root.querySelector('.yb-panel'),
+  /* 12. 14. — GNB 오른쪽 위 자리(.gnb__bot)가 있으면 실행 버튼을 그 안으로 옮김 */
+  var gnbSlot = document.querySelector('.gnb__bot');
+  if (gnbSlot) { gnbSlot.appendChild(root.querySelector('.yb-launch')); document.documentElement.classList.add('yb-in-gnb'); }
+  var launch = document.querySelector('.yb-launch'), panel = root.querySelector('.yb-panel'),
       log = root.querySelector('.yb-log'), chips = root.querySelector('.yb-chips'),
       form = root.querySelector('.yb-form'), input = root.querySelector('.yb-input');
   var started = false, busy = false;
@@ -408,11 +411,11 @@
   }
 
   function open() {
-    panel.hidden = false; root.classList.add('is-open'); launch.setAttribute('aria-expanded', 'true'); dock(true);
+    panel.hidden = false; root.classList.add('is-open'); launch.classList.add('is-open'); launch.setAttribute('aria-expanded', 'true'); dock(true);
     if (!started) { started = true; addBot(byId.hi.a, function () { showChips(START); }); }
     setTimeout(function () { if (window.matchMedia('(min-width: 641px)').matches) input.focus(); }, 60);
   }
-  function close() { panel.hidden = true; root.classList.remove('is-open'); launch.setAttribute('aria-expanded', 'false'); dock(false); launch.focus(); }
+  function close() { panel.hidden = true; root.classList.remove('is-open'); launch.classList.remove('is-open'); launch.setAttribute('aria-expanded', 'false'); dock(false); launch.focus(); }
   /* 데스크톱에서는 창이 내용을 덮지 않도록, 페이지를 창 폭만큼 왼쪽으로 비켜 줌 */
   var dro = null;
   function dock(on) {
@@ -437,8 +440,8 @@
 
   try {
     if (!sessionStorage.getItem('yolkbot-tip')) {
-      setTimeout(function () { root.classList.add('tip-on'); }, 2600);
-      setTimeout(function () { root.classList.remove('tip-on'); try { sessionStorage.setItem('yolkbot-tip', '1'); } catch (e) {} }, 8600);
+      setTimeout(function () { root.classList.add('tip-on'); launch.classList.add('tip-on'); }, 2600);
+      setTimeout(function () { root.classList.remove('tip-on'); launch.classList.remove('tip-on'); try { sessionStorage.setItem('yolkbot-tip', '1'); } catch (e) {} }, 8600);
     }
   } catch (e) {}
   window.__yolkbotMatch = match; window.__yolkbotFit = function (q) { return isFit(q) ? fitAnswer(q) : null; }; window.__yolkbotMulti = multi;

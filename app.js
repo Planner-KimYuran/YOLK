@@ -92,6 +92,7 @@
     if (save) { try { localStorage.setItem('yolk-accent', on ? 'on' : 'off'); } catch (e) {} }
   }
   setYolk(document.documentElement.getAttribute('data-accent') === 'yolk', false);
+  if (!egg) setYolk(false, true); /* 12. 14. 토글 삭제 — 남아 있던 켜짐 상태 해제 */
   if (egg) egg.addEventListener('click', function () { var on = document.documentElement.getAttribute('data-accent') !== 'yolk'; setYolk(on, true); document.dispatchEvent(new CustomEvent(on ? 'yolk:tour' : 'yolk:tour-off')); });
 
   /* 모바일 메뉴 (햄버거) */
