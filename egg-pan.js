@@ -26,7 +26,7 @@
     W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    S = Math.min(W * 0.3, H * 0.34, 230);
+    S = Math.min(W * 0.3, H * 0.34, 230) * 0.88;
   }
   function geo() {
     var cx = Math.min(W * 0.42, W - S * 2.15), cy = H * 0.64;
