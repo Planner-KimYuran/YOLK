@@ -4332,3 +4332,6 @@ html body .gnb, html body .gnb.is-scrolled { box-shadow: none !important; border
 .ft-visits__card dt { font-size: 14px; color: #626262; }
 .ft-visits__card dd { font-size: 14px; font-weight: 700; color: #171717; font-variant-numeric: tabular-nums; }
 .ft-visits__me { margin: 4px 0 10px; font-size: 11px; color: #A3A3A3; }
+/* GNB 현재 페이지 표시 — 연한 노른자색 */
+.gnb__links > li > a[aria-current="true"], .gnb__links > li > a[aria-current="true"]:hover { background: #FFF1C2 !important; color: #171717 !important; }
+.gnb__links > li > a:hover { background: #FFF8E1 !important; }
