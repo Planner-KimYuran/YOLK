@@ -1469,3 +1469,16 @@
 
 /* HAELON 상세 — 상단 대표 이미지(공항 전경) 삭제 (12. 14.) */
 (function () { var H = window.YOLK && window.YOLK.projects['01']; if (H) H.cover = null; })();
+
+/* 12. 14. — HAELON: A4 서비스 브리프 삭제, 16:9 기획서(19쪽)를 첫 문서로
+             포트폴리오: 기획서를 최종 결과보고서(130쪽)로 교체 · 화면설계서 v2.0은 그 안의 17–119쪽 */
+(function () {
+  var P = window.YOLK && window.YOLK.projects; if (!P) return;
+  var d = function (type, label, file, prefix, start, count) { return { type: type, label: label, file: file, pages: { prefix: 'img/' + prefix + '-p-', start: start, count: count } }; };
+  if (P['01']) P['01'].docs = [d('기획서', '서비스 기획서', 'haelon-presentation.pdf', 'hl', 1, 19)].concat(P['01'].docs.filter(function (x) { return x.type === '화면설계서'; }));
+  if (P['10']) {
+    P['10'].docs = [d('기획서', '포트폴리오 기획서', 'portfolio-report.pdf', 'pr', 1, 130), d('화면설계서', '웹사이트 화면설계서 v2.0', 'portfolio-report-screen-spec.pdf', 'pr', 17, 103)];
+    P['10'].deliverable = '최종 결과보고서 130쪽 · 화면설계서 v2.0(데스크톱 67 · 모바일 25화면) · 웹사이트';
+    if (P['10'].brief) P['10'].brief.head = '나를 하나의 서비스처럼 기획해, 화면설계서 v2.0의 화면 92개로 지금의 사이트를 만들었습니다.';
+  }
+})();

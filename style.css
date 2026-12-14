@@ -4180,3 +4180,7 @@ body.pv-page main, body.pv-page #detail { padding: 0 !important; margin: 0 !impo
   .pv-text { padding: 56px 20px 96px; }
   .pv-lead { font-size: 21px; } .pv-pao { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
+/* AI 활용법 — 과정 단계 카드 아래 선이 .ax li 규칙에 지워지던 문제 */
+.ax .vx-stage li { border-bottom: 1px solid #ECECEC !important; }
+.ax .vx-stage li.done { border-bottom-color: #D6D6D6 !important; }
+.ax .vx-stage li.on { border-bottom-color: #333 !important; }
