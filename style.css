@@ -4352,3 +4352,10 @@ html body .gnb, html body .gnb.is-scrolled { box-shadow: none !important; border
   .gnb__sub b { font-size: 15px !important; font-weight: 500 !important; color: #8A8A8A !important; }
   .gnb__links .gnb__sub a:hover b { color: #333 !important; }
 }
+/* 12. 14. — AI 레드팀 페이지 */
+.ax-hero__cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.ax-btn:not(.ax-btn--line) { background: #333; color: #fff; }
+.ax-btn:not(.ax-btn--line):hover { background: #171717; }
+.ax-no__lim { margin-top: 32px; }
+.ax-no__lim-list li::before { background: rgba(255,255,255,.4) !important; }
+.ax-no__lim-list li { color: rgba(255,255,255,.82); }
