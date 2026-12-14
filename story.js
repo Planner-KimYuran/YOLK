@@ -1459,6 +1459,7 @@
     lead: '전시 웹사이트와 통합 관제 키오스크를 새 창에서 크게 열어 볼 수 있다',
     blocks: [{ t: 'weblinks', items: [
       { name: 'HAELON 전시 웹사이트', kicker: 'WEB 01 · EXHIBITION', src: 'haelon-exhibition.html', img: 'img/hl-web-exhibition.jpg', desc: '졸업 전시용 웹사이트 — Planning · Service · Design · Device 순서로 HAELON을 소개합니다.', note: '용량이 커서 처음 열 때 몇 초 걸릴 수 있어요.' },
+      { name: '기획 발표 웹사이트', kicker: 'WEB 00 · PLANNING PRESENTATION', src: 'https://claude.ai/artifact/PyGbb52nVCjLn3sa8qmJ1z', img: 'img/hl-web-exhibition.jpg', desc: 'HAELON 기획 내용을 발표용으로 정리한 웹사이트입니다.' },
       { name: '통합 관제 키오스크 V9.7', kicker: 'WEB 02 · ICN INTEGRATED CONTROL KIOSK', src: 'haelon-icn-kiosk.html', img: 'img/hl-proto-kiosk.jpg?v=2', desc: '인천공항 3D 맵 위에서 상황판 · 운영 현황 · 통신 · CCTV · 통합 대응을 오가며 관제 흐름을 체험하는 최신 버전입니다.', note: '3D 데이터가 커서(약 180MB) 처음 여는 데 시간이 걸려요. 컴퓨터 브라우저를 권장해요.' }
     ] }] };
   var i = H.story.findIndex(function (s) { return s.id === 'prototype'; });
