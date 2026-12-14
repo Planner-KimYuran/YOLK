@@ -4210,3 +4210,9 @@ body.pv-page main, body.pv-page #detail { padding: 0 !important; margin: 0 !impo
 }
 .gnb__bot { --yb-y1: #FFE9A6; --yb-y2: #FFC93C; --yb-y3: #F5A300; }
 html body .gnb, html body .gnb.is-scrolled { box-shadow: none !important; border-bottom: 0 !important; background: transparent !important; }
+/* 12. 14. — 노른자 봇을 메뉴 오른쪽으로 · 상세 왼쪽 칩은 박스 없이 텍스트만 */
+.gnb__bot { order: 2; }
+.gnb__burger { order: 3; }
+.yb-in-gnb .gnb__bot .yb-tip { left: auto !important; right: 0 !important; }
+.pv-chips { flex-direction: column; gap: 4px; }
+.pv-chips li { padding: 0; border-radius: 0; background: none; font-size: 13px; font-weight: 400; line-height: 1.55; color: #626262; }
