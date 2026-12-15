@@ -312,7 +312,7 @@
   root.className = 'yb';
   root.innerHTML =
     '<button type="button" class="yb-launch" aria-label="노른자 봇 열기 — 김유란에 대해 물어보기" aria-expanded="false" aria-controls="yb-panel">' +
-      '<span class="yb-egg">' + yolk + '</span><span class="yb-tip">김유란이 궁금하다면?</span></button>' +
+      '<span class="yb-egg">' + yolk + '</span><span class="yb-tip"></span></button>' +
     '<section class="yb-panel" id="yb-panel" role="dialog" aria-label="노른자 봇" hidden>' +
       '<div class="yb-rz yb-rz--l" data-rz="l" aria-hidden="true"></div><div class="yb-rz yb-rz--t" data-rz="t" aria-hidden="true"></div><div class="yb-rz yb-rz--tl" data-rz="tl" aria-hidden="true"></div>' +
       '<header class="yb-head"><span class="yb-egg yb-egg--sm">' + yolk + '</span>' +
@@ -418,7 +418,6 @@
       projectTrigger = detail.querySelector('.pv-botfab');
       if (!projectTrigger) return;
       pending.disconnect();
-      launch.querySelector('.yb-tip').textContent = '프로젝트 설명 듣기';
       new MutationObserver(syncLauncher).observe(projectTrigger, { attributes: true, attributeFilter: ['aria-expanded'] });
       syncLauncher();
     }
@@ -533,11 +532,53 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) close(); });
   document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-yolkbot]'); if (!t) return; e.preventDefault(); open(); });
 
-  try {
-    if (!sessionStorage.getItem('yolkbot-tip')) {
-      setTimeout(function () { root.classList.add('tip-on'); launch.classList.add('tip-on'); }, 2600);
-      setTimeout(function () { root.classList.remove('tip-on'); launch.classList.remove('tip-on'); try { sessionStorage.setItem('yolkbot-tip', '1'); } catch (e) {} }, 8600);
-    }
-  } catch (e) {}
+  // 한 탭에서 인사 일곱 개와 현재 페이지 안내를 한 번씩 섞어 보여준다.
+  function pickTip() {
+    const hints = {
+      home: '‘이력서 보기’를 눌러보세요!',
+      works: '‘화면설계서’를 눌러보세요!',
+      detail: projectTrigger ? '저를 눌러 설명을 들어보세요!' : '‘프로젝트’를 눌러보세요!',
+      ai: '‘그냥 묻기’를 눌러보세요!',
+      resume: '‘이력서 PDF’를 눌러보세요!',
+      cover: '‘자기소개서 PDF’를 눌러보세요!'
+    };
+    const tips = [
+      '저를 톡 건드려보세요.',
+      '궁금한 건 제게 맡겨요.',
+      '저, 생각보다 아는 게 많아요.',
+      '안녕하세요, 노른자입니다.',
+      '오늘도 열심히 굴러가는 중',
+      '핵심만 쏙 알려드릴게요.',
+      '작은 노른자의 큰 이야기',
+      hints[document.body.dataset.page] || '저를 눌러보세요!'
+    ];
+    const key = 'yolkbot-tip-order-v1';
+    let seen = [];
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key));
+      if (Array.isArray(saved)) seen = saved;
+    } catch (e) {}
+    const last = seen[seen.length - 1];
+    if (seen.length >= tips.length) seen = [];
+    const choices = tips.map((_, i) => i).filter(i => i !== last && !seen.includes(i));
+    const next = choices[Math.floor(Math.random() * choices.length)];
+    try { sessionStorage.setItem(key, JSON.stringify(seen.concat(next))); } catch (e) {}
+    return tips[next];
+  }
+
+  launch.querySelector('.yb-tip').textContent = pickTip();
+  function showTip() {
+    root.classList.add('tip-on');
+    launch.classList.add('tip-on');
+    setTimeout(function () {
+      root.classList.remove('tip-on');
+      launch.classList.remove('tip-on');
+    }, 6000);
+  }
+  if (document.getElementById('loader')) {
+    document.addEventListener('yolk:ready', showTip, { once: true });
+  } else {
+    setTimeout(showTip, 1000);
+  }
   window.__yolkbotMatch = match; window.__yolkbotFit = function (q) { return isFit(q) ? fitAnswer(q) : null; }; window.__yolkbotMulti = multi;
 })();
