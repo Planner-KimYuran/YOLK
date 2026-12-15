@@ -19,7 +19,7 @@
 <style>
 body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;padding-inline:clamp(20px,2.5vw,48px)!important;position:relative;top:12px}
 #home.hx{padding-block:calc(var(--gnb-h) + 36px) 42px}
-#home .hx__inner{position:relative}
+#home .wrap.hx__inner{position:relative;max-width:none!important;padding-inline:clamp(20px,2.5vw,48px)!important;min-width:0}
 #home .tour-dot{position:absolute;right:12%;top:85px;width:52px;height:52px;display:grid;place-items:center;border:0;background:none;cursor:pointer}
 .tour-dot:before{content:'';width:18px;height:18px;border-radius:50%;background:#ffca22;opacity:0;transition:opacity .24s}
 .tour-dot:is(:hover,:focus-visible):before{opacity:1}
@@ -31,8 +31,8 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
 .featured-work img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
 .featured-work a:is(:hover,:focus-visible) img{transform:scale(1.04)}
 .featured-work strong,.featured-work span{display:block;word-break:keep-all;line-height:1.4;letter-spacing:-.025em}
-.featured-work strong{margin-top:12px;font-size:17px;font-weight:600}
-.featured-work span{font-size:14px;margin-top:4px;color:#666}
+.featured-work strong{margin-top:clamp(12px,1vw,20px);font-size:clamp(18px,1.45vw,28px);font-weight:600}
+.featured-work span{font-size:clamp(15px,1.05vw,20px);margin-top:6px;color:#666}
 .work-controls{display:flex;justify-content:flex-end;gap:6px;margin:clamp(16px,4vh,48px) 0 10px}
 .work-controls button{width:34px;height:34px;border:1px solid #ddd;border-radius:50%;background:white;color:#222;cursor:pointer;display:grid;place-items:center;font-size:16px}
 .work-controls button:hover{background:#eee}
@@ -177,7 +177,7 @@ tourDot.onpointerleave=()=>clearTimeout(hold);
  let dt=Math.min(50,t-last);last=t;
  if(!paused&&!over&&!touch&&t>until&&!row.matches(':focus-within')&&row.getBoundingClientRect().bottom>0){
  if(Math.abs(row.scrollLeft-x)>0.6)x=row.scrollLeft;
- x=(x+dt*.029)%width();row.scrollLeft=x
+ x=(x+dt*.0145)%width();row.scrollLeft=x
  }else x=row.scrollLeft;
  requestAnimationFrame(tick)
  }
