@@ -45,7 +45,7 @@
     (s.blocks || []).forEach(function (b) {
       if (b.t === 'weblinks') b.items.forEach(function (it) { addLink(it.name.replace(/^HAELON\s+/, ''), it.src); });
       if (b.t === 'proto') b.items.forEach(function (it) { if (weblinkNames.indexOf(it.name) < 0) addLink(it.name, it.src); });
-      if (b.t === 'embed') flows.push({ src: b.src, title: b.title || '사용자 플로우' });
+      if (b.t === 'embed') flows.push({ src: b.src, title: b.title || '사용자 플로우', description: b.src === 'arc-flow.html' ? '6개 플로우 · 갈림길을 직접 골라 보기' : '7개 플로우 · 갈림길을 직접 골라 보기' });
       if (b.t === 'video') addLink('서비스 소개 영상', b.src);
       if (b.t === 'webdocs') b.items.forEach(function (it) { addLink(it.title.replace(/\s*\(.*\)$/, '') + ' 웹 버전', it.href); });
     });
@@ -107,7 +107,7 @@
         '<ul class="pv-chips">' + chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
       '<nav class="pv-group" aria-label="문서"><p class="pv-gh">문서</p>' +
         docs.map(function (d, k) { return '<button type="button" class="pv-doc" data-d="' + k + '" aria-pressed="' + (k === 0) + '"><span>' + esc(d.name) + '</span><em>' + d.pages.length + '쪽</em></button>'; }).join('') + '</nav>' +
-      (flows.length ? '<div class="pv-group"><p class="pv-gh">인터랙티브</p>' + flows.map(function (f, k) { return '<button type="button" class="pv-flowbtn" data-a="flow" data-k="' + k + '">' + ICON.flowi + '<span><b>사용자 플로우</b><small>7개 플로우 · 갈림길을 직접 골라 보기</small></span>' + ICON.next + '</button>'; }).join('') + '</div>' : '') +
+      (flows.length ? '<div class="pv-group"><p class="pv-gh">인터랙티브</p>' + flows.map(function (f, k) { return '<button type="button" class="pv-flowbtn" data-a="flow" data-k="' + k + '">' + ICON.flowi + '<span><b>사용자 플로우</b><small>' + esc(f.description) + '</small></span>' + ICON.next + '</button>'; }).join('') + '</div>' : '') +
       '<nav class="pv-group" aria-label="새 창으로 보기"><p class="pv-gh">보기</p>' +
         '<a class="pv-link pv-link--pdf" target="_blank" rel="noopener"><span>' + esc(docs[0].name) + ' 원본</span>' + ICON.out + '</a>' +
         links.map(function (l) { return '<a class="pv-link" href="' + esc(l.href) + '" target="_blank" rel="noopener"><span>' + esc(l.name) + '</span>' + ICON.out + '</a>'; }).join('') + '</nav>' +
