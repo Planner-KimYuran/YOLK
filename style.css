@@ -4627,3 +4627,15 @@ html.pv-flow-on, html.pv-flow-on body { overflow: hidden; }
 /* 봇 입력 중 표시: 노른자 아이콘 안 눈은 점 애니메이션에서 제외 */
 .pv-typing span.pv-egg { padding: 0; box-shadow: 0 2px 6px rgba(200,130,0,.25); border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFF3C4 0 12%, #FFC93C 46%, #F2A000 100%); }
 .pv-typing span.pv-egg i { width: 3px; height: 7px; border-radius: 2px; background: #3A2600; opacity: 1; animation: none; }
+/* 12. 15. — 사용자 플로우 '제작 중' 창 (공개 전) */
+.pv-flow.is-wip .pv-flow__new, .pv-flow.is-wip .pv-flow__bar small { display: none; }
+.pv-wip { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px 24px; text-align: center; background: #FAFAF8; }
+.pv-wip__badge { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; background: #FFE9A6; font-size: 12.5px; font-weight: 700; color: #171717; letter-spacing: .02em; }
+.pv-wip__badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #E0A100; animation: pvWip 1.4s ease-in-out infinite; }
+@keyframes pvWip { 50% { opacity: .25; } }
+.pv-wip__t { margin-top: 6px; font-size: 28px; font-weight: 700; line-height: 1.35; letter-spacing: -0.035em; color: #171717; word-break: keep-all; }
+.pv-wip__d { max-width: 440px; font-size: 15px; line-height: 1.7; color: #626262; word-break: keep-all; }
+.pv-wip__b { margin-top: 10px; height: 44px; padding: 0 20px; border-radius: 10px; background: #171717; color: #fff; font-size: 14px; font-weight: 600; }
+.pv-wip__b:hover { background: #3A3A3A; }
+@media (max-width: 640px) { .pv-wip__t { font-size: 22px; } .pv-wip__d { font-size: 14px; } .pv-wip__d br { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pv-wip__badge::before { animation: none; } }

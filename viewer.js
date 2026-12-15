@@ -10,6 +10,8 @@
   var D = window.YOLK; if (!D) return;
   var id = new URLSearchParams(location.search).get('id');
   var P = D.projects[id]; if (!P) return;
+  /* 사용자 플로우 공개 여부 — false면 버튼을 눌렀을 때 '제작 중' 창이 뜸. 공개할 때 true로 바꾸면 됨 */
+  var FLOW_READY = D.flowReady === true;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var pad = function (n) { return ('00' + n).slice(-3); };
   var ICON = {
@@ -251,9 +253,11 @@
     function openFlow(k) {
       if (!flowEl) return; flowOpener = document.activeElement;
       var body = flowEl.querySelector('.pv-flow__body');
-      if (!body.firstChild) body.innerHTML = '<iframe src="' + esc(flows[k].src) + '" title="' + esc(flows[k].title) + '"></iframe>';
+      flowEl.classList.toggle('is-wip', !FLOW_READY);
+      if (!FLOW_READY) body.innerHTML = '<div class="pv-wip"><span class="pv-wip__badge">제작 중</span><p class="pv-wip__t">' + esc(flows[k].title) + '를<br>다듬고 있어요</p><p class="pv-wip__d">서비스 플로우와 정보구조도를 반영해 갈림길을 직접 골라 보는 화면을 준비하고 있습니다.<br>완성되면 이 자리에서 바로 열어 볼 수 있어요.</p><button type="button" class="pv-wip__b" data-a="flowx">문서로 돌아가기</button></div>';
+      else if (!body.querySelector('iframe')) body.innerHTML = '<iframe src="' + esc(flows[k].src) + '" title="' + esc(flows[k].title) + '"></iframe>';
       flowEl.hidden = false; document.documentElement.classList.add('pv-flow-on');
-      setTimeout(function () { flowEl.querySelector('.pv-flow__x').focus(); }, 30);
+      setTimeout(function () { (flowEl.querySelector('.pv-wip__b') || flowEl.querySelector('.pv-flow__x')).focus(); }, 30);
     }
     function closeFlow() {
       if (!flowEl || flowEl.hidden) return; flowEl.hidden = true; document.documentElement.classList.remove('pv-flow-on');
