@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>크리에이티브 × 성수 — 관람 동선도</title>
+<style>
+:root{--ink:#303030;--sub:#686868;--accent:#383838;--gray:#f6f6f6;--line:#e5e5e5;--soft:#efefef;--px:clamp(16px,1.6vw,28px);color-scheme:light}
+*{box-sizing:border-box}body,h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0}
+body{font:14px/1.55 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.025em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;letter-spacing:inherit;color:inherit;text-align:left;border:0;background:none;padding:0;cursor:pointer}
+button,a,select,summary,[data-step],[data-view]{-webkit-tap-highlight-color:transparent}
+button{transition:background .15s,color .15s}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible,.pin:focus-visible,.stage:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+h1,h2,h3,h4{line-height:1.32;letter-spacing:-.045em}
+[hidden]{display:none!important}strong,b{font-weight:700}
+svg{display:block;overflow:visible}button svg{flex:none}small,.tiny{font-size:12px;color:var(--sub)}
+.shell{display:grid;grid-template-columns:clamp(218px,16.9vw,282px) minmax(0,1fr) clamp(288px,22vw,378px);height:100vh;height:100dvh;overflow:hidden}
+.left,.right,main{min-height:0;min-width:0}.left,.right{overflow:auto;scrollbar-width:thin;scrollbar-color:#d4d4d4 transparent;background:#fafafa}
+.left{border-right:1px solid var(--line);padding:26px clamp(13px,1.3vw,23px) 15px;display:flex;flex-direction:column}
+.brand{padding:0 4px}.brand .mini{letter-spacing:.105em;color:var(--accent);font-size:10px;font-weight:750;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+h1{font-size:clamp(19px,1.48vw,25px);font-weight:740;white-space:nowrap}.brand .when{font-size:12px;margin:7px 0 0;color:var(--sub);font-variant-numeric:tabular-nums}
+.select{position:relative;margin:21px 0 5px}
+select{width:100%;background:#fff;border:1px solid #dfdfdf;padding:10px 28px 10px 11px;border-radius:7px;font-size:13px;font-weight:650;appearance:none;line-height:1.45}
+.select svg{position:absolute;right:11px;top:50%;transform:translateY(-50%);pointer-events:none}
+section.routePart{margin:clamp(12px,2.35vh,26px) 0 0}.routePart h3{font-size:12px;padding:0 8px 7px;display:flex;align-items:center;justify-content:space-between;font-weight:600;letter-spacing:-.015em;color:var(--sub)}
+.routePart h3 span{font-size:11px;letter-spacing:.025em;color:#7f7f7f;font-weight:500}
+.step{width:100%;display:flex;align-items:center;gap:11px;border-radius:6px;padding:clamp(6px,.88vh,11px) 9px;font-size:13px;position:relative;font-weight:520;line-height:1.4}
+.step:hover{background:#f0f0f0}.step .num{font-size:12px;letter-spacing:-.02em;color:#707070;font-weight:550;font-variant-numeric:tabular-nums}.step.sel{color:#212121;background:#e8e8e8;font-weight:720}.step.sel .num{color:inherit;font-weight:750}
+.step.sel:after{content:"";position:absolute;right:11px;width:6px;height:6px;background:var(--accent);border-radius:50%}
+.step time{font-size:11px;color:var(--sub);margin-left:auto}.timed .step.sel:after{display:none}.timed .step{gap:7px;font-size:12px;padding-inline:7px}
+.left .bottom{margin-top:auto;padding:23px 6px 0}.bottom button{font-size:12px;color:var(--sub);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px 0 4px}.bottom button:hover{color:var(--accent)}
+main{display:flex;flex-direction:column;position:relative;container-type:inline-size;background:white}header{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:25px var(--px) 14px}
+header h2{font-size:26px;display:flex;align-items:center;gap:11px}header p{font-size:13px;color:var(--sub);margin-top:5px}
+.actions,.tools,.tabs,.bar,.row,.legend,.pair{display:flex;align-items:center}
+.actions{gap:7px;flex-shrink:0}
+.btn{font-size:12px;line-height:1.3;padding:10px 12px;min-height:36px;border:1px solid #dedede;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:white;font-weight:550;gap:6px;white-space:nowrap}
+.btn:hover:enabled{background:#f2f2f2}.btn.dark{background:var(--ink);border-color:var(--ink);color:white}.dark:hover:enabled,.btn.accent{background:var(--accent);border-color:var(--accent);color:white}.btn.accent:hover{background:#202020}
+.bar{padding:0 var(--px);border-bottom:1px solid var(--line);justify-content:space-between;gap:8px}.tabs{gap:clamp(16px,1.7vw,30px)}.tabs button{font-weight:570;font-size:14px;position:relative;min-height:49px;white-space:nowrap;color:var(--sub)}.tabs button.sel{font-weight:720;color:var(--ink)}.tabs button.sel:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:var(--ink)}.tabs button:hover{color:var(--accent)}
+.tools{gap:3px}.tools button{width:29px;height:30px;border-radius:5px;font-size:18px;display:grid;place-items:center}.tools button:hover:enabled{background:var(--gray)}.tools #zoomVal{font-size:12px;min-width:42px;font-variant-numeric:tabular-nums;text-align:center}.tools #fit{border:1px solid var(--line);margin-left:4px}
+#board{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.stage{flex:1;min-height:0;overflow:auto;outline:none;overscroll-behavior:contain;scrollbar-width:thin;background-image:radial-gradient(#dfdfdf .72px,transparent .89px);background-size:18px 18px;background-position:center;position:relative}
+.stage.grab{cursor:grab}.stage.drag{cursor:grabbing;user-select:none}
+#inside{display:grid;place-items:center;min-width:100%;min-height:100%}
+.drawing{width:100%;height:100%;user-select:none}.pin{cursor:pointer}.pin:hover text:first-of-type{fill:var(--accent)}.pin:hover circle:last-of-type{fill:var(--accent)}.pin.chosen:hover text{fill:white}.pin.chosen:hover text:first-of-type{fill:var(--accent)}
+.legend{justify-content:space-between;border-top:1px solid var(--line);min-height:52px;font-size:12px;color:var(--sub);padding:12px var(--px);gap:12px;flex-wrap:wrap}
+.legend span,.pair{display:flex;align-items:center;gap:7px}.legend .key{display:flex;gap:20px;flex-wrap:wrap}.legend i{width:20px;border-bottom:2px solid var(--accent)}.legend .dash{border-bottom-style:dashed}.legend .alt{border-color:#989898}.legend .selectdot{width:11px;height:11px;border-radius:50%;background:var(--accent);border:2px solid #d7d7d7}
+.right{border-left:1px solid var(--line);display:flex;flex-direction:column;padding:23px var(--px) 22px}
+.seg{display:flex;gap:4px;border-radius:9px;padding:4px;background:#eeeeee;margin-bottom:clamp(19px,3vh,32px)}
+.seg button{flex:1;text-align:center;font-size:13px;padding:8px 4px;color:var(--sub);border-radius:6px;font-weight:560}.seg button.sel{background:white;color:var(--ink);font-weight:700;box-shadow:0 1px 4px #41414114}
+#info h2{font-size:clamp(21px,1.67vw,28px);margin:12px 0 10px}
+.micro{display:flex;gap:10px;align-items:center;color:var(--sub);font-size:12px;font-weight:550;letter-spacing:0;font-variant-numeric:tabular-nums}.micro b{color:var(--accent)}.micro span+span:before,.micro b+span:before{content:"";margin-right:10px;border-right:1px solid #cfcfcf}
+.copy,.hint{color:#515151;font-size:14px;line-height:1.8}.hint{font-size:13px;line-height:1.7;margin-top:6px;color:var(--sub)}.quiet{font-size:12px;color:var(--sub);line-height:1.65}
+.block{margin-top:23px;border-top:1px solid var(--line);padding-top:20px}.kicker{font-size:12px;color:var(--sub);font-weight:600;display:block;margin-bottom:9px}
+.block h3{font-size:15px}.nextgroup{margin-top:26px}.next{width:100%;border:1px solid #dfdfdf;border-radius:8px;background:white;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:14px;margin-bottom:8px;font-weight:630}
+.next svg{flex-shrink:0}.next small{display:block;font-weight:500;margin-top:3px;line-height:1.55}.next:hover,.worklink:hover{border-color:var(--accent);color:var(--accent)}
+.next .idx{font-size:12px;color:var(--accent);margin-right:8px;font-variant-numeric:tabular-nums}.textlink{color:var(--accent);font-size:13px;font-weight:630;display:flex;align-items:center;gap:5px;margin-top:14px;text-decoration:none}
+#pager{margin-top:auto;padding-top:30px}.pagerow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}.pagerow .btn{padding:8px 11px;min-height:34px}.pagerow span{font-size:12px;color:#636363;font-variant-numeric:tabular-nums;white-space:nowrap}
+.progress{height:3px;background:#e8e8e8}.progress div{height:100%;background:var(--accent);transition:width .3s}
+#notes{border:none;border-radius:15px;box-shadow:0 20px 100px #27272733;max-width:540px;width:93vw;color:var(--ink);max-height:88dvh;padding:28px}
+#notes::backdrop{background:#1a1a1a54}#notes .row{justify-content:space-between;margin-bottom:20px}#notes h2{font-size:21px}#notes h3{font-size:16px;margin-top:22px}#notes .quiet{margin-top:20px;border-top:1px solid var(--line);padding-top:15px}
+#aux{flex:1;overflow:auto;min-height:0;scrollbar-width:thin;padding:clamp(18px,2.3vw,38px) var(--px);background:white}
+#aux h3{font-size:20px;margin-bottom:5px}
+.works{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;margin-top:20px}
+.worklink{position:relative;background:var(--gray);border-radius:8px;padding:10px 13px 14px;border:1px solid transparent;display:block;min-width:0}
+.worklink .badge{font-size:12px;color:#626262;font-weight:600}.worklink svg{margin:0 auto;width:100%;max-width:152px;max-height:115px}
+.worklink b{font-size:14px;line-height:1.45;display:block;letter-spacing:-.04em}.worklink small{font-size:12px;display:block;margin-top:4px}
+.worklink.sel{border-color:var(--accent);background:#eeeeee}.worklink.sel .badge,.worklink .tracklabel,.summitRow.sel b{color:var(--accent)}
+.visitpath{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:15px 0 13px;margin-top:16px;border-top:1px solid var(--line)}
+.visitpath button{color:#4f4f4f;padding:5px 6px;font-size:13px;border-bottom:2px solid transparent}.visitpath button:hover,.visitpath button.sel{color:var(--accent);font-weight:700;border-bottom-color:var(--accent)}
+.summitRow{display:grid;grid-template-columns:1.1fr 14px .64fr 1fr;align-items:center;gap:12px;width:100%;padding:16px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.summitRow:hover,.summitRow.sel{background:var(--soft)}.summitRow time{text-align:right;font-size:13px}.summitRow small{margin-right:9px}
+.artsteps{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.artsteps button{padding:7px 10px;border-radius:5px;font-size:12px;background:white;border:1px solid #e7e7e7}
+.artsteps button:hover,.artsteps button.sel{background:var(--soft);color:var(--accent);border-color:#dadada}
+.flmap{max-width:970px;margin:12px auto}
+.pass{display:grid;grid-template-columns: minmax(165px, .94fr) 1.2fr;gap:clamp(18px,3cqw,43px);align-items:center;margin-top:23px}
+.pass figure{max-width:329px;margin:0 auto}.pass figure>svg{width:100%;height:auto;box-shadow:0 4px 18px #42424218}.pass figcaption{margin-top:13px;text-align:center;font-size:12px;color:var(--sub)}
+.stampList button{border-bottom:1px solid var(--line);padding:clamp(6px,.94vh,11px) 4px;display:flex;gap:8px;align-items:center;width:100%;font-size:14px}
+.stampList button:hover,.stampList button.sel{color:var(--accent)}.stampList .place{margin-left:auto;color:var(--sub);font-size:11px}
+.check{display:grid;place-items:center;border:1px solid #c4c4c4;width:20px;height:20px;border-radius:50%;font-size:10px;flex-shrink:0}
+.sel .check{background:var(--accent);color:white;border-color:var(--accent)}.prize{display:flex;gap:12px;align-items:baseline;margin:15px 0;color:#656565;font-size:13px}.prize b{min-width:30px}.prize.on b{color:var(--accent)}.prize.on{color:var(--ink)}
+.flowbox{cursor:pointer}.flowbox:hover rect{stroke:var(--accent);stroke-width:2.4px}.flowbox:focus-visible{outline:2px solid var(--accent)}
+@container (max-width:655px){.tabs{gap:12px}.tabs button{font-size:12.5px}.tools #zoomVal{display:none}.tools button{width:23px}}
+@container (max-width:470px){.bar{flex-wrap:wrap;padding-inline:14px}.tabs{justify-content:space-between;width:100%;gap:7px}.tabs button{font-size:12px;letter-spacing:-.04em}.tools{position:absolute;right:6px;bottom:4px;background:white;border-radius:6px;z-index:2;box-shadow:0 1px 4px #22222217}.tools button{height:26px;width:24px}.legend{padding-right:78px}.legend>span{font-size:10px}.legend .key{gap:9px;font-size:10px}.legend .key i:not(.selectdot){width:12px}}
+@container (max-width:360px){.bar{padding-inline:8px}.tabs button{font-size:11.5px}.tabs{gap:5px}.legend{padding:8px 60px 8px 10px}.legend .key{gap:6px}}
+.routeExample{font-size:13px;justify-content:space-between;width:100%;padding:8px 2px;color:#484848}.routeExample:hover{color:var(--accent)}.stampList .row button.btn{width:auto;font-size:12px;padding:8px 12px;border:1px solid var(--line)}.mobileRow{display:none}
+@container(max-width:735px){.tabs{gap:16px}.tabs button{font-size:13px}.actions .btn{font-size:12px;padding:9px}.actions{gap:5px}.tools{gap:0}.tools button{width:23px}.tools #zoomVal{min-width:36px}.legend{font-size:11px;gap:7px}.legend .key{gap:12px}.worklink{padding:9px}.worklink b{font-size:13px}.summitRow{padding:12px 6px;gap:5px;font-size:13px}.summitRow time{font-size:12px}}
+@container(max-width:560px){.tabs{gap:12px}.tabs button{font-size:12px}.tools #zoomVal{display:none}.actions .btn span{display:none}.actions .btn{min-width:34px}.works{grid-template-columns:1fr 1fr}.summitRow{grid-template-columns:1fr 14px .55fr}.summitRow time{grid-column:1/-1;text-align:left;color:var(--sub)}.pass{grid-template-columns:1fr}.pass figure{max-width:212px}.flmap{margin:20px 0}.bar{gap:5px}.tools #fit{margin-left:0;width:21px}.tools button{width:20px}.tabs button{letter-spacing:-.06em}.tabs{gap:10px}.bar{padding-inline:12px}}
+@media(max-width:1170px) and (min-width:1001px){.shell{grid-template-columns:205px minmax(0,1fr) 268px}.right{padding-inline:16px}.step{gap:8px;font-size:12.5px}}
+@media(max-height:780px){.left{padding-top:17px}.step{padding-block:5px}.routePart h3{padding-bottom:4px}section.routePart{margin-top:12px}.select{margin-top:14px}.left .bottom{padding-top:12px}header{padding-top:18px;padding-bottom:6px}header h2{font-size:23px}.right{padding-top:14px;padding-bottom:14px}.seg{margin-bottom:20px}.block,.nextgroup{margin-top:17px}.block{padding-top:16px}.next{padding:11px}.legend{min-height:42px;padding-block:10px}#pager{padding-top:16px}}
+@media(max-width:1000px){
+.shell{grid-template-columns:minmax(0,1fr) 285px}.left{display:none}.left.show{display:flex;position:fixed;inset:0 auto 0 0;width:min(300px,86vw);background:white;z-index:6;box-shadow:0 0 0 100vmax #1d1d1d55;overscroll-behavior:contain;padding:20px}
+.mobileRow{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}.mobileRow strong{font-size:15px}.mobileRow select{font-size:12px;width:auto;padding:5px;appearance:auto;max-width:45%;margin-left:auto}header{padding-top:15px;padding-bottom:5px}
+}
+@media(max-width:790px){
+.shell{display:block;height:auto;overflow:visible}main{display:flex}.stage{flex:none;height:clamp(286px,75vw,545px)}header h2{font-size:21px}header p{font-size:12px}.mobileRow{padding-inline:13px;gap:7px}.mobileRow strong{font-size:14px}.mobileRow select{max-width:43%;font-size:11.5px}.tabs button{min-height:43px}
+.legend{padding:10px 15px;min-height:0}.legend>span{font-size:11px}.right{border-left:0;padding:16px 18px 24px;border-top:1px solid var(--line);min-height:40vh;overflow:visible}.seg{margin-bottom:17px}#info h2{font-size:22px;margin:8px 0}
+#aux{flex:auto;overflow:visible}.right .copy{font-size:14px}.stage,.right{touch-action:pan-x pan-y pinch-zoom}.worklink svg{max-height:90px}
+}
+@media(max-width:390px){.tabs{gap:7px}.tabs button{font-size:11.5px}.tools #fit{display:none}.mobileRow strong{font-size:13px}.legend .key{gap:8px}.legend .key i:not(.selectdot){width:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@page{size:A3 landscape;margin:10mm}
+@media print{.shell{height:272mm;grid-template-columns:220px 1fr 300px}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.left{display:flex}.actions,.mobileRow,.tools,.bottom,.seg,.tabs button:not(.sel),.textlink,#pager{display:none!important}.right,.left,.stage,#aux{overflow:visible}#inside{width:100%!important;height:100%!important}#canvas{width:100%!important;height:100%!important}.right{padding-top:34px}}
+
+:root{accent-color:#444;filter:grayscale(1)}
+::selection{background:#dedede;color:#242424}
+select,option{color:#303030;background-color:#fff}
+option:checked{background:#e6e6e6;color:#222}
+@supports (appearance:base-select){
+ #route,#route::picker(select){appearance:base-select}
+ #route::picker-icon{display:none}
+ #route::picker(select){margin-top:4px;border:1px solid #dedede;background:#fff;border-radius:7px;box-shadow:0 4px 16px #00000012;padding:4px}
+ #route option{padding:8px 6px;border-radius:4px;font-size:12px;cursor:pointer}
+ #route option:hover,#route option:focus-visible{background:#ededed;outline-color:#666}
+ #route option:checked{background:#383838;color:#fff}
+}
+.worklink.sel{border-color:#4a4a4a}
+.worklink.sel .badge,.worklink .tracklabel,.summitRow.sel b,.textlink,.prize.on b{font-weight:700;color:#353535}
+.textlink:hover{text-decoration:underline;text-underline-offset:3px}
+.simulation{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:40px;flex-shrink:0;text-decoration:none;white-space:nowrap;font-size:13px;line-height:1.4;font-weight:650;border-radius:7px;color:#fff;background:#333;margin-top:3px;transition:background .15s}
+.simulation:hover{background:#171717}
+.simulation:focus-visible{outline:2px solid #606060;outline-offset:2px}
+.simulation svg{flex:none}
+.simulation svg:last-child{margin-left:auto}
+.actions .simulation{display:none}
+@media screen and (max-width:1000px){
+.actions .simulation{display:inline-flex;margin:0;min-height:36px;gap:5px;padding:0 10px;font-size:12px}
+}
+@container (max-width:595px){.actions .simulation span{display:none}}
+@media(min-width:1001px) and (max-height:940px){.left{padding-top:18px}.left .select{margin-top:14px}.left .bottom{padding-top:12px}.left .bottom button{padding-top:10px}section.routePart{margin-top:clamp(12px,calc(5vh - 25px),19px)}.step{padding-block:clamp(5px,calc(1.55vh - 6px),7.5px)}}
+@media(min-width:1001px) and (max-height:810px){.routePart h3{padding-bottom:3px}.left{padding-block:14px 7px}.left .bottom{padding-top:7px}.left .bottom button{padding-block:6px 2px}.left .select select{padding-block:8px}}
+@media print{.simulation{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="left" id="navpanel">
+ <div class="brand"><div class="mini"><svg width="20" height="19" viewBox="0 0 20 19" aria-hidden="true"><path d="M1 13L10 8L19 13L10 18Z" fill="#383838"/><path d="M1 6L10 1L19 6L10 11Z" fill="white" stroke="#383838" stroke-width="1.6"/></svg>VISITOR FLOW</div><h1>크리에이티브 × 성수</h1><p class="when">2026. 10. 8. – 10. 11.</p></div>
+ <div class="select"><select id="route" aria-label="관람 경로 선택"></select><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 5L7 10L12 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+ <a class="simulation" href="https://sfactory-d-2026.pages.dev/" target="_blank" rel="noopener noreferrer" aria-label="3D 동선 시뮬레이션 새 탭에서 열기"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M10 1.3 18 5.6v8.8L10 18.7 2 14.4V5.6Z M2 5.6l8 4.3 8-4.3M10 9.9v8.8"/></svg>3D 동선 시뮬레이션<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+ <nav id="nav" aria-label="관람 순서"></nav>
+ <div class="bottom"><button data-notes>자료 및 설계 범위 <span style="font-size:16px">＋</span></button></div>
+</aside>
+<main>
+ <div class="mobileRow"><button id="menubtn" aria-label="관람 순서 메뉴" aria-expanded="false"><svg width="19" height="20" viewBox="0 0 20 20"><path d="M1 4H19M1 10H19M1 16H19" stroke="currentColor" stroke-width="1.5"/></svg></button><strong>크리에이티브 × 성수</strong><select id="mobileRoute" aria-label="관람 경로 선택"></select></div>
+ <header><div><h2 id="title"></h2><p id="subtitle"></p></div><div class="actions"><a class="simulation" href="https://sfactory-d-2026.pages.dev/" target="_blank" rel="noopener noreferrer" aria-label="3D 동선 시뮬레이션 새 탭에서 열기" title="3D 동선 시뮬레이션">3D<span>동선 시뮬레이션</span><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a><button id="reset" class="btn" aria-label="처음으로" title="처음으로"></button><button id="play" class="btn dark"></button></div></header>
+ <div class="bar">
+ <div class="tabs" aria-label="공간별 보기"><button data-view="0">전체 조감도</button><button data-view="2">순서도</button><button data-view="1">1F 주제전시</button><button data-view="3">3F 써밋</button><button data-view="4">성수 변용 패스</button></div>
+ <div class="tools"><button id="minus" aria-label="축소">−</button><button id="zoomVal" title="100%로 보기">100%</button><button id="plus" aria-label="확대">+</button><button id="fit" aria-label="화면에 맞추기" title="화면에 맞추기"></button></div></div>
+ <div id="board">
+ <div class="stage" tabindex="0" aria-label="관람 동선도. 단계 번호를 선택하거나 좌우 방향키로 이동하세요."><div id="inside"><div id="canvas"></div></div></div>
+ <div class="legend"><div class="key"><span><i class="selectdot"></i>선택 단계</span><span><i></i>관람 동선</span><span><i class="dash"></i>층간 이동</span><span><i class="dash alt"></i>바로 퇴장</span></div><span>공간 배치 개략도 · 실측 전</span></div>
+ </div>
+ <div id="aux" hidden></div>
+</main>
+<aside class="right" aria-label="관람 상세 정보">
+ <div class="seg"><button data-tab="0">관람 단계</button><button data-tab="1">설계 의도</button></div>
+ <div id="info" aria-live="polite"></div>
+ <div id="pager"></div>
+</aside>
+</div>
+<dialog id="notes"><div class="row"><h2>자료 및 설계 범위</h2><button class="btn" aria-label="닫기" onclick="this.closest('dialog').close()">닫기</button></div>
+<p class="copy">「2026 크리에이티브X성수 주제전시 및 써밋 기획 운영 용역」 제안서의 관람 경로를 재구성했다.</p>
+<h3>실측 전 공간 계획</h3>
+<p class="hint">층별 위치와 시설 그림은 이동 순서를 설명하기 위한 개략도다. 워시·글라스하우스·후문의 위치, 계단 연결과 승강기 수용 인원은 실측 후 확정한다. 프로그램과 운영 수치는 제안 단계의 계획이다.</p>
+<h3>경로를 읽는 법</h3>
+<p class="hint">전체도 번호는 제안서 22쪽의 관람 단계다. 1층 상세도의 번호는 개별 작품 번호다. 가상 관람객 두 명의 경로는 23쪽을 따랐다. 전시만 관람하는 경로는 24쪽의 후문 퇴장을 기준으로 구성했다.</p>
+<h3>조작 방법</h3><p class="hint">왼쪽 목록 또는 지도 번호를 선택한다. 좌우 방향키로 단계를 바꾸고 확대 후에는 지도를 드래그한다. 도장 체험은 종이 패스에 문양이 쌓이는 방식을 보여 주는 예시다.</p>
+<p class="quiet">제안서 13–14·18쪽 　현장 관찰과 추진 전략<br>21–30쪽 　운영 시간표, 층별 동선과 작품<br>33–38쪽 　프로그램 연계, 패스와 접근성<br>46쪽 　실측 및 확인 예정 항목</p></dialog>
+<script>
+const steps=[null,
+['성수역 3번 출구','성수역 3번 출구','외부','성수역 3번 출구에서 진입로 배너와 건물 외벽의 대형 현수막을 따라 에스팩토리 D동 정문으로 향한다.','외벽 현수막 · 진입로 배너','멀리서도 입구를 찾을 수 있게 행사명과 진입 방향을 먼저 보여 준다.','현장에서 멀리서도 보였던 외벽 현수막은 유지하고, 역에서 정문까지는 배너로 방향을 잇는다. 도보 시간은 실측 전이다.','13, 22–23, 29'],
+['정문 외부 대기선','정문 대기선','외부','정문 밖 대기선에서 예약한 시간대를 확인한다. 예약하지 않았다면 현장 발권 가능 인원을 확인한다.','바닥 대기선 · 시간대별 발권','시간당 사전 예약 280명과 현장 발권 70명을 배정한다. 정원이 차면 다음 시간대 번호표를 받는다.','현장 관찰 당시 정문 앞에 대기 인원이 모였지만 대기선은 보이지 않았다. 입장 대기를 외부로 옮기고, 퇴장은 후문으로 분리한다.','13, 23–24, 38'],
+['워시 · 입장 확인','워시 · 패스 수령','1F','D00 워시에서 입장을 확인하고 성수 변용 패스를 받는다. 통합 안내도에서 작품 순서와 3층 세션 시간을 확인한다.','1·3층 통합 안내도 · 종이 패스','전시 제목과 작품 8점의 순서를 입장 직후에 보여 준다. 패스는 다른 스탬프 지점에서도 받을 수 있다.','현장에서 층별 안내도는 입구 밖에만 있었다. 진입 복도와 계단 앞, 글라스하우스, 3층 등록 공간에도 안내도를 둔다.','13, 23–24, 29–30, 35'],
+['전시의 시작','작품 01 · 선언','1F','〈성수 스펙타큘라 2026〉으로 전시의 주제인 ‘창조적 변용’을 만난다. 여기서부터 작품 번호를 따라 한 방향으로 걷는다.','작품 번호 01 · 행잉 사인','개막식의 선언 퍼포먼스부터 마지막 작품에서 관람객이 직접 선택하는 순간까지 한 흐름으로 구성한다.','작품마다 같은 형식의 안내판을 사용한 현장의 장점을 살린다. 양면 사인에 번호와 작품명을 함께 적어 관람 순서를 알 수 있게 한다.','23–26, 29–30, 37'],
+['도시를 감각하고 읽기','작품 02–05 · 관람','1F','영상의 리듬을 느끼고, 도시 데이터와 로봇 팔의 움직임을 살핀 뒤 영상과 소리가 어우러진 무대를 만난다.','작품 해설 · 연계 세션 QR','작품 03은 패션, 05는 엔터 트랙으로 이어진다. 작품 안내 카드에서 관련 세션과 네트워킹 신청 정보를 확인한다.','기존 안내판에는 게임·엔터·패션 구분이 없었다. 작품과 같은 주제를 다루는 3층 트랙을 작품 옆에 표시해 다음 일정을 고를 수 있게 한다.','14, 23, 25–27, 33'],
+['기록을 불러오고 시점 바꾸기','작품 06–07 · 체험','1F','06에서 화면을 터치해 과거 성수의 기록을 불러온다. 07에서는 작품과의 거리를 바꿔 같은 도시가 어떻게 달라지는지 본다.','참여 구역 · 관찰 구역','체험 순서를 기다리는 동안 관찰 구역에서 다른 사람의 체험을 볼 수 있다. 07은 3층 게임 트랙과 연결된다.','체험하는 사람과 기다리는 사람의 공간을 나눠 다음 작품으로 가는 길을 비워 둔다. 06은 대기 인원과 회차별 체험 시간을 안내한다.','14, 23–26, 38'],
+['다음 도시 선택','작품 08 · 선택','1F','〈시티 시드〉에서 “다음 도시는 어떤 모습이어야 할까?”라는 질문에 답하고 선택 카드를 작성한다.','선택 카드 · 결과 공개','관람객의 선택을 모아 10월 11일 3층 폐막식에서 공개하는 계획이다.','전시의 마지막 장면을 관람객이 직접 결정한다. 결과를 글라스하우스 앞 포토존과 폐막식에서 다시 보여 준다.','23–26, 29, 37'],
+['글라스하우스','글라스하우스','1F','주제전시 도장을 찍고 안내 화면에서 3층 세션과 잔여 좌석을 확인한다. 써밋에 참여하거나 후문을 통해 성수동 축제로 이동한다.','전시 도장 · 세션 안내 화면','전시를 마친 관람객이 쉬고 사진을 찍는 지점이다. 패스 보상도 이곳 안내 데스크에서 교환한다.','전시가 끝나는 지점에서 다음 행사를 고를 수 있게 한다. 계단과 승강기 앞에는 세션 시작 30분 전부터 안내 인력을 집중 배치한다.','22–24, 29, 35–36, 38'],
+['3층 써밋 등록','층간 이동 · 등록','3F','동측 계단으로 2층을 거쳐 3층으로 올라간다. 사전 등록을 확인하거나 현장에서 등록한 뒤 써밋 도장을 찍는다.','등록 데스크 · 써밋 도장','휠체어 이용자와 노약자는 승강기를 우선 이용한다. 통로는 단차 없이 폭 1.5m 이상으로 계획한다.','1층과 3층 사이에서 경로가 끊기지 않도록 작품 QR, 통합 안내도, 등록 데스크를 순서대로 연결한다. 계단 폭과 승강기 수용 인원은 실측 전이다.','12, 22–24, 27, 36, 38'],
+['메인 홀','메인 홀','3F','1층에서 본 작품과 연결된 트랙 세션을 듣거나, 방문 날짜에 맞춰 창업팀의 피칭과 컨퍼런스를 관람한다.','Main Hall · 200석 계획','트랙 세션은 사전 등록 160석과 현장 등록 40석으로 구성한다. 세션이 끝나면 협업 기업 데모와 네트워킹을 안내한다.','03 시티 펄스는 패션, 05 네오 파라스펙트럼 3은 엔터, 07 디시전스케이프는 게임 트랙과 짝을 이룬다. 관람객이 작품을 만든 사람의 이야기를 듣는 자리다.','21–23, 25, 27–28, 34'],
+['기업 데모','기업 데모','3F','Demo Link에서 작품에 쓰인 기술을 살펴보고 협업 기업의 시연을 본다. 관심 있는 트랙의 네트워킹을 신청한다.','협업 기업 테이블 · 신청 QR','03·04 협업 기업 테이블을 우선 제안하고, 추가로 최대 3개 테이블을 모집한다. 참여 기업은 협의 후 확정한다.','작품을 본 경험이 기업과의 대화로 이어지도록 강연장과 네트워킹 사이에 시연 공간을 둔다.','23, 27–28, 33–34'],
+['트랙 네트워킹','네트워킹','3F','관심 트랙과 필요한 기술에 따라 배정된 테이블에서 창작자와 기업 관계자를 만난다.','8개 테이블 · 테이블당 6명','게임·엔터·패션 세션 직후 40분씩 운영한다. 한 회 정원은 48명으로 계획한다.','등록 때 관심 분야와 찾는 파트너를 확인해 테이블을 배정한다. 관람객의 경로는 연사·VIP의 별도 대기 동선과 구분한다.','21, 23, 27–28, 34'],
+['후문에서 성수동 축제로','후문 · 성수동 축제','1F → 외부','1층 글라스하우스에서 보상 기준을 확인하고 후문으로 나간다. 성수동의 다음 축제 프로그램에서 패스에 도장을 더 모은다.','성수 변용 패스 · 교환 데스크','3곳을 방문하면 기본 참과 볼체인, 5곳을 방문하면 분야 참 2개를 추가로 받는다. 보상은 1층 글라스하우스에서 교환한다.','현장에서는 매장 도장을 모으고 전시를 관람한 뒤 경품 추첨으로 끝났다. 제안안은 축제 프로그램에 도장을 두어 전시 이후의 방문을 유도한다.','14, 18, 23–24, 35–36']
+];
+const art=[
+['성수 스펙타큘라 2026','선언','퍼포먼스','도시가 하나의 장면이 되는 순간을 본다.','개막식에서 창조적 변용을 선언하는 퍼포먼스를 선보인다.','도시는 어떤 순간에 하나의 장면이 되나?'],
+['어반 리듬','감각','영상 전시','몸의 움직임과 미디어의 리듬을 함께 느낀다.','영상이 이어지는 어두운 관람 구역을 따라 이동한다.','도시의 리듬은 어떻게 감각되나?'],
+['시티 펄스','읽기','데이터 미디어아트','실시간 데이터로 나타나는 도시의 움직임을 읽는다.','소재와 패턴 데이터를 활용해 트렌드를 읽는 방식으로 이어진다.','도시는 평균값으로 설명되는가?','패션','10. 9.(금) 14:00–15:20','15:20–16:00'],
+['휴먼 레지두','읽기','로봇 팔 설치','사람의 기술이 기계의 움직임으로 바뀌는 과정을 관찰한다.','로봇 팔의 작동 범위 밖에서 정해진 시간의 시연을 본다.','기술이 대신하고 난 뒤, 인간에게 남는 것은 무엇인가?'],
+['네오 파라스펙트럼 3','읽기','멀티모달 스테이지','공연과 강연이 한 무대에서 겹치는 장면을 보고 듣는다.','몸과 소리를 데이터로 바꾸는 퍼포먼스와 다중 영상에 관해 듣는다.','무대와 강연은 서로 다른 자리인가?','엔터','10. 9.(금) 10:30–11:50','11:50–12:30'],
+['시티 팰림프세스트','기록','터치 아카이브','텍스트를 터치해 해당 위치의 성수를 3D로 불러온다.','대기 인원을 확인하고 차례가 오면 참여 구역에서 기록을 찾아본다.','도시의 기록은 언제 완성되나?'],
+['디시전스케이프','시점','인터랙션','거리를 바꿔 가며 한 도시를 다른 시점에서 바라본다.','관객이 도시 장면을 탐색하고 선택하는 인터랙션을 다룬다.','당신은 도시를 어느 거리에서 보고 있나?','게임','10. 8.(목) 16:15–17:35','17:35–18:15'],
+['시티 시드','선택','선택 경험','다음 도시의 모습을 고르고 선택 카드에 기록한다.','관객의 선택을 모아 폐막식에서 공개한다. 관람 후 글라스하우스로 이동한다.','다음 도시는 어떤 모습이어야 할까?']
+];
+const groups=[4,5,5,5,5,6,6,7];
+const routes=[
+['전체 관람 동선','1층 전시와 3층 써밋을 거쳐 성수동 축제로 이어지는 경로',[1,2,3,4,5,6,7,8,9,10,11,12,13]],
+['목요일 · 게임 업계 관계자','10. 8. 목요일  ·  작품 07에서 게임 트랙과 네트워킹으로',[1,2,3,4,5,6,7,8,9,10,11,12,13]],
+['토요일 · 시민 관람객','10. 10. 토요일  ·  피칭 본선 관람 후 바로 성수동 축제로',[1,2,3,4,5,6,7,8,9,10,13]],
+['1층 전시만 관람','작품 8점을 둘러본 뒤 글라스하우스에서 후문으로 이동',[1,2,3,4,5,6,7,8,13]]];
+const timeB=['','','15:00','15:05','15:10','15:15','15:40','15:55','16:00','16:05','16:15','17:35','17:45','18:20'];
+const passList=[
+['주제전시','D동 1층 글라스하우스 안내 데스크','나비 날개'],
+['써밋','D동 3층 등록 데스크 옆','산봉우리'],
+['뮤직성수','성수 골목 야외 공연 구역 안내 부스 옆','음파'],
+['패션성수','성수이로 런웨이 시작점 안내 부스','교차 격자'],
+['테이스티 성수','서울숲 인근 펍지성수 입구 밖','부채꼴'],
+['필름 성수','성수아트홀·서울숲 상영 구역 입구','필름 띠'],
+['플레이성수','랜드마크 일대에서 온라인 미션 완료 화면 제시','픽셀'],
+['성수 아트페어','장소 확인 후 선정','겹친 액자'],
+['웹툰성수','장소 확인 후 선정','계단형 띠'],
+['성수메이드','장소 확인 후 선정','지그재그']];
+
+const B='#383838',D='#333333',W='#fff',G='#757575',S='#dddddd',L='#c4c4c4',Ice='#f3f3f3',C='#d4d4d4',V='#858585';
+const fmt=n=>Math.round(n*10)/10,seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),pad=n=>String(n).padStart(2,'0');
+const pt=(u,v,z=0)=>[fmt(258+u-v*.66),fmt(u*.18+v*.46-z)];
+const poly=(arr,fill,stroke=G,w=.92)=>'<polygon points="'+arr.join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
+const line=(arr,col=G,w=1,more='')=>'<polyline points="'+arr.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" '+more+'/>';
+const path=(d,f,c='none',w=1,more='')=>'<path d="'+d+'" fill="'+f+'" stroke="'+c+'" stroke-width="'+w+'" '+more+'/>';
+const circle=(x,y,r,fill,c='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+const ellipse=(x,y,rx,ry,fill,c='none',w=1)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+function txt(x,y,t,size=18,col=D,anchor='middle',weight=650,more=''){return '<text x="'+x+'" y="'+y+'" fill="'+col+'" font-size="'+size+'" font-weight="'+weight+'" text-anchor="'+anchor+'" '+more+'>'+t+'</text>'}
+function g(x,y,s,attr=''){return '<g transform="translate('+x+' '+y+')" '+attr+'>'+s+'</g>'}
+const P=(a,c,t,w)=>poly(a.map(v=>pt(...v)),c,t,w),ln=(a,c,w,e)=>line(a.map(v=>pt(...v)),c,w,e);
+function plane(x,y,w,d,z,f,s=G,r=.85){return P([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]],f,s,r)}
+function box(x,y,w,d,h,z=0,t=W,f=Ice,r=L,s=G,sw=.88){
+return P([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,h+z],[x,y+d,h+z]],f,s,sw)+P([[x+w,y+d,z],[x+w,y,z],[x+w,y,h+z],[x+w,y+d,h+z]],r,s,sw)+plane(x,y,w,d,h+z,t,s,sw)}
+function column(x,y){return box(x,y,6,6,54,0,W,Ice,L,'#929292')+box(x-1,y-1,8,8,3,53,S,Ice,L)}
+function board(x,y,w,h,z,color=D){return box(x,y,w,3,h,z,S,color,G,D)}
+function screen(x,y,w,h,z,content,c=B){let a=pt(x,y+3,z+h);return board(x,y,w,h,z,c)+'<g transform="matrix(1 .18 0 1 '+a[0]+' '+a[1]+')">'+content+'</g>'}
+function human(x,y,z=0,accent=false,sz=1){let c=accent?B:'#5b5b5b',p=pt(x,y,z);return g(...p,'<g transform="scale('+sz+')">'+ellipse(1,0,6,2,'#6f6f6f33')+path('M-2 0L-2 -9 M2 0L2 -9','none',c,1.9)+path('M-4 -8Q-4 -15 -2 -15L2 -15Q4 -15 4 -8L3 -6H-3Z',accent?V:W,c,1.2)+circle(0,-18,2.8,c)+'</g>')}
+function tree(x,y,sz=1){
+return g(x,y,'<g transform="scale('+sz+')">'+ellipse(-3,0,19,6,'#e4e4e4')+ellipse(0,-28,15,20,'#f1f1f1','#a1a1a1',1.25)+path('M0 1V-35 M0 -17L-7 -25M0 -25L6 -31','none','#939393',1.6)+'</g>')}
+function desk(x,y,w=32){return box(x,y,w,10,13,0,W,'#efefef',L)+box(x+5,y+1,9,3,6,13,G,D,G)+ln([[x+w-10,y+10,7],[x+w-4,y+10,7]],B,2)}
+function stair(x,y){
+let r=plane(x,y,37,56,0,'#dfdfdf');for(let i=7;i>=0;i--)r+=box(x,y+49-i*7,37,7,3*i+3,0,W,'#e4e4e4',L,G,.7);
+for(let dx of [0,37])r+=ln([[x+dx,y+56,0],[x+dx,y+56,12],[x+dx,y,35],[x+dx,y,24]],G,1.5);return r}
+function slab(){
+let s=box(0,0,742,228,13,-13,'#fbfbfb','#e9e9e9','#d4d4d4','#858585',1.3);
+s+=seq(24,i=>ln([[i*31,0],[i*31,228]],'#e5e5e5',.65))+seq(8,i=>ln([[0,i*30],[742,i*30]],'#e5e5e5',.65));
+s+=box(0,0,742,6,38,0,W,'#f1f1f1',S,'#a3a3a3')+seq(29,i=>ln([[i*25,6,0],[i*25,6,38]],'#d9d9d9',1))+ln([[3,6,31],[741,6,31]],'#cccccc',1);
+s+=seq(9,i=>column(3+i*87,5))+box(0,0,6,204,28,0,W,Ice,S)+box(737,0,5,47,40,0,W,Ice,S);
+return s}
+function hallStage(){
+let s=plane(12,17,295,126,1,'#eeeeee',L)+box(15,20,46,118,9,0,'#d2d2d2',V,'#b1b1b1',G)+box(17,22,5,112,63,9,Ice,L,'#292929',D);
+let a=pt(22,134,72);
+s+='<g transform="matrix(.66 -.46 0 1 '+a[0]+' '+a[1]+')">'+path('M7 52 L33 18L53 45 L85 10 L103 39','none','#b9b9b9',6)+txt(8,13,'SUMMIT',8.5,W,'start',700)+'</g>';
+s+=box(41,85,8,11,11,9,W,Ice,G)+human(37,70,9,true);
+for(let y=0;y<10;y++)for(let x=0;x<10;x++){
+for(let v of [18,87]){let u=87+x*21,b=v+y*5.7;s+=box(u,b,6.6,4.4,3.8,0,W,'#d6d6d6','#b7b7b7','#838383',.55)+box(u+5.4,b,1.6,4.4,4.9,3.8,W,'#c7c7c7',(x+y*7)%13===1?V:'#a2a2a2','#888888',.48)}}
+s+=ln([[77,81,1],[294,81,1]],W,3)+human(273,79,0,true)+human(260,83,0,false,.9);
+return s}
+function demo(){
+let s=box(316,6,5,116,24,0,W,Ice,L)+plane(325,16,143,126,.4,'#f3f3f3',L);
+for(let k=0;k<3;k++){let x=336+k*45;s+=screen(x,37,33,29,13,seq(4,i=>path('M'+(6+i*5)+' 22v-'+(4+(i*7+k*4)%15),'none',W,2.6)),k===0?B:'#747474')+desk(x+2,55,29)}
+s+=desk(363,103,37)+desk(413,103,37)+human(350,81)+human(386,94,0,true)+human(411,67)+human(444,125);
+return s}
+function networking(){
+let s=plane(479,16,150,127,.3,'#fbfbfb',L);
+for(let b of [44,106])for(let a of [501,536,571,606]){
+for(let i=0;i<6;i++){let angle=i*Math.PI/3+.4, xy=pt(a+Math.cos(angle)*15,b+Math.sin(angle)*15,3.5);s+=ellipse(...xy,3.8,2.3,'#e2e2e2',G,.78)}
+s+=box(a-2,b-2,4,4,10)+ellipse(...pt(a,b,9),12,6,S,G,.9)+ellipse(...pt(a,b,11),12,6,W,G,.95)}
+s+=human(535,73,0,true)+human(545,74)+human(616,133);
+return s}
+function f3(){
+return slab()+hallStage()+demo()+networking()+box(639,8,4,73,29,0,W,Ice,L)+box(644,6,49,52,18,0,'#eaeaea',Ice,S)+txt(...pt(669,32,15),'VIP',9,'#8f8f8f')+stair(700,21)+desk(663,91,59)+human(679,117,0,true)+human(695,112)+human(624,204)+human(604,194,0,true)+human(333,196)+human(206,196)+seq(6,i=>box(i*131,225,74,3,4,0,W,S,L));
+}
+function exhibit(i){
+let x=[0,145,211,272,334,402,474,543,607][i],s='';
+s+=plane(x-27,29,54,103,.1,i%2===0?'#f4f4f4':'#f0f0f0','#d0d0d0');
+if(i===1){s+=box(112,36,61,68,6,0,'#d3d3d3',V,C)+screen(116,37,53,62,6,txt(4,25,'C × S',15,W,'start',800)+path('M5 50H48M5 56H35','none',C,2),B)+human(147,76,6,true)+human(157,92,6)}
+if(i===2){s+=box(186,39,5,58,45,0,W,S,D)+screen(189,38,47,45,1,seq(6,j=>path('M2 '+(15+j*3)+' Q16 '+(2+j*3)+' 24 '+(16+j*3)+' T45 '+(17+j*3),'none',j%2?W:V,1.5)))+human(222,83,0,true)}
+if(i===3){s+=screen(246,49,52,52,2,seq(12,j=>path('M'+(4+4*j)+' 46v-'+(10+Math.sin(j*2.3)*11+j*1.9),'none',j%3?W:C,2.1)),B)+box(257,80,34,9,7)+human(267,110)}
+if(i===4){s+=box(312,45,46,55,12,0,W,S,L)+box(328,65,11,13,8,12,V,V,B);let p=pt(332,69,20);s+=g(...p,path('M0 0L-9 -16L7 -30L19 -21','none',D,6)+path('M0 0L-9 -16L7 -30L19 -21','none',S,3)+circle(-9,-16,4,B)+circle(7,-30,4,B)+path('M16 -18L16 -14 M21 -19L21 -14','none',G,1.8))+human(359,120)}
+if(i===5){s+=box(377,28,53,66,7,0,D,G,G)+seq(3,j=>screen(378+j*18,38+(j===1?0:11),16,j===1?57:47,6,seq(6,k=>path('M3 '+(6+k*5)+'L13 '+(10+k*5),'none',W,1.4)),j===1?D:V))+human(411,103,0,true)}
+if(i===6){s+=screen(449,40,51,39,6,seq(16,j=>'<rect x="'+(5+j%4*11)+'" y="'+(4+Math.floor(j/4)*8)+'" width="8" height="6" fill="'+(j%3?C:W)+'"/>'),'#626262')+desk(461,88,31)+human(475,116,0,true)}
+if(i===7){s+=screen(522,32,43,58,0,seq(4,j=>ellipse(21,28,5+4*j,10+4*j,'none',j%2?W:C,1.6)),B)+seq(3,j=>plane(529,67+j*15,31,5,.3,C,V,.6))+human(542,100)}
+if(i===8){s+=screen(588,44,42,48,0,circle(21,23,14,'#d7d7d7')+path('M21 41V24Q10 25 11 15Q20 14 21 23 Q20 12 32 13 Q31 24 21 24','none',B,2),W)+desk(600,86,27)+human(620,116,0,true)}
+return s}
+function f1(){
+let s=slab()+screen(19,28,62,44,1,txt(6,18,'D  01—08',10,W,'start')+path('M6 30H50M44 25L50 30L44 35','none',W,2),D)+desk(30,81,57)+human(40,68,0,true)+human(66,103)+human(76,110,0,true);
+s+=box(102,8,4,109,32,0,W,S,L)+seq(8,j=>exhibit(j+1))+stair(701,19)+box(647,76,76,53,3,0,'#eeeeee',S,L)+screen(657,69,42,31,3,txt(20,23,'i',23,W),B)+desk(660,104,37)+human(694,122)+human(718,112,0,true);
+s+=box(640,12,3,102,46,0,W,'#ededed','#dbdbdb89')+ln([[641,12,46],[732,12,46],[732,116,46],[641,116,46],[641,12,46]],'#9c9c9c',1.5);
+for(let i=0;i<4;i++)s+=ln([[642+i*30,116,0],[642+i*30,116,46]],'#9c9c9c',.94)
+s+=seq(6,i=>box(102+i*96,220,66,6,9,0,W,Ice,S))+human(165,204)+human(180,201,0,true)+human(332,197)+human(448,210,0,true)+human(437,208)+human(556,191)+human(646,204);
+s+=box(3,218,6,10,41)+box(71,218,6,10,41)+box(3,218,74,10,9,41,W,'#333333',G)+txt(...pt(39,228,43),'ENTRANCE',6,W,'middle',600,'transform="rotate(10 '+pt(39,228,43).join(' ')+')"');
+return s}
+function street(){
+let s=poly([[16,723],[139,528],[202,547],[82,742]],'#f5f5f5','#dedede')+seq(6,i=>poly([[46+i*4,666-i*6],[98+i*4,678-i*6],[100+i*4,675-i*6],[48+i*4,663-i*6]],W,'none'));
+s+=tree(55,607,.94)+tree(79,573,.66)+tree(164,679,1.08)+tree(191,665,.7);
+s+=g(54,727,poly([[-31,-7],[9,1],[39,-35],[-1,-43]],S,G)+seq(5,j=>line([[-25+5*j,-12-j*6],[13+5*j,-4-j*6]],W,4))+line([[-31,-7],[-31,-26],[-1,-62],[-1,-43]],G,2)+line([[9,1],[9,-18],[39,-54],[39,-35]],G,2)+line([[-31,-10],[-31,-52]],D,3)+circle(-31,-54,12,B)+txt(-31,-49,'3',15,W));
+s+=seq(2,i=>g(88+i*58,631+i*11,seq(4,j=>g(j*8,-j*13,ellipse(0,0,4,1.8,G)+line([[0,0],[0,-13]],G,1.4)+circle(0,-13,2,G)+(j!==3?line([[0,-12],[8,-25]],G,1):'')))));
+s+=tree(1044,713,1.25)+tree(1070,726,.75)+tree(903,737,.84);
+for(let [x,y] of [[1009,656],[1056,669],[979,676]]){
+s+=g(x,y,path('M-20 -24V0L9 6L23 -3V-34M9 6V-19','none',G,1.6)+poly([[-21,-22],[-7,-34],[12,-45],[8,-16]],Ice,G)+poly([[12,-45],[24,-28],[8,-16]],L,G)+poly([[-21,-22],[8,-16],[12,-45]],C,G)+path('M-19 -18L8 -12V-17L-20 -22Z',B)+path('M-19 0V-10L9 -4V6Z',W,G))}
+return s}
+function arrow(a,b,t=.55,c=B,len=8){let x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,rot=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;return g(x,y,poly([[-len,-len*.77],[len*.45,0],[-len,len*.77]],c,c,.6),'transform-origin="0 0"').replace('<polygon','<polygon transform="rotate('+rot+')"')}
+function track(points,c=B,dots=false,arrows=[],stroke=4.3){let s=line(points,W,stroke+4)+line(points,c,stroke,dots?'stroke-dasharray="7 8"':'');for(let i of arrows){let j=Math.floor(i);s+=arrow(points[j],points[j+1],i-j,c,stroke*1.95)}return s}
+const low=460,high=103;
+const coord=(f,u,v,z=0)=>{let a=pt(u,v,z);a[1]=fmt(a[1]+f);return a},down=(u,v,z=0)=>coord(low,u,v,z),up=(u,v,z=0)=>coord(high,u,v,z);
+const coords=[0,[73,694],[128,606],down(55,163),down(145,163),down(301,163),down(500,163),down(606,163),down(690,163),up(693,211),up(134,160),up(393,160),up(568,160),[995,729]];
+const markers=[null,[106,779,'성수역 3번 출구'],[222,693,'정문 대기'],[163,458,'워시'],[295,632,'01 선언'],[452,663,'02–05 관람'],[628,711,'06–07 체험'],[760,741,'08 선택'],[753,472,'글라스하우스'],[819,393,'써밋 등록'],[254,299,'메인 홀'],[508,345,'기업 데모'],[679,375,'네트워킹'],[981,789,'성수동 축제']];
+const halo='paint-order="stroke" stroke="white" stroke-width="6" stroke-linejoin="round"';
+function tag(i,muted=false){
+let [x,y]=coords[i],[lx,ly,t]=markers[i],active=idx===i,under=y<ly,offset=under?-22:9;
+let a=active?'#161616':muted?'#bfbfbf':'#565656',ang=i===2?[lx-23,ly-22]:[lx,ly+offset],lab=line([[x,y],ang],active?B:muted?'#cacaca':'#868686',active?2:1.25);
+return '<g class="pin '+(active?'chosen':'')+'" data-step="'+i+'" role="button" aria-label="'+i+' '+steps[i][1]+'" tabindex="0">'+lab+txt(lx,ly,t,19.5,a,'middle',700,halo)+circle(x,y,26,'transparent')+(active?circle(x,y,26,'#22222220','#222222',1.8):'')+circle(x,y,active?20:16,a,W,2.6)+txt(x,y+5.5,pad(i),16,W,'middle',700)+'</g>'}
+function floorLabel(n,x,y,t){
+return g(x,y,txt(0,0,n+'F',40,D,'start',740)+txt(0,30,t,20,D,'start',650)+line([[0,46],[66,46]],D,1.5),'class="pin" tabindex="0" role="button" aria-label="'+t+' 상세" data-view="'+n+'"')}
+function svgStart(w,h,lab){return '<svg xmlns="http://www.w3.org/2000/svg" class="drawing" viewBox="0 0 '+w+' '+h+'" stroke-linejoin="round" stroke-linecap="round" aria-label="'+lab+'" role="group">'}
+const a1=f1(),a3=f3();
+function overview(){
+let c=coords,skip=route===3,cit=route===2,gray='#afafaf',accent=skip?gray:B,returnColor=skip||cit?gray:B;
+let s=svgStart(1100,820,'1층 전시와 3층 써밋의 관람 동선 조감도');
+for(let p of [[0,0],[0,228],[742,0],[742,228]])s+=line([up(...p),down(...p)],'#c8c8c8',1.1,'stroke-dasharray="4 6"');
+s+=g(0,high,a3,skip?'opacity=".4"':'')+street()+g(0,low,a1);
+s+=floorLabel(3,43,105,'써밋')+floorLabel(1,43,448,'주제전시');
+s+=track([c[1],c[2],down(42,204),c[3],c[4],c[5],c[6],c[7],c[8]],B,false,[.55,1.5,3.6,4.55,5.51,6.49,7.5]);
+s+=track([c[8],[925,600],[925,348],c[9]],accent,true,[.5,1.62]);
+s+=track([c[9],up(693,211),up(98,211),up(98,160),c[10]],accent,false,[1.27,1.65,2.5]);
+s+=track([c[10],c[11],c[12],[905,307]],returnColor,false,[.5,1.5,2.47]);
+if(cit)s+=track([c[10],up(170,121),up(665,121),[905,307]],B,false,[1.27,1.66]);s+=track([[905,307],[990,324],[990,615],[952,667]],accent,true,[1.36,1.77]);
+s+=track([c[8],[952,667]],skip?B:'#919191',!skip,[.55],3.4)+track([[952,667],c[13]],B,false,[.56]);
+s+=txt(914,448,'상행',16,accent,'end',680,halo)+txt(1002,448,'하행',16,skip?gray:B,'start',680,halo)+txt(910,479,'동측 계단',15.7,G,'end',550,halo)+txt(910,502,'승강기',15.7,G,'end',550,halo)+txt(910,707,'후문',16,D,'middle',650,halo);
+for(let i=1;i<=13;i++)s+=tag(i,!activeRoute().includes(i));
+return s+'</svg>'}
+
+
+const journey=[
+null,['성수역 3번 출구','배너를 따라 D동으로'],['정문 외부 대기선','예약 확인 또는 현장 발권'],['워시 · 입장','종이 패스 수령'],['작품 01','전시의 시작과 선언'],
+['작품 02–05','감각과 도시 읽기'],['작품 06·07','기록 호출과 시점 체험'],['작품 08','다음 도시 선택 카드 작성'],['글라스하우스','전시 도장 · 잔여석 확인'],['3층 등록','등록 확인 · 써밋 도장'],['메인 홀','세션 또는 Pitch 본선'],['기업 데모','시연 관람 · 교류 신청'],['네트워킹','관심 트랙별 대화'],['후문 → 성수동 축제','다음 축제에서 도장 모으기']];
+function flowPos(i){let r=Math.floor((i-1)/4),c=(i-1)%4;return [i===13?418:155+263*(r===1?3-c:c),[102,293,518,711][r]]}
+function journeyDiagram(){
+let s=svgStart(1100,820,'관람 단계와 선택에 따른 세 가지 퇴장 경로'),gray='#c7c7c7',normal=route!==3?B:gray,end=route<2?B:gray,cit=route===2?B:route===0?G:gray,bypass=route===3?B:route===0?G:gray;
+let wire=(pts,c,dash=false)=>line(pts,c,3.2,dash?'stroke-dasharray="7 7"':'')+arrow(pts.at(-2),pts.at(-1),.99,c,8);
+let boxlabel=(x,y,w,t,c)=>g(x,y,'<rect x="'+(-w/2)+'" y="-16" width="'+w+'" height="32" rx="16" fill="white" stroke="'+c+'" stroke-width="1.15"/>'+txt(0,6,t,16,c));
+s+='<rect x="0" y="200" width="1100" height="184" fill="#f6f6f6"/><rect x="0" y="619" width="1100" height="201" fill="#f6f6f6"/>';
+for(let [y,t] of [[30,'진입 및 입장'],[219,'1F   주제전시'],[442,'3F   써밋'],[641,'1F   후문 및 외부']])s+=txt(54,y,t,16,G,'start',650);
+for(let i of [1,2,3,5,6,7,9,10,11]){let [x,y]=flowPos(i),dir=i>=5&&i<=7?-1:1;s+=wire([[x+dir*111,y],[x+dir*146,y]],i===9?normal:i>9?end:B)}
+s+=wire([[944,154],[944,236]],B)+wire([[155,345],[155,461]],normal)+boxlabel(155,393,127,'써밋 참여',normal)+txt(244,399,'동측 계단 또는 승강기 이용',17,G,'start',520);
+s+=wire([[45,293],[20,293],[20,711],[301,711]],bypass,route!==3)+boxlabel(153,711,151,'전시 후 바로 퇴장',bypass);
+s+=wire([[418,570],[418,654]],cit,route!==2)+boxlabel(418,609,137,'피칭 관람 후',cit);
+s+=wire([[944,570],[944,711],[535,711]],end)+boxlabel(748,711,212,'네트워킹 후 1층 복귀',end);
+for(let i=1;i<=13;i++){
+let [x,y]=flowPos(i),[name,desc]=journey[i],on=idx===i,off=!activeRoute().includes(i);
+if(i===10&&route===2)desc='Pitch 본선 관람';if(i===10&&route===1)desc='게임 트랙 세션 참석';
+let box='<rect x="-110" y="-51" width="220" height="102" rx="12" stroke="'+(on?B:off?'#e4e4e4':'#bfbfbf')+'" stroke-width="1.4" fill="'+(on?B:W)+'"/>';
+box+=txt(-92,-24,pad(i),16,on?W:off?gray:B,'start',750)+txt(-92,2,name,20,on?W:off?'#a7a7a7':D,'start',730)+txt(-92,29,desc,15.4,on?'#f7f7f7':off?'#a0a0a0':'#666666','start',500);
+if(route===1&&timeB[i])box+=txt(92,-24,timeB[i],15,on?W:G,'end',550);
+s+=g(x,y,box,'class="flowbox '+(on?'chosen':'')+'" tabindex="0" role="button" aria-label="'+pad(i)+' '+name+'" data-step="'+i+'"')}
+return s+'</svg>'}
+
+
+function passArtwork(done) {
+  const filled = new Set(done), paper = '#fff';
+  const repeat = (n, fn) => Array.from({length:n}, (_,i)=>fn(i)).join('');
+  const stamp = (n,x,y,d) =>
+    `<path transform="translate(${x} ${y})" fill="${filled.has(n)?'#363636':'#e6e6e6'}" fill-rule="evenodd" d="${d}"/>`;
+  const wave = repeat(3,i=>`M0 ${8+i*16}q16-15 32.5 0t32.5 0t32.5 0t32.5 0v8q-16 15-32.5 0t-32.5 0t-32.5 0t-32.5 0Z`);
+  const weave = repeat(4,i=>`M${4+14*i} 0h8v54h-8Z`)+repeat(4,j=>`M0 ${2+14*j}h58v8H0Z`)+repeat(4,i=>repeat(4,j=>(i+j)%2?`M${4+14*i} ${14*j}h8v12h-8Z`:`M${2+14*i} ${2+14*j}h12v8h-12Z`));
+  const film = 'M0 9L130 0V46L0 55Z'+repeat(10,i=>`M${4+13*i} ${13-.9*i}l6-.42v5l-6 .42Z M${4+13*i} ${46-.9*i}l6-.42v5l-6 .42Z`);
+  const blocks = ['101001101001','011111100110','110101111011','011110111100','100101010011'].map((row,j)=>repeat(12,i=>row[i]==='1'?`M${i*11} ${j*11}h10v10h-10Z`:'')).join('');
+  const glyph = {
+    '2':[36,'M0 50V41L19 24Q24 20 24 16Q24 10 18 10Q11 10 11 18H0Q0 0 18 0Q36 0 36 15Q36 24 26 32L16 40H36V50Z'],
+    '0':[38,'M19 0Q38 0 38 25T19 50T0 25T19 0Z M19 10Q12 10 12 25T19 40T26 25T19 10Z'],
+    '6':[37,'M36 14H25Q24 9 19 9Q12 9 12 21Q16 17 22 17Q37 17 37 33Q37 50 19 50Q0 50 0 26Q0 0 19 0Q34 0 36 14Z M19 26Q12 26 12 33T19 40T26 33T19 26Z'],
+    C:[38,'M38 19H26Q25 10 19 10Q12 10 12 25T19 40Q25 40 26 31H38Q37 50 19 50Q0 50 0 25T19 0Q37 0 38 19Z'],
+    R:[37,'M0 50V0H19Q36 0 36 15Q36 25 28 29L38 50H25L17 32H12V50Z M12 10V22H18Q24 22 24 16T18 10Z'],
+    E:[32,'M0 0H32V10H12V20H30V30H12V40H32V50H0Z'],
+    A:[41,'M0 50L14 0H28L42 50H29L27 41H14L12 50Z M16 31H25L20.5 12Z'],
+    T:[36,'M0 0H36V11H24V50H12V11H0Z'],
+    I:[12,'M0 0H12V50H0Z'],
+    V:[41,'M0 0H13L21 35L29 0H42L28 50H14Z'],
+    X:[40,'M0 0H14L21 15L28 0H41L28 24L42 50H28L20 34L12 50H-1L13 25Z'],
+    ' ':[9,''],
+    S:[37,'M36 16H24Q24 9 18 9Q12 9 12 14C12 21 37 17 37 34Q37 50 19 50Q0 50 0 33H12Q12 41 19 41Q25 41 25 36C25 29 1 33 1 15Q1 0 18 0Q36 0 36 16Z'],
+    O:[40,'M20 0Q40 0 40 25T20 50T0 25T20 0Z M20 10Q12 10 12 25T20 40T28 25T20 10Z'],
+    N:[39,'M0 50V0H12L28 28V0H39V50H27L11 22V50Z'],
+    G:[39,'M39 17H27Q26 10 20 10Q12 10 12 25T20 40Q27 40 28 31H19V22H39V50H31L30 45Q26 50 18 50Q0 50 0 25T20 0Q37 0 39 17Z'],
+    U:[38,'M0 0H12V32Q12 40 19 40T26 32V0H38V32Q38 50 19 50T0 32Z']
+  };
+  function type(str,x,y,w,h) {
+    let pos=0;
+    const paths=[...str].map(ch=>{
+      const [width,d]=glyph[ch], start=pos;
+      pos+=width+3;
+      return d?`<path transform="translate(${start} 0)" d="${d}"/>`:'';
+    }).join('');
+    return `<g transform="translate(${x} ${y}) scale(${w/(pos-3)} ${h/50})" fill="#1e1e1e" fill-rule="evenodd">${paths}</g>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 296 420" role="img" aria-label="2026 CREATIVE X SEONGSU 성수 변용 패스, 도장 ${filled.size}개">
+    <rect x=".5" y=".5" width="295" height="419" fill="${paper}" stroke="#dedede"/>
+    ${stamp(8,14,14,'M0 32H84V55H73V43H0Z M23 16H107V55H96V27H23Z M46 0H130V55H119V11H46Z')}
+    ${stamp(9,152,14,repeat(2,i=>`M0 ${24+i*21}h30v-8h30v-8h30v-8h40v10h-28v8h-30v8h-30v8H0Z`))}
+    ${stamp(3,14,75,wave)}
+    ${stamp(2,152,75,'M0 55L35 11L51 30L78 0L130 55H108L78 23L51 54L35 35L19 55Z')}
+    ${stamp(4,14,137,weave)}
+    ${stamp(5,224,137,'M0 54V17A37 37 0 0 1 37 54Z M58 0V37A37 37 0 0 1 21 0Z')}
+    ${type('2026',80,137,136,54)}
+    ${type('CREATIVE',14,198,268,40)}
+    ${type('X SEONGSU',14,244,268,39)}
+    ${stamp(1,14,290,'M63 54C28 55 0 29 0 4C20 -4 50 12 63 54Z M67 54C80 12 110 -4 130 4C130 29 102 55 67 54Z M0 55V27Q12 48 39 55Z M130 55V27Q118 48 91 55Z')}
+    ${stamp(6,152,290,film)}
+    ${stamp(7,14,352,blocks)}
+    ${stamp(10,152,352,'M0 26L24 0L46 27L68 0L90 27L112 0L130 22V48L112 27L90 54L68 27L46 54L24 27L0 54Z')}
+  </svg>`;
+}
+
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const icons={
+ back:'M19 12H5M11 5L4 12L11 19',next:'M4 12H20M13 5L20 12L13 19',reset:'M4 5V11H10M4 11A8.3 8.3 0 1 1 5.1 16',
+ fit:'M4 9V4H9M15 4H20V9M4 15V20H9M15 20H20V15',play:'M6 4L20 12L6 20Z',pause:'M6 5H10V19H6ZM14 5H18V19H14Z',tick:'M4 12L10 18L20 6',chev:'M9 5L16 12L9 19'};
+const icon=(i,n=17)=>'<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="'+(['play','pause'].includes(i)?'currentColor':'none')+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>';
+let idx=1,route=0,view=0,mode=0,work=1,trackId=7,zoom=1,timer=null,stamps=[1,2],last=2;
+const activeRoute=()=>routes[route][2],position=()=>activeRoute().indexOf(idx),mobile=()=>innerWidth<=790;
+const toggle=(b,s)=>{b.classList.toggle('sel',s);b.setAttribute('aria-pressed',s)};
+const workName=i=>art[i-1][0];
+const stage=$('.stage');
+function options(){for(let sel of [$('#route'),$('#mobileRoute')]){
+sel.innerHTML=routes.map(([n],i)=>'<option value="'+i+'">'+n+'</option>').join('');sel.onchange=()=>chooseRoute(+sel.value)}
+$('#reset').innerHTML=icon('reset',15)+'<span>처음으로</span>';$('#fit').innerHTML=icon('fit',16)}
+function nav(){
+$('#mobileRoute').value=$('#route').value=route;
+$('#nav').classList.toggle('timed',route===1);
+$('#nav').innerHTML=[['진입','외부',1,2],['주제전시','1F',3,8],['써밋','3F',9,12],['퇴장 및 축제 연계','외부',13,13]].map(([t,f,a,b])=>{
+let nums=activeRoute().filter(i=>i>=a&&i<=b);if(!nums.length)return '';
+return '<section class="routePart"><h3>'+t+'<span>'+f+'</span></h3>'+nums.map(i=>'<button class="step '+(i===idx?'sel':'')+'" data-step="'+i+'" '+(idx===i?'aria-current="step"':'')+'><span class="num">'+pad(i)+'</span><span>'+stepLabel(i)+'</span>'+(route===1&&timeB[i]?'<time>'+timeB[i]+'</time>':'')+'</button>').join('')+'</section>'}).join('')}
+function stepLabel(i){return i===10?(route===2?'Pitch 본선':route===1?'게임 트랙':steps[i][1]):steps[i][1]}
+const onBoard=()=>view===0||view===2;function chooseRoute(r){stop();route=r;idx=1;if(view!==2)view=0;mode=0;trackId=7;stamps=r===3?[1]:[1,2];last=stamps.length;zoom=1;render();closeMenu();$('.left').scrollTop=0}
+function go(i,auto=false,focusArt=false){
+if(!auto)stop();if(!activeRoute().includes(i))route=0;
+idx=i;mode=0;
+if(!focusArt&&view!==2)view=0;
+if(idx>=4&&idx<=7)work=groups.indexOf(idx)+1;
+render();closeMenu();
+if(onBoard()&&zoom>1)centerCurrent();
+if(auto&&idx===13)stop()}
+function switchView(v){
+stop();mode=0;view=v;zoom=1;
+if(v===1){if(idx<3||idx>8)idx=4;if(idx>=4&&idx<=7&&groups[work-1]!==idx)work=groups.indexOf(idx)+1}
+if(v===3){if(route===3)route=0;if(idx<9||idx>12)idx=10}
+render();$('#aux').scrollTop=0}
+function selectWork(k){stop();view=1;mode=0;work=k;idx=groups[k-1];render()}
+function selectTrack(k){stop();trackId=k;idx=10;view=3;mode=0;if(route===2||route===3||route===1&&k!==7)route=0;render()}
+function stepMove(delta,auto=false){let target=activeRoute()[position()+delta];if(target)go(target,auto)}
+function playButton(){
+let label=timer?'일시정지':'동선 재생';
+$('#play').innerHTML=icon(timer?'pause':'play',13)+'<span>'+label+'</span>';$('#play').setAttribute('aria-label',label);$('#play').title=label}
+function stop(){if(timer)clearInterval(timer);timer=null;playButton()}
+function play(){
+if(timer)return stop();if(idx===13||!onBoard())go(idx===13?1:idx);mode=0;render();
+timer=setInterval(()=>stepMove(1,true),3600);playButton()}
+function title(){
+let label=view===2?['관람 순서도',route?routes[route][1]:'전시를 마친 뒤 써밋에 참여하거나 후문으로 바로 이동한다.']:view===0?['관람 동선도',route?routes[route][1]:'에스팩토리 D동  ·  성수역에서 전시와 써밋을 거쳐 성수동 축제까지']:view===1?['성수, 다음 사용법','1층 주제전시  ·  선언 → 감각 → 읽기 → 기록 → 시점 → 선택']:view===3?['써밋 프로그램','3층  ·  작품에서 만난 주제를 강연과 대화로 이어 간다.']:['성수 변용 패스','축제 프로그램을 방문할 때마다 종이 패스의 문양이 하나씩 채워진다.'];
+$('#title').textContent=label[0];$('#subtitle').textContent=label[1];
+$$('.tabs button').forEach(b=>toggle(b,Number(b.dataset.view)===view));
+$$('.seg button').forEach(b=>toggle(b,Number(b.dataset.tab)===mode));
+$('.seg button').textContent=view===4?'패스 이용':view===1&&idx>=4&&idx<=7?'작품 상세':'관람 단계';
+$('.tools').hidden=!onBoard();$('#board').hidden=!onBoard();$('#aux').hidden=onBoard();playButton()}
+function block(k,title,p){return '<div class="block"><span class="kicker">'+k+'</span><h3>'+title+'</h3><p class="hint">'+p+'</p></div>'}
+function micro(a,b,c=''){return '<div class="micro"><b>'+a+'</b><span>'+b+'</span>'+(c?'<span>'+c+'</span>':'')+'</div>'}
+function intro(tag,t,txt){return tag+'<h2>'+t+'</h2><p class="copy">'+txt+'</p>'}
+function link(data,txt){return '<button class="textlink" data-'+data+'>'+txt+icon('next',15)+'</button>'}
+function nextBtn(i,label,desc){return '<button class="next" data-step="'+i+'"><div><span class="idx">'+pad(i)+'</span>'+(label||stepLabel(i))+(desc?'<small>'+desc+'</small>':'')+'</div>'+icon('next',19)+'</button>'}
+function inspector(){
+let el=$('#info'),d=steps[idx],s='',tp=route===1?timeB[idx]:route===2&&idx===10?'13:00–16:20':'',chip=micro('단계 '+pad(idx),d[2],tp);
+if(view===4){
+let [a,b,c]=passList[last-1],count=stamps.length;
+if(mode)s=intro(micro('성수 변용 패스','설계 의도'),'다음 축제로 이어지는 도장','매장에서 도장을 모아 경품을 추첨하던 방식에서, 축제 프로그램을 찾아갈 때마다 포스터가 완성되는 방식으로 바꾼다.')+block('운영 범위','D동 2곳과 성수동 8곳','주제전시와 써밋은 직접 운영한다. 외부 8곳은 협의 대상이며, 협의가 어려운 곳은 당일 방문 사진을 교환 데스크에서 확인한다.')+block('발급·교환','개인정보 없이 1인 1장','어느 지점에서든 시작할 수 있다. 보상은 1층 글라스하우스에서 카드 번호당 한 번 교환한다.')+'<p class="quiet" style="margin-top:18px">제안서 18, 30, 35–36쪽</p>';
+else s=intro(micro('도장 '+count+' / 10',last<=2?'D동 내 운영':'외부 협의 예정'),a,b)+
+'<p class="hint">도장 문양 · '+c+'</p><div class="block"><h3>나의 성수 키트</h3>'+
+[[3,'기본 참 1개와 실버 볼체인'],[5,'분야 참 9종 중 2개 추가 선택'],[10,'포스터 완성 인증 후 폐막식 초청석 30석에 신청한다. 초과 시 추첨한다.']].map(([n,z])=>'<div class="prize '+(count>=n?'on':'')+'"><b>'+n+'곳</b><span>'+z+'</span></div>').join('')+'</div>'+block('교환 장소','1층 글라스하우스','전시와 써밋만 방문하면 도장은 2개다. 다른 축제 한 곳을 더 방문하면 첫 보상을 받을 수 있다.')+link('step="8"','교환 데스크 위치 보기');
+el.innerHTML=s;$('#pager').innerHTML='<button class="btn" data-view="0">'+icon('back',15)+'전체 조감도</button>';return}
+let a=d[0],p=d[3],b=d[4],c=d[5];
+if(idx===8&&route===3)p='전시 도장을 찍고 글라스하우스 앞 포토존에서 관람을 마무리한다. 보상 교환 기준을 확인한 뒤 후문으로 향한다.';
+if(idx===8&&route===1)p='주제전시 도장을 찍고, 안내 화면에서 16시 15분에 시작하는 게임 트랙의 잔여 좌석을 확인한다.';
+if(idx===8&&route===2)p='주제전시 도장을 찍은 뒤 3층에서 열리는 Pitch 본선 관람을 위해 등록 안내를 확인한다.';
+if(idx===10&&route===1){a='게임 트랙 세션';p='작품 07 디시전스케이프와 연결된 세션에서 관람객이 도시 장면을 탐색하고 선택하는 방식을 듣는다.';b='10. 8.(목) 16:15–17:35';c='발표와 대담, 질의응답을 들은 뒤 기업 데모로 이동한다.'}
+if(idx===10&&route===2){a='Pitch 본선 관람';p='창업팀 12곳의 발표와 심사위원 질의응답을 관람한다. 본선이 끝나면 1층으로 내려가 후문으로 나간다.';b='10. 10.(토) 13:00–16:20';c='토요일 시민 관람 예시에서는 기업 데모와 트랙 네트워킹을 거치지 않는다.'}
+if(idx===11&&route===1)p='07 디시전스케이프와 관련된 게임 트랙 기업의 데모를 보고 QR로 네트워킹을 신청한다.';
+if(idx===12&&route===1){p='게임 트랙 네트워킹 테이블에 앉아 기업·창작자와 대화한다. 세션 종료 후 동측 계단을 따라 1층으로 내려간다.';b='게임 네트워킹 · 17:35–18:15';c='관람 예시에서는 기업 데모를 본 뒤 17시 45분에 합류한다.'}
+if(idx===13&&route!==3)p='동측 계단이나 승강기로 1층에 돌아온다. 글라스하우스에서 보상 기준을 확인하고 후문으로 나가 성수동의 다음 축제 프로그램으로 향한다.';
+if(mode){s=intro(chip,a,d[6])+block('현장 안내',b,c)+'<div class="block quiet">제안서 '+d[7]+'쪽</div>'+link('notes','자료 및 설계 범위')}
+else if(view===1&&idx>=4&&idx<=7){
+let [an,theme,type,act,ex,q,tr,time]=art[work-1];s=intro(micro('작품 '+pad(work),theme,type),an,act)+block('작품 안내판의 질문',q,ex);
+if(tr)s+=block('3층 연계 세션',tr+' 트랙',time)+link('track="'+work+'"','연계 세션 보기');
+s+='<div class="nextgroup"><div class="kicker">다음 관람 지점</div>'+(work<8?'<button class="next" data-art="'+(work+1)+'"><span><span class="idx">'+pad(work+1)+'</span>'+workName(work+1)+'</span>'+icon('next')+'</button>':nextBtn(8,'글라스하우스','주제전시 도장 · 세션 확인'))+'</div>'}
+else{
+s=intro(chip,a,p)+block('현장 안내',b,c);
+if(idx===3||idx===8||idx===13)s+=link('view="4"','성수 변용 패스 보기');
+if(idx>=4&&idx<=7){s+='<div class="artsteps">'+art.map((r,j)=>groups[j]===idx?'<button data-art="'+(j+1)+'">'+pad(j+1)+' '+r[0]+'</button>':'').join('')+'</div>'}
+if(idx>=9&&idx<=12&&view!==3)s+=link('view="3"','써밋 공간과 일정 보기');
+if(view===3&&idx===10&&route!==2){
+let t=art[trackId-1];s=intro(micro('단계 10','3F',t[6]+' 트랙'),t[6]+' 트랙 세션',t[4])+block('메인 홀',t[7],'세션 후 네트워킹은 '+t[8]+'에 진행한다.')+link('art="'+trackId+'"','작품 '+pad(trackId)+' '+t[0]+' 보기')}
+let extra='';
+if(idx===8&&route===0)extra=nextBtn(9,'3층 써밋으로','동측 계단 또는 승강기 이용')+nextBtn(13,'후문으로 바로 이동','1층 전시만 관람한 경우');
+else if(idx===10&&route===0)extra=nextBtn(11,'기업 데모','게임 트랙 관람 예시')+nextBtn(13,'1층으로 내려가기','토요일 Pitch 관람 예시');
+else if(idx===13)extra='<button class="next" data-view="4"><span>성수동 축제 8곳 보기<small>패스 도장과 보상 기준 확인</small></span>'+icon('next')+'</button>';
+else{let next=activeRoute()[position()+1];extra=nextBtn(next,'',next===13?(idx===8?'전시 관람 후 후문으로 이동':'1층 복귀 후 후문으로 이동'):next===9?'동측 계단 또는 승강기 이용':next===10&&route===2?'토요일 13:00–16:20':next===10&&route===1?'목요일 16:15–17:35':'')}
+s+='<div class="nextgroup"><span class="kicker">'+(idx===13?'축제 연계':'다음 관람 지점')+'</span>'+extra+'</div>';
+if(idx===1)s+='<div class="block"><span class="kicker">관람 경로 예시</span>'+[1,2,3].map(i=>'<button class="pair routeExample" data-r="'+i+'">'+routes[i][0]+icon('chev',14)+'</button>').join('')+'</div>';
+}
+el.innerHTML=s;
+let isArt=view===1&&idx>=4&&idx<=7,n=isArt?work:position()+1,total=isArt?8:activeRoute().length;
+$('#pager').innerHTML='<div class="progress"><div style="width:'+n/total*100+'%"></div></div><div class="pagerow"><button class="btn" data-move="-1" '+(n===1?'disabled':'')+'>'+icon('back',14)+'이전</button><span>'+(isArt?'작품 ':'')+pad(n)+' / '+pad(total)+'</span><button class="btn" data-move="1">'+(n===total?(isArt?'전시 출구':'처음'):'다음')+icon('next',14)+'</button></div>'}
+function pathButtons(nums){return '<div class="visitpath">'+nums.map(n=>'<button data-local="'+n+'" class="'+(idx===n?'sel':'')+'">'+pad(n)+' '+(n===4?'선언':n===5?'관람':n===6?'체험':n===7?'선택':stepLabel(n))+'</button>').join(icon('chev',13))+'</div>'}
+function floorMap(f){
+let is1=f===1,nums=is1?[3,4,5,6,7,8]:[9,10,11,12],k=is1?low:high;
+let c=coords;
+return '<div class="flmap">'+svgStart(1010,408,is1?'1층 주제전시':'3층 써밋')+g(-48,92-k,g(0,k,is1?a1:a3)+(is1?track(nums.map(n=>coords[n]),B,false,[.54,1.51,2.52,3.5,4.54]):track([c[9],up(98,211),up(98,160),c[10]],B,false,[.28,.63,1.4])+(route===2?track([c[10],up(170,121),up(665,121),[905,307]],B,false,[1.29,1.75]):track([c[10],c[11],c[12]],B,false,[.5,1.5])))+nums.map(i=>{
+let [x,y]=c[i],a=idx===i,name=is1?['워시','01','02 – 05','06 · 07','08','글라스하우스'][i-3]:['등록','메인 홀','기업 데모','네트워킹'][i-9];
+let lx=i===9?x+42:i===12?x-28:i===3?x-36:x,ly=y+(is1?85:80);
+return '<g class="pin" role="button" tabindex="0" aria-label="'+name+'" data-local="'+i+'">'+line([[x,y],[lx,ly-29]],G,1.5)+circle(x,y,18,a?B:activeRoute().includes(i)?D:L,W,2.5)+txt(x,y+6,pad(i),16,W)+txt(lx,ly-2,name,20,a?B:D,'middle',700,halo)+'</g>'}).join(''))+'</svg></div>'}
+function aux(){
+let h='';
+if(view===1){
+h='<h3>작품 8점의 관람 순서</h3><p class="hint">각 작품을 선택하면 관람 행동과 안내판의 질문을 볼 수 있다.</p>';
+h+='<div class="works">'+art.map(([a,t,type,z,b,c,tr],i)=>{
+let x=[145,211,272,334,402,474,543,607][i],pos=pt(x,77,0);
+return '<button class="worklink '+(i+1===work&&idx===groups[i]?'sel':'')+'" data-art="'+(i+1)+'"><span class="badge">'+pad(i+1)+'　'+t+'</span>'+svgStart(132,128,a)+g(66-pos[0],96-pos[1],exhibit(i+1))+'</svg><b>'+a+'</b><small class="'+(tr?'tracklabel':'')+'">'+(tr?'3F '+tr+' 트랙 ↗':type)+'</small></button>'}).join('')+'</div>'+pathButtons([3,4,5,6,7,8])+'<p class="quiet">정문에서 입장해 작품을 순서대로 본다. 06·07은 체험하는 곳과 지켜보는 곳을 나눈다.</p>'+link('step="8"','글라스하우스에서 다음 경로 선택');
+}else if(view===3){
+h='<h3>써밋 관람 순서</h3><p class="hint">동측 계단과 승강기로 3층에 도착한다. 등록 후 메인 홀로 이동한다.</p>'+floorMap(3);
+if(route===2)h+='<h3>시민 관람객 · 10월 10일 토요일</h3>'+pathButtons([9,10,13])+'<p class="hint">13:00–16:20 　Pitch 본선 12팀 발표와 질의응답을 관람한다. 네트워킹 라운지는 이날 17시부터 투자 상담 전용으로 운영한다.</p>'+link('step="13"','1층 후문으로 이동');
+else h+='<h3>작품과 연결된 세션</h3><p class="quiet" style="margin:7px 0 10px">1층 작품을 선택하면 같은 주제의 3층 세션과 네트워킹 시간을 확인할 수 있다.</p>'+[7,5,3].map(i=>'<button class="summitRow '+(trackId===i?'sel':'')+'" data-track="'+i+'"><span><small>'+pad(i)+'</small>'+workName(i)+'</span>'+icon('next',14)+'<b>'+art[i-1][6]+' 트랙</b><time>'+art[i-1][7]+'</time></button>').join('')+'<p class="quiet" style="margin-top:15px">10. 10.(토) 13:00–16:20　Pitch 본선　 ·　10. 11.(일) 14:00–18:00　CT 컨퍼런스</p>';
+}else if(view===4){
+h='<h3>문양 도장 10곳</h3><p class="hint">방문 지점을 선택해 도장을 찍거나 지워 보세요. 10곳을 모두 모으면 포스터가 완성됩니다.</p><div class="pass"><figure>'+passArtwork(stamps)+'<figcaption>성수 변용 패스 · A5 문양 구성 예시</figcaption></figure><div class="stampList">'+passList.map(([n],j)=>'<button data-stamp="'+(j+1)+'" class="'+(stamps.includes(j+1)?'sel':'')+'" aria-pressed="'+stamps.includes(j+1)+'"><span class="check">'+(stamps.includes(j+1)?icon('tick',13):pad(j+1))+'</span>'+n+'<span class="place">'+(j===0?'1층':j===1?'3층':'외부')+'</span></button>').join('')+'<div class="row" style="gap:8px;margin-top:15px"><button class="btn" data-fill="0">모두 지우기</button><button class="btn" data-fill="1">완성 예시</button></div></div></div><p class="quiet" style="margin-top:20px">모든 스탬프 지점에서 시작할 수 있다. 외부 8곳의 스탬프 위치는 협의 후 확정한다.</p>'}
+$('#aux').innerHTML=h}
+function size(keep=false){
+if(!onBoard())return;
+let w=stage.clientWidth,h=stage.clientHeight,orig=stage.scrollWidth,oh=stage.scrollHeight;
+let x=(stage.scrollLeft+w/2)/orig,y=(stage.scrollTop+h/2)/oh;
+let width=Math.min(w*.98,h*1100/820*.98)*zoom,height=width*820/1100;
+$('#inside').style.width=Math.max(w,width)+'px';$('#inside').style.height=Math.max(h,height)+'px';
+$('#canvas').style.cssText='width:'+width+'px;height:'+height+'px';
+if(keep)stage.scrollTo(x*stage.scrollWidth-w/2,y*stage.scrollHeight-h/2);
+stage.classList.toggle('grab',zoom>1);
+$('#zoomVal').textContent=Math.round(zoom*100)+'%';$('#minus').disabled=zoom<=.7;$('#plus').disabled=zoom>=2.8}
+function centerCurrent(){
+let [x,y]=view===2?flowPos(idx):coords[idx],c=$('#canvas');stage.scrollTo({left:c.offsetLeft+c.clientWidth*x/1100-stage.clientWidth/2,top:c.offsetTop+c.clientHeight*y/820-stage.clientHeight/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
+function magnify(f){zoom=Math.min(2.8,Math.max(.7,Math.round(100*f)/100));size(true);if(zoom<=1)stage.scrollTo(0,0)}
+function render(){
+title();nav();inspector();
+if(onBoard()){$('#canvas').innerHTML=view===2?journeyDiagram():overview();$('.legend').innerHTML=view===2?'<div class="key"><span><i class="selectdot"></i>선택 단계</span><span><i></i>관람 순서</span><span><i class="dash alt"></i>다른 경로</span></div><span>제안서 22–24쪽 기준</span>':'<div class="key"><span><i class="selectdot"></i>선택 단계</span><span><i></i>관람 동선</span><span><i class="dash"></i>층간 이동</span>'+(route===3?'':'<span><i class="dash alt"></i>바로 퇴장</span>')+'</div><span>공간 배치 개략도 · 실측 전</span>';size()}else aux();
+$('.right').scrollTop=0;
+if(timer&&innerWidth>1000){let el=$('#nav .sel');if(el)el.scrollIntoView({block:'nearest'})}}
+function closeMenu(){$('#navpanel').classList.remove('show');$('#menubtn').setAttribute('aria-expanded','false')}
+let pulled=false,drag;
+stage.addEventListener('pointerdown',e=>{pulled=false;if(zoom<=1||e.pointerType==='touch'||e.button!==0)return;drag=[e.clientX,e.clientY,stage.scrollLeft,stage.scrollTop]});
+window.addEventListener('pointermove',e=>{if(!drag)return;let x=e.clientX-drag[0],y=e.clientY-drag[1];if(Math.hypot(x,y)>5){pulled=true;stage.classList.add('drag');stage.scrollTo(drag[2]-x,drag[3]-y)}});
+for(let k of ['pointerup','pointercancel','blur'])window.addEventListener(k,()=>{drag=null;stage.classList.remove('drag');setTimeout(()=>pulled=false,40)});
+document.addEventListener('click',e=>{
+if(pulled)return;
+if($('#navpanel').classList.contains('show')&&!e.target.closest('#navpanel,#menubtn')){closeMenu();return}
+let b=e.target.closest('button,[data-step],[data-view],[data-local]');if(!b)return;let d=b.dataset;
+if('step' in d){if(+d.step===13&&route===0&&b.classList.contains('next')&&[8,10].includes(idx)){route=idx===8?3:2;stamps=route===3?[1]:[1,2];last=stamps.length}go(+d.step);if(mobile()&&b.classList.contains('next')||mobile()&&b.classList.contains('textlink'))$('main').scrollIntoView()}
+else if('r' in d)chooseRoute(+d.r);
+else if('local' in d){if(!activeRoute().includes(+d.local))route=0;go(+d.local,false,true);if(mobile())$('.right').scrollIntoView()}
+else if('view' in d){switchView(+d.view);if(mobile()&&!b.closest('.tabs'))$('main').scrollIntoView()}
+else if('art' in d){let fromCard=b.classList.contains('worklink');selectWork(+d.art);if(mobile())(fromCard?$('.right'):$('main')).scrollIntoView()}
+else if('track' in d){selectTrack(+d.track);if(mobile())$('.right').scrollIntoView()}
+else if('tab' in d){stop();mode=+d.tab;title();inspector()}
+else if('notes' in d){stop();$('#notes').showModal()}
+else if('stamp' in d){last=+d.stamp;stamps=stamps.includes(last)?stamps.filter(i=>i!==last):[...stamps,last];mode=0;render();if(e.detail===0)$('#aux [data-stamp="'+last+'"]').focus({preventScroll:true})}
+else if('fill' in d){stamps=+d.fill?passList.map((_,i)=>i+1):[];last=+d.fill?10:1;mode=0;render()}
+else if('move' in d){let n=+d.move;if(view===1&&idx>=4&&idx<=7){if(work===8&&n===1)go(8);else selectWork(Math.max(1,work+n))}else if(idx===13&&n===1)go(1);else stepMove(n)}
+else switch(b.id){
+case 'play':play();break;
+case 'reset':view=0;zoom=1;stamps=route===3?[1]:[1,2];last=stamps.length;go(1);$('.left').scrollTop=0;break;
+case 'plus':magnify(zoom+.25);break;case 'minus':magnify(zoom-.25);break;case 'zoomVal':case 'fit':magnify(1);break;
+case 'menubtn':$('#menubtn').setAttribute('aria-expanded',$('#navpanel').classList.toggle('show'));break}
+});
+document.addEventListener('keydown',e=>{
+if($('#notes').open||e.target.tagName==='SELECT'||e.ctrlKey||e.altKey||e.metaKey)return;
+if(e.key==='Escape'){stop();closeMenu();return}
+if(['Enter',' '].includes(e.key)&&e.target.matches('.pin,.flowbox')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
+if(['ArrowLeft','ArrowRight'].includes(e.key)&&view!==4){e.preventDefault();let n=e.key==='ArrowLeft'?-1:1;let b=$('[data-move="'+n+'"]');if(b&&!b.disabled){b.click();if(onBoard()&&e.target.matches('.pin,.flowbox'))$('.pin.chosen,.flowbox.chosen')?.focus({preventScroll:true})}}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+window.addEventListener('resize',()=>{if(innerWidth>1000)closeMenu();size()});
+new ResizeObserver(()=>size()).observe(stage);
+options();render();
+
+</script></body></html>

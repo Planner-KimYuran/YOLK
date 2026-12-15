@@ -38,6 +38,15 @@ body.pv-page .pv-info{max-height:calc(100dvh - var(--gnb-h))}
  .pv-mini:has(.pv-mini__web) .pv-mini__back span{display:none}
  .pv-mini .pv-mini__web{padding:0 9px;min-height:38px}
 }
+.pv-side .pv-interactive .pv-flowbtn + .pv-flowbtn{margin-top:9px}
+.pv-side .pv-interactive .pv-flowbtn>svg:first-child{background:#eee;color:#282828}
+.pv-side .pv-interactive .pv-flowbtn small{color:#646464}
+.pv-side .pv-interactive .pv-flowbtn:hover{background:#f6f6f6}
+.pv-side .pv-interactive a.pv-flowbtn{text-decoration:none}
+.pv-interactive .pv-flowbtn:focus-visible{outline:2px solid #444;outline-offset:2px}
+.pv-flow.pv-flow--ready .pv-flow__bar b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pv-flow.pv-flow--ready .pv-flow__bar>a{white-space:nowrap}
+@media(max-width:600px){.pv-flow.pv-flow--ready .pv-flow__bar{padding:0 8px 0 14px;gap:5px;height:48px}.pv-flow.pv-flow--ready .pv-flow__bar b{font-size:13px}.pv-flow.pv-flow--ready .pv-flow__new{padding:0 6px;font-size:12px}}
 .pv-side .pv-wire-pending:disabled{margin-top:10px;cursor:default;background:#fafafa;color:#555;border-color:#ddd;box-shadow:none;opacity:1;transform:none}
 .pv-side .pv-wire-pending:disabled>svg:first-child{background:#eee;color:#555}
 </style><style>
@@ -160,7 +169,7 @@ body .pv .pv-mini{gap:14px;max-width:min(760px,calc(100vw - 96px))}
 <script src="app.js?v=204"></script>
 <script src="intro.js?v=3"></script>
 <script>try{if(!localStorage.getItem('yolk-layout-1')){localStorage.setItem('yolk-pv-fold',innerWidth>900?'1':'0');localStorage.setItem('yolk-pv-info','0');localStorage.setItem('yolk-layout-1','1');}}catch(e){}</script>
-<script src="viewer.js?v=23"></script>
+<script src="viewer.js?v=flows-261216-1"></script>
 <script>
 (function(){
   const id = new URLSearchParams(location.search).get('id');

@@ -11,8 +11,15 @@
   var id = new URLSearchParams(location.search).get('id');
   var P = D.projects[id]; if (!P) return;
   /* 사용자 플로우 공개 여부 — false면 버튼을 눌렀을 때 '제작 중' 창이 뜸. 공개할 때 true로 바꾸면 됨 */
-  var screenDesign = id === '01' || id === '05';
-  var FLOW_READY = screenDesign || D.flowReady === true;
+  var interactive = {
+    '01': {src:'haelon-screen-design.html?v=1cfb08e3', title:'HAELON 가로형 키오스크 화면 설계', description:'키오스크 업무 흐름 · 정보구조도'},
+    '05': {src:'bluedog-flow.html?v=4b07afe6', title:'블루독 화면 설계', description:'7개 플로우 · 정보구조도'},
+    '07': {src:'weverse-screen-design.html?v=c61e5100', title:'위버스 화면 설계', description:'미디어 탐색 · AS-IS / TO-BE'},
+    '08': {src:'cxs-visitor-flow.html?v=e143cd09', title:'크리에이티브 × 성수 관람 동선도', description:'13단계 동선 · 층별 조감도', tour:'https://sfactory-d-2026.pages.dev/'}
+  }[id];
+  var screenDesign = !!interactive && !interactive.tour;
+  var FLOW_READY = !!interactive || D.flowReady === true;
+  var foldKey = interactive ? 'yolk-pv-fold-' + id : 'yolk-pv-fold';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var pad = function (n) { return ('00' + n).slice(-3); };
   var ICON = {
@@ -33,7 +40,13 @@
   };
 
   /* ---------- 문서(쪽 이미지) ---------- */
-  var docs = (P.docs || []).filter(function (d) { return d.pages && d.pages.prefix && d.pages.count; }).map(function (d) {
+  var sources = (P.docs || []).slice();
+  if (id === '08') {
+    // Append to preserve page references from the project introduction.
+    sources.push({type:'발표자료', label:'기말 발표자료', file:'cxs-final-presentation.pdf',
+      pages:{prefix:'img/cxs-final-p-',count:13}});
+  }
+  var docs = sources.filter(function (d) { return d.pages && d.pages.prefix && d.pages.count; }).map(function (d) {
     var slug = d.pages.prefix.replace(/^img\//, '').replace(/-p-$/, ''), st = d.pages.start || 1, list = [];
     for (var i = st; i < st + d.pages.count; i++) if ((d.pages.skip || []).indexOf(i) < 0) list.push({ big: d.pages.prefix + pad(i) + '.jpg', small: 'img/strip/' + slug + '-' + pad(i) + '.jpg' });
     return { name: d.label && d.label !== d.type ? d.label : d.type, file: d.file, pages: list };
@@ -43,13 +56,13 @@
   /* ---------- 보기 링크: 프로토타입 · 웹 · 영상 · 웹 문서 ---------- */
   var links = [], seen = {};
   var addLink = function (name, href) { var k = name.replace(/\s*V[\d.]+$/, ''); if (!href || seen[k]) return; seen[k] = 1; links.push({ name: name, href: href }); };
-  var weblinkNames = [], flows = [];
+  var weblinkNames = [], flows = interactive ? [interactive] : [];
   (P.story || []).forEach(function (s) { (s.blocks || []).forEach(function (b) { if (b.t === 'weblinks') b.items.forEach(function (it) { weblinkNames.push(it.name.replace(/\s*V[\d.]+$/, '')); }); }); });
   (P.story || []).forEach(function (s) {
     (s.blocks || []).forEach(function (b) {
       if (b.t === 'weblinks') b.items.forEach(function (it) { addLink(it.name.replace(/^HAELON\s+/, ''), it.src); });
       if (b.t === 'proto') b.items.forEach(function (it) { if (weblinkNames.indexOf(it.name) < 0) addLink(it.name, it.src); });
-      if (b.t === 'embed') flows.push({ src: b.src, title: b.title || '사용자 플로우', description: id === '01' ? '9개 플로우 · 정보구조도' : b.src === 'arc-flow.html' ? '6개 플로우 · 갈림길을 직접 골라 보기' : '7개 플로우 · 갈림길을 직접 골라 보기' });
+      if (!interactive && b.t === 'embed') flows.push({ src: b.src, title: b.title || '사용자 플로우', description: id === '01' ? '9개 플로우 · 정보구조도' : b.src === 'arc-flow.html' ? '6개 플로우 · 갈림길을 직접 골라 보기' : '7개 플로우 · 갈림길을 직접 골라 보기' });
       if (b.t === 'video') addLink('서비스 소개 영상', b.src);
       if (b.t === 'webdocs') b.items.forEach(function (it) { addLink(it.title.replace(/\s*\(.*\)$/, '') + ' 웹 버전', it.href); });
     });
@@ -97,6 +110,22 @@
       '<div class="pv-info__bar"><button type="button" class="pv-info__bot" data-yolkbot>노른자 봇에게 더 물어보기<span aria-hidden="true">→</span></button></div></div>';
   }
 
+  function interactivePanel() {
+    if (!flows.length) return '';
+    var label = screenDesign ? '화면 설계' : (interactive ? '관람 동선도' : '사용자 플로우');
+    var panel = '<div class="pv-group' + (interactive ? ' pv-interactive' : '') + '"><p class="pv-gh">인터랙티브</p>';
+    panel += flows.map(function (f,k) {
+      return '<button type="button" class="pv-flowbtn" data-a="flow" data-k="' + k + '" aria-haspopup="dialog">' +
+        ICON.flowi + '<span><b>' + label + '</b><small>' + esc(f.description) + '</small></span>' + ICON.next + '</button>';
+    }).join('');
+    if (interactive && interactive.tour) {
+      var cube = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" aria-hidden="true"><path d="m10 1 8 4.5v9L10 19l-8-4.5v-9L10 1Zm-8 4.5 8 4.6 8-4.6m-8 4.6V19"/></svg>';
+      panel += '<a class="pv-flowbtn" href="' + esc(interactive.tour) + '" target="_blank" rel="noopener noreferrer" aria-label="3D 동선 시뮬레이션 새 창에서 보기">' +
+        cube + '<span><b>3D 동선 시뮬레이션</b><small>직접 이동 · 1분 자동 투어</small></span>' + ICON.out + '</a>';
+    }
+    return panel + '</div>';
+  }
+
   function build() {
     var root = document.getElementById('detail'); if (!root || !root.querySelector('.mx-body')) return false;
     if (root.querySelector('.pv')) return true;
@@ -115,7 +144,7 @@
         '<ul class="pv-chips">' + chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
       '<nav class="pv-group" aria-label="문서"><p class="pv-gh">문서</p>' +
         docs.map(function (d, k) { return '<button type="button" class="pv-doc" data-d="' + k + '" aria-pressed="' + (k === 0) + '"><span>' + esc(d.name) + '</span><em>' + d.pages.length + '쪽</em></button>'; }).join('') + '</nav>' +
-      (flows.length ? '<div class="pv-group"><p class="pv-gh">인터랙티브</p>' + flows.map(function (f, k) { return '<button type="button" class="pv-flowbtn" data-a="flow" data-k="' + k + '">' + ICON.flowi + '<span><b>' + (screenDesign ? '화면 설계' : '사용자 플로우') + '</b><small>' + esc(f.description) + '</small></span>' + ICON.next + '</button>'; }).join('') + '</div>' : '') +
+      interactivePanel() +
       '<nav class="pv-group" aria-label="새 창으로 보기"><p class="pv-gh">보기</p>' +
         '<a class="pv-link pv-link--pdf" target="_blank" rel="noopener"><span>' + esc(docs[0].name) + ' 원본</span>' + ICON.out + '</a>' +
         links.map(function (l) { return '<a class="pv-link" href="' + esc(l.href) + '" target="_blank" rel="noopener"><span>' + esc(l.name) + '</span>' + ICON.out + '</a>'; }).join('') + '</nav>' +
@@ -151,7 +180,7 @@
       '</div>' +
       '<aside class="pv-info" id="pv-info" aria-label="노른자 봇의 프로젝트 설명" hidden>' + info + '</aside>' +
       '<button type="button" class="pv-botfab" data-a="info" aria-controls="pv-info" aria-expanded="false">' + EGG + '<span>프로젝트 설명 듣기</span></button>' +
-      (flows.length ? '<div class="pv-flow" role="dialog" aria-modal="true" aria-label="' + esc(flows[0].title) + '" hidden><div class="pv-flow__bar"><p><b>' + esc(flows[0].title) + '</b><small>' + (id === '01' ? '드래그로 이동 · +/- 버튼으로 확대·축소' : '드래그로 이동 · Ctrl(⌘) + 휠로 확대') + '</small></p>' +
+      (flows.length ? '<div class="pv-flow' + (interactive ? ' pv-flow--ready' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(flows[0].title) + '" hidden><div class="pv-flow__bar"><p><b>' + esc(flows[0].title) + '</b><small>' + (interactive ? (interactive.tour ? '단계 선택 · 동선 재생' : '흐름 선택 · 확대와 축소') : '드래그로 이동 · Ctrl(⌘) + 휠로 확대') + '</small></p>' +
         '<a class="pv-flow__new" href="' + esc(flows[0].src) + '" target="_blank" rel="noopener">새 창에서 보기' + ICON.out + '</a>' +
         '<button type="button" class="pv-flow__x" data-a="flowx" aria-label="플로우 닫기">' + ICON.close + '</button></div><div class="pv-flow__body"></div></div>' : '');
 
@@ -238,6 +267,7 @@
     stage.addEventListener('dblclick', function () { setZoom(zoom > 1 ? 1 : 2); });
     document.addEventListener('fullscreenchange', function () { setTimeout(fit, 60); });
     document.addEventListener('keydown', function (e) {
+      if (flowEl && !flowEl.hidden) return;
       if (e.target.closest && e.target.closest('input, textarea, .yb, .pv-info')) return;
       if (stage.getBoundingClientRect().bottom < 120) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); show(page + 1); }
@@ -258,6 +288,14 @@
       flowEl.classList.toggle('is-wip', !FLOW_READY);
       if (!FLOW_READY) body.innerHTML = '<div class="pv-wip"><span class="pv-wip__badge">제작 중</span><p class="pv-wip__t">' + esc(flows[k].title) + '를<br>다듬고 있어요</p><p class="pv-wip__d">서비스 플로우와 정보구조도를 반영해 갈림길을 직접 골라 보는 화면을 준비하고 있습니다.<br>완성되면 이 자리에서 바로 열어 볼 수 있어요.</p><button type="button" class="pv-wip__b" data-a="flowx">문서로 돌아가기</button></div>';
       else if (!body.querySelector('iframe')) body.innerHTML = '<iframe src="' + esc(flows[k].src) + '" title="' + esc(flows[k].title) + '"></iframe>';
+      var frame = body.querySelector('iframe');
+      if (frame && interactive) {
+        frame.onload = function () {
+          frame.contentDocument.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !frame.contentDocument.querySelector('dialog[open], #navpanel.show')) closeFlow();
+          }, true);
+        };
+      }
       flowEl.hidden = false; document.documentElement.classList.add('pv-flow-on');
       setTimeout(function () { (flowEl.querySelector('.pv-wip__b') || flowEl.querySelector('.pv-flow__x')).focus(); }, 30);
     }
@@ -275,7 +313,7 @@
       pv.querySelectorAll('[data-a="fold"]').forEach(function (b) { b.setAttribute('aria-expanded', String(!on)); });
       side.setAttribute('aria-hidden', String(on)); if ('inert' in side) side.inert = on;
       var mini = $('.pv-mini'); mini.setAttribute('aria-hidden', String(!on)); mini.querySelectorAll('a, button').forEach(function (x) { x.tabIndex = on ? 0 : -1; });
-      try { localStorage.setItem('yolk-pv-fold', on ? '1' : '0'); } catch (e) {}
+      try { if (!quiet) localStorage.setItem(foldKey, on ? '1' : '0'); } catch (e) {}
       if (!quiet) { settle(); var fb = on ? $('.pv-mini__open') : $('.pv-fold'); if (fb) setTimeout(function () { fb.focus({ preventScroll: true }); }, 60); }
     }
     /* 오른쪽 소개 패널 */
@@ -317,7 +355,7 @@
       }, 150);
     }
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.yb-close')) document.body.classList.remove('pv-bot'); });
-    var sf = null, si = null; try { sf = localStorage.getItem('yolk-pv-fold'); si = localStorage.getItem('yolk-pv-bot'); } catch (e) {}
+    var sf = null, si = null; try { sf = localStorage.getItem(foldKey); si = localStorage.getItem('yolk-pv-bot'); } catch (e) {}
     setFold(sf === '1', true);
     setInfo(innerWidth >= 1100 && si !== '0', true);
 

@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>위버스 화면설계</title>
+<style>
+:root{color-scheme:light;--ink:#303030;--soft:#686868;--line:#e5e5e5;--pale:#f6f6f6;--dark:#393939;--gutter:clamp(18px,1.7vw,30px)}
+*,*::before,*::after{box-sizing:border-box;scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+body{margin:0;background:white;font:14px/1.5 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+html{accent-color:#454545;-webkit-tap-highlight-color:#55555520}
+::selection{background:#dedede;color:#303030}
+button{color:inherit;font:inherit;letter-spacing:inherit;background:transparent;cursor:pointer;border:0;text-align:left;padding:0;transition:background-color .14s,color .14s,border-color .14s;overflow-wrap:anywhere}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible,.workspace:focus-visible{outline:2px solid #666;outline-offset:-2px}
+h1,h2,h3,h4,p,ol,ul{margin:0}
+h1,h2,h3{letter-spacing:-.04em;line-height:1.34}
+ol,ul{padding:0;list-style:none}
+[hidden]{display:none!important}
+#app{display:grid;height:100vh;height:100dvh;grid-template-columns:clamp(218px,16.2vw,264px) minmax(0,1fr) clamp(304px,23.5vw,384px);overflow:hidden}
+#app.ia-open{grid-template-columns:clamp(218px,16.2vw,264px) minmax(0,1fr)}
+aside,.inspector,.center{min-width:0;min-height:0}
+aside,.inspector{overflow:auto;overscroll-behavior:contain}
+aside{border-right:1px solid var(--line);background:#fafafa;padding:28px clamp(14px,1.3vw,24px) 22px;display:flex;flex-direction:column}
+.brand{padding-inline:6px}
+h1{font-size:22px;font-weight:700}
+.sub{font-size:12px;margin-top:6px;color:var(--soft);letter-spacing:-.01em}
+.eyebrow{font-size:12px;font-weight:550;color:#6b6b6b;margin:28px 6px 9px}
+.nav{display:grid;gap:2px}
+.nav button{display:flex;justify-content:space-between;gap:8px;align-items:center;border-radius:7px;padding:11px 11px;min-height:44px;color:#4b4b4b;font-weight:500}
+.nav small{font-size:11px;word-spacing:1px;color:#737373;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:450}
+.nav button:hover{background:#f0f0f0}
+.nav button.sel{color:var(--ink);background:#e9e9e9;font-weight:680}
+.nav button.sel small{color:#515151}
+.seg,.tabs{display:flex;gap:3px;background:#eee;padding:4px;border-radius:10px;isolation:isolate}
+.seg button,.tabs button{flex:1;padding:8px 2px;border-radius:7px;text-align:center;font-size:13px;line-height:1.45;font-weight:540;color:#656565}
+.seg button.active{background:var(--dark);color:#fff}
+.seg button:not(.active):hover,.tabs button:not(.active):hover{background:#e4e4e4;color:#303030}
+.basis{margin:12px 6px 32px;color:var(--soft);font-size:12px;line-height:1.65}
+.foot{margin:auto 6px 0;padding-top:16px;border-top:1px solid var(--line);color:#707070;font-size:11px;line-height:1.75}
+.foot summary{cursor:pointer;font-size:12px;color:#545454;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.foot summary::-webkit-details-marker{display:none}
+.foot summary::after{content:"+";font-size:15px}.foot[open] summary::after{content:"−"}.foot p{margin-top:9px}
+.center{display:flex;flex-direction:column;overflow:hidden;container-type:inline-size}
+.top,.rowbar,.tools,.switch,.zoomtools{display:flex;align-items:center}
+.top,.rowbar{justify-content:space-between;padding-inline:var(--gutter);gap:12px;flex-wrap:wrap}
+.top{padding-top:25px;padding-bottom:14px;align-items:flex-start}
+.top h2{font-size:26px;font-weight:690}.top p{font-size:13px;color:var(--soft);margin-top:5px;line-height:1.5}
+.top .text{flex:1 1 220px;min-width:0}
+.tools{gap:6px;flex:none}
+.tools button,.zoomtools button{border:1px solid #dfdfdf;border-radius:7px;padding:8px 12px;background:white;text-align:center;font-size:12px;line-height:1.4;white-space:nowrap;color:#454545;min-height:34px}
+.tools button:hover:enabled,.zoomtools button:hover:enabled{color:white;border-color:var(--dark);background:var(--dark)}
+.rowbar{border-bottom:1px solid var(--line);align-items:stretch}
+.switch{gap:22px}.switch button{align-self:stretch;min-height:50px;font-size:14px;color:#707070;border-bottom:2px solid transparent;font-weight:500}
+.switch button.active{border-color:#363636;font-weight:680;color:var(--ink)}
+.zoomtools{gap:3px;align-self:center;padding-block:6px}
+.zoomtools button{padding:5px 9px;min-height:30px;border-color:transparent;font-variant-numeric:tabular-nums}
+.zoomtools #minus,.zoomtools #plus{font-size:17px;line-height:1;min-width:30px}
+#z{min-width:53px;font-weight:550}
+.zoomtools #fit{margin-left:6px;border-color:#e2e2e2}
+.workspace{position:relative;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain;outline:none}
+.workspace.pannable{cursor:grab;touch-action:pan-x pan-y pinch-zoom}
+.workspace.dragging{cursor:grabbing;user-select:none}
+.chart{position:relative;min-width:100%;min-height:100%;overflow:clip}
+.board{position:relative;transform-origin:top left;background:#fff;user-select:none;isolation:isolate;font-size:14px}
+.lane{position:absolute;left:0;right:0;border-top:1px solid #e8e8e8;pointer-events:none}
+.lane:first-child{border-top:0}.lane:first-child b{top:48px}.lane.alt{background:#f7f7f7;border-bottom:1px solid #e8e8e8}
+.lane b{position:absolute;top:14px;left:24px;font-size:13px;font-weight:650;color:#555}
+.stage{position:absolute;font-size:12px;text-align:center;line-height:20px;color:#707070;font-variant-numeric:tabular-nums}
+.stage.now{color:#303030;font-weight:700}
+#lines{position:absolute;top:0;left:0;pointer-events:none}
+.node{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;line-height:1.38;min-height:78px;width:184px;padding:14px 13px;border-radius:9px;border:1.4px solid #a4a4a4;background:#fff;color:#383838;text-align:center;word-break:keep-all;font-weight:620;font-size:14px;z-index:2}
+.node span,.node small{display:block;max-width:100%}
+.node small{font-size:12px;color:#686868;line-height:1.45;font-weight:430}
+.node.terminal{border-radius:999px;padding:15px 20px}
+.node.system{border-style:dashed;border-color:#8e8e8e}
+.node.visited{background:#ececec;border-color:#646464}
+.node.visited small{color:#575757}
+.node.current{background:#3c3c3c;color:#fff;border-color:#3c3c3c}
+.node.current small{color:#eee}
+.node:not(.current):hover,.node:not(.current):focus-visible{background:#f2f2f2;border-color:#404040}
+.node.decision{border:0;width:212px;height:108px;min-height:0;padding:0 22px;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);isolation:isolate;background:#969696}
+.node.decision::before{content:"";position:absolute;inset:1.65px;clip-path:inherit;background:white;z-index:-1}
+.node.decision.visited{background:#626262}.node.decision.visited::before{background:#ececec}
+.node.decision:hover,.node.decision:focus-visible{background:#424242}
+.node.decision:not(.current):hover::before,.node.decision:not(.current):focus-visible::before{background:#efefef}
+.node.decision.current,.node.decision.current::before{background:#3c3c3c}
+.node.decision.current:focus-visible::before{background:#555}
+.node.decision span{white-space:nowrap}
+.edge-label{position:absolute;pointer-events:none;font-weight:500;font-size:12px;line-height:18px;white-space:nowrap;color:#5f5f5f;z-index:1}
+.edge-label.path{color:#303030;font-weight:680}
+.inspector{background:#fafafa;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.tabwrap{padding:22px var(--gutter) 0}
+.tabs button.active{color:#303030;background:white;box-shadow:0 1px 3px #4444441a;font-weight:670}
+.tabs button:nth-child(2){flex:1.3}
+.insbody{flex:1;min-height:0;overflow:auto;padding:26px var(--gutter) 32px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12px;color:#676767}
+.meta strong{color:#444;font-weight:620;font-variant-numeric:tabular-nums}
+.meta span{border-left:1px solid #cecece;padding-left:9px;line-height:1.25}
+.insbody h3{font-size:23px;font-weight:680;letter-spacing:-.04em}
+.stephead h3{margin:12px 0 6px}
+.stephead p,.info p{font-size:14px;color:#626262;line-height:1.6}
+.stephead .proposal{font-size:12px;margin-top:8px;color:#656565}
+.insbody h4{font-size:13px;font-weight:620;color:#555;letter-spacing:-.015em}
+.actions{padding-top:26px}
+.choices{display:grid;gap:9px;margin-top:11px}
+.choices button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:13px;font-size:14px;line-height:1.45;font-weight:630;padding:14px 15px;min-height:55px;background:white;border:1px solid #dedede;border-radius:10px}
+.choices button:hover,.choices button:focus-visible{background:#3f3f3f;color:#fff;border-color:#3f3f3f}
+.choices .copy{display:grid;gap:4px;min-width:0}
+.choices small{font-size:12.5px;color:#686868;font-weight:420}
+.choices button:hover small,.choices button:focus-visible small{color:#eee}
+.arrow{position:relative;width:16px;height:1.5px;background:currentColor;flex:none;display:inline-block;margin:0 2px;color:inherit;transition:transform .15s}
+.arrow:after{content:"";position:absolute;right:0;top:50%;width:8px;height:8px;transform:translateY(-50%) rotate(45deg);border-top:1.5px solid currentColor;border-right:1.5px solid currentColor}
+.choices button:hover .arrow{transform:translateX(2px)}
+.history{margin-top:30px;border-top:1px solid #e1e1e1;padding-top:21px}
+.history h4{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.history ol{margin:10px -7px 0;display:flex;flex-direction:column}
+.history li button{width:100%;display:grid;grid-template-columns:22px 1fr 16px;align-items:baseline;gap:9px;padding:10px 7px;border-radius:6px;font-size:13px;color:#4b4b4b}
+.history li button:hover{background:#ededed;color:#303030}
+.history li small{font-size:11px;font-variant-numeric:tabular-nums;color:#727272}
+.history li em{font-style:normal;display:block;color:#686868;font-size:12px;margin-top:3px}
+.history li .revisit{font-size:14px;align-self:center;color:#777;text-align:right}
+.info h3,.legend h3{margin-bottom:20px;font-size:21px}
+.info section{padding:18px 0;border-top:1px solid #e1e1e1}
+.info section h4{font-size:14px;color:var(--ink);margin-bottom:7px}
+.info section p{font-size:13px;line-height:1.75}
+.legend div{display:flex;align-items:center;gap:19px;padding:17px 0;border-top:1px solid var(--line);font-size:13px}
+.shape{width:35px;height:21px;border:1px solid #878787;background:white;flex:none;border-radius:4px}
+.shape.round{border-radius:30px}
+.shape.diamond{width:18px;height:18px;margin:0 8.5px;transform:rotate(45deg);border-radius:0}
+.shape.dash{border-style:dashed}
+.shape.done{background:#ececec;border-color:#646464}
+.shape.here{background:#3c3c3c;border-color:#3c3c3c}
+.shape.link{height:2px;background:#454545;border:none}
+.ia{padding:22px var(--gutter) 38px}
+.ia-table{table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;font-size:14px;text-align:left;line-height:1.58}
+.ia-table th,.ia-table td{padding:15px 16px;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.ia-table th{color:#565656;font-weight:600;font-size:13px;background:#f1f1f1;position:sticky;top:0}
+.ia-table th:first-child{width:19%}.ia-table th:nth-child(2){width:22%}
+.ia-table td:first-child{color:var(--ink);font-weight:620}.ia-table td:last-child{color:#606060}
+.ia-table tbody tr:hover{background:#fafafa}
+.notice{font-size:12px;color:var(--soft);margin-top:18px}
+@container (max-width:540px){.top{padding-top:17px}.top .text{flex-basis:100%}.top h2{font-size:22px}.tools button{padding:6px 10px;min-height:31px}.switch{gap:14px}.switch button{font-size:13px;min-height:43px}.rowbar{gap:4px}.zoomtools #fit{padding-inline:7px;margin-left:2px}.zoomtools{gap:0}}
+@media(max-width:1190px){#app{grid-template-columns:194px minmax(0,1fr) 288px}#app.ia-open{grid-template-columns:194px minmax(0,1fr)}.brand h1{font-size:20px}.sub{font-size:11px}aside{padding-inline:13px}.nav button{font-size:13px;padding-inline:9px}.insbody{padding-top:22px}.insbody h3{font-size:21px}}
+@media(max-width:950px){
+ #app,#app.ia-open{grid-template-columns:minmax(0,1fr) 285px;grid-template-rows:auto minmax(0,1fr)}
+ #app.ia-open{grid-template-columns:minmax(0,1fr)}
+ aside{grid-column:1/-1;display:grid;grid-template-columns:1fr 164px;align-items:center;gap:11px 14px;padding:14px 18px 10px;border:0;border-bottom:1px solid var(--line)}
+ .brand{padding:0}.brand h1{font-size:20px}.sub,.foot,.basis,aside .eyebrow{display:none}
+ .nav{grid-row:2;grid-column:1/-1;display:flex;gap:6px;overflow:auto;min-width:0}
+ .nav button{flex:none;min-height:35px;padding:8px 13px;font-size:13px}.nav small{display:none}
+ .seg button{font-size:12px;padding:6px 2px}
+ .ia-table{font-size:13px}.ia-table th,.ia-table td{padding:11px 10px}
+}
+@media(max-width:715px){
+ :root{--gutter:16px}
+ #app,#app.ia-open{display:block;overflow:visible;height:auto;min-height:100dvh}
+ aside{grid-template-columns:minmax(0,1fr) 137px;padding:12px 16px 10px;gap:10px 6px}
+ .brand h1{font-size:18px}.nav{gap:2px}.nav button{padding-inline:11px}
+ .center{height:auto}.workspace.pannable{height:clamp(275px,40dvh,450px);flex:none;overscroll-behavior-y:auto}
+ .top{padding:16px var(--gutter) 9px;gap:7px}.top h2{font-size:21px}.top p{font-size:12px}
+ .top .text{flex:1 1 146px}.tools{gap:4px;flex-wrap:wrap}
+ .tools button{font-size:12px;padding:6px 8px;min-height:30px}
+ .switch{gap:12px}.switch button{font-size:12px}
+ .zoomtools #minus,.zoomtools #plus{min-width:25px;padding:4px 6px}
+ .zoomtools #z{padding-inline:6px;min-width:45px}
+ .inspector{display:block;border:0;border-top:1px solid var(--line);overflow:visible}
+ .tabwrap{padding-top:15px}.insbody{padding-top:20px;overflow:visible}.stephead h3{margin-top:8px}.actions{padding-top:18px}
+ .ia-open .workspace{overflow:visible}.ia{padding-top:0}
+ .ia-table,.ia-table tbody,.ia-table tr,.ia-table td{display:block;width:100%}
+ .ia-table thead{display:none}.ia-table tr{padding:14px 0;border-bottom:1px solid var(--line)}
+ .ia-table td{padding:3px 0;border:0}.ia-table td:first-child{font-size:12px;color:#686868}.ia-table td:nth-child(2){font-size:16px;font-weight:620}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+</head>
+<body>
+<div id="app">
+<aside>
+ <div class="brand"><h1>위버스 화면설계</h1><p class="sub">WEVERSE · 미디어 게시물 탐색</p></div>
+ <div class="eyebrow">사용자 플로우</div>
+ <nav id="nav" class="nav" aria-label="사용자 플로우"></nav>
+ <div class="eyebrow">설계 기준</div>
+ <div class="seg" role="group" aria-label="설계 기준"><button id="original">AS-IS</button><button id="develop">TO-BE</button></div>
+ <p class="basis" id="basis"></p>
+ <details class="foot"><summary>자료 및 설계 범위</summary><p>위버스 미디어 탐색 개선 화면설계서 v02<br>김유란 · 정유민 · 한수현<br>2026.06.04</p><p>SEVENTEEN 미디어 게시물 탐색과 저장을 다룹니다. 나머지 앱 기능은 정보구조도에서 상위 메뉴만 표시합니다.</p></details>
+</aside>
+<main class="center">
+ <header class="top">
+  <div class="text"><h2 id="title"></h2><p id="desc"></p></div>
+  <div id="tools" class="tools" role="group" aria-label="경로 조작"><button id="back">뒤로</button><button id="reset">처음</button><button id="default">기본 경로</button></div>
+ </header>
+ <div class="rowbar">
+  <div class="switch" role="group" aria-label="보기"><button id="flowTab">화면 설계</button><button id="iaTab">정보구조도</button></div>
+  <div id="zoomtools" class="zoomtools" role="group" aria-label="확대 및 축소"><button id="minus" aria-label="축소">−</button><button id="z" title="기본 배율로 보기">100%</button><button id="plus" aria-label="확대">+</button><button id="fit">전체 보기</button></div>
+ </div>
+ <div class="workspace pannable" tabindex="0" id="viewport" aria-label="흐름도. 화살표 키 또는 드래그로 이동"><div id="chart" class="chart"></div></div>
+</main>
+<section class="inspector" id="inspector" aria-label="설계 상세">
+ <div class="tabwrap"><div class="tabs" role="group" aria-label="상세 보기"><button data-tab="path">진행 경로</button><button data-tab="improve">개선 포인트</button><button data-tab="legend">범례</button></div></div>
+ <div class="insbody" id="inspect"></div>
+</section>
+</div>
+<script>
+const DB=[];
+function flow(title,desc,notes,raw,links){const nodes=raw.trim().split("\n").map(s=>{let [id,rank,lane,type,label,detail,extra]=s.split("|");return {id,rank:+rank,lane:+lane,type,label,detail:detail||"",extra:extra==="+",old:extra==="-"}});const edges=links.trim().split("\n").map(s=>{let [a,b,label,flag]=s.split("|");return {a,b,label:label||"",flag}});DB.push({title,desc,notes,nodes,edges})}
+
+flow("서비스 진입","앱 홈에서 SEVENTEEN 채널 및 Media 진입",["전체 앱의 로그인·가입 세부 절차는 자료에서 정의하지 않았다.","미디어 탐색은 아티스트 홈을 기준으로 시작한다."],`
+a|0|0|terminal|앱 실행|Splash
+b|1|1|system|앱 홈 표시|홈 · Shop · DM · 더보기
+c|2|0|decision|가입한 아티스트?|SEVENTEEN 채널 확인
+d|3|0|process|아티스트 추가|아티스트 탐색
+e|3|0|process|SEVENTEEN 선택|채널 홈 진입
+f|4|0|process|아티스트 홈|Artist · Fan Letter · Media 등
+g|5|0|decision|Media 탭 선택?|탐색 목적 확인
+h|6|0|terminal|Media 진입|게시물 탐색 시작
+i|6|0|terminal|다른 탭 탐색|Artist · LIVE · Party 등
+`,`
+a|b
+b|c
+c|e|가입 완료
+c|d|미가입
+d|e|선택 후
+e|f
+f|g
+g|h|Media
+g|i|다른 탭
+`)
+flow("미디어 탐색","콘텐츠 진입과 미디어 유형 선택",["기존 홈·추천·멤버십·전체와 전체 카테고리 호출로 분산된 구조를 개선한다.","최종 개선안은 미디어와 게시물 화면을 구분하고 게시물에서 전체·비디오·숏폼·사진을 선택한다."],`
+a|0|0|terminal|Media 탭 진입|아티스트 채널
+b|1|0|process|홈·추천·멤버십·전체|기존 상단 탭|-
+c|2|0|process|카테고리 버튼|가로 칩 또는 전체 카테고리|-
+d|3|0|process|카테고리 선택|게시물 · 유형 · 프로그램 혼재|-
+e|4|1|system|별도 목록 화면 표시|선택한 분류 결과|-
+f|1|0|process|Media 홈|미디어 콘텐츠 둘러보기|+
+g|2|0|decision|게시물 탐색?|게시물 탭 또는 콘텐츠 바로 선택|+
+h|3|0|process|게시물 탭 진입|탐색 전용 화면|+
+i|4|0|decision|미디어 유형 선택?|전체 · 비디오 · 숏폼 · 사진|+
+j|5|1|system|콘텐츠 목록 갱신|현재 화면에서 즉시 갱신|+
+k|6|0|terminal|목록에서 콘텐츠 탐색|카드 및 상세 필터
+l|5|0|terminal|콘텐츠 바로 확인|미디어 홈의 콘텐츠|+
+`,`
+a|b||base
+b|c
+c|d
+d|e
+e|k
+a|f||dev
+f|g
+g|h|게시물
+g|l|바로 선택
+h|i
+i|j|유형 선택
+i|j|전체 유지
+j|k
+`)
+flow("카테고리 분류","유형 → 콘텐츠 성격 → 세부 분류",["비디오·숏폼·사진과 하위 콘텐츠 성격을 계층화해 기존의 모호한 병렬 분류를 줄인다.","최종 설계서는 비디오 Official > MV·Trailer/Behind/Special, 사진 Photo Sketch > Preview/Behind 예시를 제공한다."],`
+a|0|0|terminal|게시물 목록|Media > 게시물
+b|1|0|process|전체 카테고리 열기|텍스트 목록 탐색|-
+c|2|0|process|프로그램·유형 선택|동일 위계에서 선택|-
+d|3|1|system|카테고리 상세 화면|화면 이동으로 결과 표시|-
+e|1|0|decision|미디어 유형?|전체 / 비디오 / 숏폼 / 사진|+
+f|2|0|process|비디오 성격 선택|Official · Live · 자체 예능|+
+g|2|0|process|숏폼 성격 선택|Official · Challenge · Artist Song|+
+h|2|0|process|사진 성격 선택|Photo Sketch · Photo Book · Season Greeting|+
+i|2|0|process|전체 목록 유지|모든 유형 조회|+
+j|3|0|decision|세부 분류 선택?|예: MV·Trailer / Behind / Preview|+
+k|4|1|system|목록·경로·건수 갱신|화면 이동 없이 결과 전환|+
+l|5|0|decision|원하는 콘텐츠 존재?|목록 확인
+m|6|0|terminal|콘텐츠 상세 진입|카드 터치
+n|6|0|terminal|상세 필터 진입|연도 · 이벤트 등
+`,`
+a|b||base
+b|c
+c|d
+d|l
+a|e||dev
+e|h|사진
+e|f|비디오
+e|g|숏폼
+e|i|전체
+f|j
+g|j
+h|j
+i|k
+j|k|선택 / 유지
+k|l
+l|m|있음
+l|n|없음
+`)
+flow("상세 필터","선택 조건·결과 건수·필터 적용",["기존은 필터를 적용하기 전 결과 건수를 확인하기 어렵다.","개선안은 연도·앨범·이벤트·멤버 및 실시간 결과 건수를 제공한다. 조건 변경·초기화·닫기는 문서에 명시되어 있다."],`
+a|0|0|terminal|게시물 목록|필터 진입
+b|1|0|process|필터 열기|상세 필터 팝업
+c|2|0|process|기존 조건 선택|미디어 종류 · 연도 · 정렬|-
+d|3|0|process|적용 버튼 터치|결과 수 미리보기 없음|-
+e|2|0|decision|어떤 조건을 선택?|복수 조건 조합|+
+f|3|0|process|연도 선택|전체 · 2026~2022 · 이전 연도|+
+g|3|0|process|앨범 선택|드롭다운 · 앨범 리스트|+
+h|3|0|process|이벤트 선택|공연·투어 / 앨범 활동 / 방송|+
+i|3|0|process|멤버 선택|멤버 칩|+
+j|4|1|system|결과 건수 실시간 갱신|*개의 콘텐츠 표시|+
+k|5|0|decision|필터 설정 완료?|추가 설정 · 초기화 · 닫기|+
+l|6|0|process|모든 조건 초기화|선택된 조건 해제|+
+m|6|0|terminal|적용 없이 닫기|기존 목록 복귀|+
+n|6|0|process|결과 표시 버튼|선택 조건 적용|+
+o|7|1|system|목록 갱신|선택 조건에 맞는 결과
+p|8|0|terminal|필터 적용 목록|콘텐츠 확인
+`,`
+a|b
+b|c||base
+c|d
+d|o
+b|e||dev
+e|f|연도
+e|g|앨범
+e|h|이벤트
+e|i|멤버
+f|j
+g|j
+h|j
+i|j
+j|k
+k|n|적용
+k|e|추가 선택
+k|l|초기화
+l|e
+k|m|닫기
+n|o
+o|p
+`)
+flow("검색 결과 확인","목록에서 콘텐츠 발견 또는 조건 재설정",["개선안은 현재 탐색 경로와 건수, 미디어 카드의 정보를 목록 화면에서 유지한다.","검색 결과 없음에서 조건을 완화하는 경로는 문서의 검색 결과 판단 분기를 구체화한 설계 제안이다."],`
+a|0|0|terminal|조건 적용 결과|카테고리·필터 결과 목록
+b|1|1|system|콘텐츠 목록 표시|미디어 카드 · 제목 · 날짜
+c|2|0|decision|원하는 콘텐츠 존재?|제목 · 썸네일 확인
+d|3|0|process|목록 스크롤|추가 콘텐츠 확인
+e|3|0|process|카테고리·필터 수정|다른 조건 재탐색
+f|3|0|process|카드 터치|선택한 콘텐츠
+g|4|1|system|콘텐츠 상세 열기|사진 포스트 또는 영상
+h|5|0|decision|콘텐츠 종류?|미디어 유형
+i|6|0|terminal|사진 상세|사진·본문·반응
+j|6|0|terminal|영상 상세|재생·정보 확인
+`,`
+a|b
+b|c
+c|f|있음
+c|d|더 탐색
+d|c|확인
+c|e|없음
+e|b|조건 갱신
+f|g
+g|h
+h|i|사진
+h|j|비디오·숏폼
+`)
+flow("게시물 상세","게시물 정보·반응·사진 뷰어 진입",["사진 상세는 게시물 스크랩과 이미지 파일 다운로드를 별개 기능으로 정의한다.","사진 포스트의 좋아요·댓글·공유·스크랩은 최종 화면설계서의 기능 정의에 근거한다."],`
+a|0|0|terminal|사진 게시물 상세|제목 · 채널 · 날짜 · 해시태그
+b|1|0|decision|어떤 행동을 할까?|사진 확인 또는 게시물 반응
+c|2|0|process|사진 좌우 탐색|첨부 사진 이동
+d|2|0|process|좋아요·댓글|좋아요 토글 / 댓글 영역
+e|2|0|process|스크랩·공유|포스트 저장 또는 공유
+f|3|0|decision|사진 확대 여부?|선택 이미지 확인
+g|4|0|terminal|이미지 뷰어 진입|선택 사진 확대
+h|4|0|terminal|목록 복귀|이전 콘텐츠 목록
+`,`
+a|b
+b|c|사진
+b|d|반응
+b|e|스크랩·공유
+b|h|닫기
+d|b
+e|b
+c|f
+f|g|확대
+f|b|상세 유지
+`)
+flow("이미지 저장","뷰어 · 다운로드 옵션 · 저장 완료",["이 파일만 저장 / 파일 선택 / 다운로드 가능한 모든 파일 저장은 최종 설계서에 명시되어 있다.","파일 저장 오류·권한 제한은 실제 구현 확인이 필요해 여기서는 별도 확장 제안으로 표시한다."],`
+a|0|0|terminal|이미지 뷰어|현재 사진 / 전체 사진 수
+b|1|0|decision|사진 저장 여부?|스와이프 / 썸네일 / 저장
+c|2|0|process|사진 탐색|이전·다음 / 썸네일 선택
+d|2|0|terminal|뷰어 닫기|게시물 상세 복귀
+e|2|0|process|저장 버튼 터치|다운로드 옵션
+f|3|0|decision|저장 방식?|현재 파일 / 복수 / 전체
+g|4|0|process|이 파일만 저장|현재 사진 1장
+h|4|0|process|파일 선택|저장할 사진 다중 선택
+i|4|0|process|모든 파일 저장|다운로드 가능한 사진 전체
+j|5|1|system|저장 처리|기기 저장소
+k|6|1|decision|저장 성공?|저장 처리 결과|+
+l|7|1|system|저장 완료 안내|2–3초 후 토스트 사라짐
+m|7|0|process|저장 실패 안내|권한·공간·네트워크 확인 제안|+
+n|8|0|terminal|이미지 뷰어 유지|추가 탐색 또는 닫기
+`,`
+a|b
+b|e|저장
+b|c|사진 탐색
+c|b
+b|d|닫기
+e|f
+f|g|현재 파일
+f|h|파일 선택
+f|i|전체 파일
+f|b|취소
+g|j
+h|j
+i|j
+j|l||base
+j|k||dev
+k|l|성공
+k|m|실패
+m|e|재시도
+m|n|취소
+l|n
+`)
+flow("대표 과업","2024 Lollapalooza 리허설 포토의 첫 이미지 저장",["자료의 사용성 테스트 및 최종 Use Case Scenario를 통합한 대표 경로다.","카테고리만 사용하는 경로와 2024·페스티벌 상세 필터를 조합하는 경로를 모두 제공한다."],`
+a|0|0|terminal|SEVENTEEN Media|아티스트 채널
+b|1|0|process|기존 카테고리 열기|게시물·포토스케치 탐색|-
+c|2|0|process|카테고리 상세 페이지|Photo Sketch|-
+d|1|0|process|게시물 탭|카테고리 통합 탐색|+
+e|2|0|process|사진 > Photo Sketch|Preview 또는 Behind|+
+f|3|0|decision|상세 필터 사용?|카테고리만 / 조건 조합
+g|4|0|process|기존 연도 필터|2024|-
+h|4|0|process|상세 필터 선택|2024 · 공연 & 투어 · 페스티벌|+
+i|5|1|system|결과 목록 표시|조건 적용 결과
+j|6|0|decision|목표 게시물 찾았나?|2024 Lollapalooza Berlin Rehearsal
+k|7|0|process|조건 다시 선택|카테고리·필터 수정
+l|7|0|process|리허설 포토 상세|26장의 사진
+m|8|0|process|첫 번째 사진 선택|뷰어 1/26
+n|9|0|process|이 파일만 저장|저장 옵션 선택
+o|10|1|terminal|저장 완료|완료 메시지
+`,`
+a|b||base
+b|c
+c|f
+a|d||dev
+d|e
+e|f
+f|i|미사용
+f|g|사용|base
+f|h|사용|dev
+g|i
+h|i
+i|j
+j|l|찾음
+j|k|못 찾음
+k|f|다시 탐색
+l|m
+m|n
+n|o
+`)
+const IA_BASE=[
+["Splash","앱 홈","홈 · Shop · DM · 더보기","앱 시작"],
+["홈","SEVENTEEN 채널 홈","Artist · Fan · Fan Letter · Media · LIVE · Party · Notice","아티스트별 메뉴"],
+["홈","아티스트 탐색","아티스트 추가 · 추천 · 더보기","채널 진입"],
+["SEVENTEEN","Artist / Fan","Feed · Moments · Notice · Highlight · 아티스트 포스트","연구 외 메뉴"],
+["SEVENTEEN","Media","홈 · 추천 · 멤버십 · 전체","기존 상단 탭"],
+["SEVENTEEN","Media > 카테고리","게시물 · 영상 · 숏폼 · 사진 · 프로그램명","전체 카테고리 목록"],
+["SEVENTEEN","Media > 상세 필터","미디어 형식 · 정렬 · 연도","선택 후 적용"],
+["SEVENTEEN","Media > 콘텐츠","목록 · 게시물 상세 · 사진 뷰어","카드 선택"],
+["SEVENTEEN","Media > 사진 저장","다운로드 옵션 · 저장 완료","이미지 저장 과업"],
+["SEVENTEEN","Shop","웹 이동","연구 외 메뉴"],
+["DM","메시지","추천 · 더보기","연구 외 메뉴"],
+["더보기","내 계정","내 정보 · 설정","연구 외 메뉴"]
+];
+const IA_DEV=[
+["Splash","앱 홈","홈 · Shop · DM · 더보기","앱 시작"],
+["홈","SEVENTEEN 채널 홈","Artist · Fan · Fan Letter · Media · LIVE · Party · Notice","아티스트별 메뉴"],
+["홈","아티스트 탐색","아티스트 추가 · 추천 · 더보기","채널 진입"],
+["SEVENTEEN","Artist / Fan","Feed · Moments · Notice · Highlight · 아티스트 포스트","연구 외 메뉴"],
+["SEVENTEEN","Media","미디어 홈 · 게시물 탭","콘텐츠 탐색 화면 구분"],
+["Media > 게시물","전체","통합 콘텐츠 목록","모든 유형의 게시물"],
+["Media > 게시물","비디오","Official · Live · 자체 예능","Official > MV·Trailer / Behind / Special"],
+["Media > 게시물","숏폼","Official · Challenge · Artist Song","숏폼 콘텐츠 성격"],
+["Media > 게시물","사진","Photo Sketch · Photo Book · Season Greeting","Photo Sketch > Preview / Behind"],
+["Media > 게시물","카테고리 목록","탐색 경로 · 결과 건수 · 필터 · 콘텐츠 카드","동일 화면 실시간 전환"],
+["Media > 게시물","상세 필터","연도 · 이전 연도 보기","전체 / 2026~2022 등"],
+["Media > 게시물","상세 필터","앨범","앨범 선택 드롭다운"],
+["Media > 게시물","상세 필터","이벤트","공연 & 투어 > 월드투어 / 팬미팅 / 페스티벌 / 온라인 공연 · 앨범 활동 · 방송 & 자체 콘텐츠"],
+["Media > 게시물","상세 필터","멤버","개별 멤버 칩"],
+["Media > 게시물","상세 필터","초기화 · 닫기 · *개의 콘텐츠 표시","실시간 카운트 · 조건 적용"],
+["Media > 게시물","필터 적용 리스트","경로 · 조건 결과 · 총 건수 · 카드","콘텐츠 상세 이동"],
+["Media > 콘텐츠","게시물 상세","제목 · 채널 · 업로드 일시 · 본문 · 해시태그","좋아요 · 댓글 · 공유 · 스크랩"],
+["Media > 콘텐츠","이미지 뷰어","닫기 · 저장 · 사진 인덱스 · 썸네일","좌우 스와이프 / 썸네일 선택"],
+["Media > 콘텐츠","저장 옵션","이 파일만 저장 · 파일 선택 · 모든 파일 저장","기기 갤러리 저장"],
+["Media > 콘텐츠","저장 결과","저장 완료 토스트","자동 소멸 2~3초"],
+["SEVENTEEN","Shop","웹 이동","연구 외 메뉴"],
+["DM","메시지","추천 · 더보기","연구 외 메뉴"],
+["더보기","내 계정","내 정보 · 설정","연구 외 메뉴"]
+];
+
+const $=id=>document.getElementById(id);
+const vp=$('viewport'), host=$('chart');
+const pad=n=>String(n).padStart(2,'0');
+let index=0,develop=true,view='flow',tab='path',path=[],via=[],nodes=[],edges=[],positions={},ranks=[],size={},zoom=1,zoomMode='standard';
+const preferences=['가입 완료','Media','게시물','사진','유형 선택','선택 / 유지','있음','연도','적용','저장','현재 파일','성공','사용','찾음','확대'];
+const getNode=id=>nodes.find(n=>n.id===id);
+const successors=id=>edges.filter(e=>e.a===id);
+const chosen=()=>getNode(path.at(-1));
+const available=n=>develop?!n.old:!n.extra;
+const numberOf=n=>pad(ranks.indexOf(n.rank)+1);
+function stateButton(b,on){
+ b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));
+}
+function activeData(){
+ const f=DB[index];nodes=f.nodes.filter(available);
+ const ids=new Set(nodes.map(n=>n.id));
+ edges=f.edges.filter(e=>ids.has(e.a)&&ids.has(e.b)&&(e.flag!=='dev'||develop)&&(e.flag!=='base'||!develop));
+ ranks=[...new Set(nodes.map(n=>n.rank))].sort((a,b)=>a-b);
+}
+function start(){
+ path=[(nodes.find(n=>!edges.some(e=>e.b===n.id))||nodes[0]).id];via=[''];
+}
+function append(e){path.push(e.b);via.push(e.label)}
+function advance(){
+ const visited=new Set();
+ for(let i=0;i<nodes.length;i++){
+  const id=path.at(-1),opts=successors(id);
+  if(opts.length!==1||visited.has(id))break;
+  visited.add(id);append(opts[0]);
+ }
+}
+function initial(){
+ activeData();start();advance();render('start');
+}
+function choose(i){
+ const edge=successors(path.at(-1))[i];
+ if(!edge)return;
+ append(edge);advance();render('follow');
+}
+function jump(i){
+ path=path.slice(0,i+1);via=via.slice(0,i+1);tab='path';render('follow');
+}
+function selectNode(id){
+ tab='path';
+ if(path.includes(id)){jump(path.lastIndexOf(id));return}
+ const direct=successors(path.at(-1)).find(e=>e.b===id);
+ if(direct)append(direct);
+ else{
+  const q=[{id:path[0],trail:[]}],seen=new Set();
+  while(q.length){
+   const step=q.shift();
+   if(step.id===id){start();step.trail.forEach(append);break}
+   if(seen.has(step.id))continue;
+   seen.add(step.id);
+   for(const e of successors(step.id))if(!seen.has(e.b))q.push({id:e.b,trail:[...step.trail,e]});
+  }
+ }
+ render('follow');
+}
+function defaultPath(){
+ start();tab='path';
+ for(let i=0;i<nodes.length;i++){
+  const out=successors(path.at(-1)).filter(e=>!path.includes(e.b));if(!out.length)break;
+  append(out.find(e=>preferences.includes(e.label))||out[0]);
+ }
+ render('follow');
+}
+function updateNav(){
+ const flow=view==='flow',f=DB[index],nav=$('nav');
+ if(!nav.children.length)nav.innerHTML=DB.map((d,i)=>'<button data-index="'+i+'">'+d.title+'<small></small></button>').join('');
+ Array.from(nav.children).forEach((b,i)=>{
+  b.classList.toggle('sel',i===index&&flow);
+  b.setAttribute('aria-current',i===index&&flow?'true':'false');
+  const total=DB[i].nodes.filter(available).length;
+  b.querySelector('small').textContent=total+'개 노드';
+ });
+ $('basis').textContent=develop?'카테고리와 게시물을 함께 보고, 필터를 적용하기 전에 결과 건수를 확인하는 개선안입니다.':'기존 서비스 화면과 사용성 테스트를 바탕으로 정리한 경로입니다. 공통 동작 일부는 화면설계서를 참고했습니다.';
+ for(const [id,on] of [['original',!develop],['develop',develop],['flowTab',flow],['iaTab',!flow]])stateButton($(id),on);
+ $('app').classList.toggle('ia-open',!flow);
+ $('inspector').hidden=$('tools').hidden=$('zoomtools').hidden=!flow;
+ vp.classList.toggle('pannable',flow);
+ vp.setAttribute('aria-label',flow?'흐름도. 화살표 키 또는 드래그로 이동':'정보구조도 상세 표');
+ $('title').textContent=flow?f.title:'위버스 정보구조도';
+ $('desc').textContent=flow?f.desc:(develop?'TO-BE · 미디어 탐색 개선안':'AS-IS · 기존 미디어 탐색');
+ $('back').disabled=path.length<2;
+}
+function drawIA(){
+ host.style.width='';host.style.height='';
+ const data=develop?IA_DEV:IA_BASE;
+ host.innerHTML='<div class="ia"><table class="ia-table" aria-label="위버스 정보구조도"><thead><tr><th scope="col">1 Depth</th><th scope="col">2 Depth</th><th scope="col">3 Depth</th><th scope="col">세부 기능</th></tr></thead><tbody>'+data.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="notice">기존 서비스 분석과 최종 화면설계서에서 확인한 항목을 정리했습니다.</p></div>';
+}
+function inspector(){
+ const f=DB[index],cur=chosen(),out=successors(cur.id),pane=$('inspect');
+ document.querySelectorAll('.tabs button').forEach(b=>stateButton(b,b.dataset.tab===tab));
+ if(tab==='improve'){
+  pane.innerHTML='<div class="info"><h3>'+f.title+'</h3>'+f.notes.map((note,i)=>'<section><h4>'+(['설계 배경','설계 방향'][i]||'참고')+'</h4><p>'+note+'</p></section>').join('')+'</div>';
+ }else if(tab==='legend'){
+  pane.innerHTML='<div class="legend"><h3>흐름도 읽는 법</h3>'+
+   [['round','시작 또는 종료'],['','화면 또는 사용자 행동'],['diamond','조건 판단과 분기'],['dash','시스템 처리'],['here','현재 단계'],['done','지나온 단계'],['link','선택한 경로']].map(([cls,text])=>'<div><i aria-hidden="true" class="shape '+cls+'"></i>'+text+'</div>').join('')+'</div>';
+ }else{
+  const extra=index===6&&['k','m'].includes(cur.id);
+  const type=cur.type==='decision'?'조건 판단':cur.type==='system'?'시스템 처리':!out.length?'경로 종료':path.length===1?'시작':'사용자 행동';
+  const note=extra?'추가 설계 제안':cur.extra?'TO-BE 전용':cur.old?'AS-IS 전용':'공통';
+  let h='<section class="stephead" aria-live="polite"><div class="meta"><strong>단계 '+numberOf(cur)+'</strong><span>'+type+'</span><span>'+note+'</span></div><h3>'+cur.label+'</h3><p>'+cur.detail+'</p></section>';
+  const arrow='<i class="arrow" aria-hidden="true"></i>';
+  if(out.length){
+   h+='<section class="actions"><h4>'+(out.length>1?'다음 행동 선택':'다음 단계')+'</h4><div class="choices">';
+   h+=out.map((e,i)=>{
+    const dest=getNode(e.b),primary=e.label||dest.label;
+    const sub=primary===dest.label||dest.label===primary+' 선택'?dest.detail:dest.label;
+    return '<button data-choice="'+e.b+'" data-option="'+i+'"><span class="copy">'+primary+(sub?'<small>'+sub+'</small>':'')+'</span>'+arrow+'</button>';
+   }).join('')+'</div></section>';
+  }else h+='<div class="choices actions"><button data-restart>처음부터 다시 보기'+arrow+'</button></div>';
+  if(path.length>1){
+   h+='<section class="history"><h4>이전 단계</h4><ol>';
+   for(let i=path.length-2;i>=0;i--){
+    const n=getNode(path[i]),detail=via[i+1]&&successors(n.id).length>1?'<em>'+via[i+1]+'</em>':'';
+    h+='<li><button data-path="'+i+'" title="'+n.label+' 단계로 돌아가기"><small>'+numberOf(n)+'</small><span>'+n.label+detail+'</span><span class="revisit" aria-hidden="true">↰</span></button></li>';
+   }
+   h+='</ol></section>';
+  }
+  pane.innerHTML=h;
+ }
+ pane.scrollTop=0;
+}
+
+// One label per connection, including the two routes to the same results list.
+function chartEdges(){
+ const seen=new Map();
+ for(const e of edges){
+  const key=e.a+'-'+e.b;
+  if(!seen.has(key))seen.set(key,{a:e.a,b:e.b,labels:[]});
+  if(e.label)seen.get(key).labels.push(e.label);
+ }
+ const traversed=new Set(path.slice(1).map((id,i)=>path[i]+'-'+id));
+ return Array.from(seen,([key,e])=>({...e,key,on:traversed.has(key),label:e.labels.join(' / ')}));
+}
+// Stack related alternatives on the side of their outgoing return route.
+const stackOrder=[{}, {}, {}, {}, {3:'dfe'}, {2:'dce'}, {}, {}];
+const rails=[
+ {},{'g-l':'top'},{'i-k':'bottom'},{'k-e':'top','l-e':'top'},
+ {'d-c':'top','e-b':'bottom'},
+ {'d-b':'top','e-b':'bottom','f-b':'top','b-h':'bottom'},
+ {'c-b':'top','f-b':'top','m-e':'bottom'},
+ {'f-i':'bottom','k-f':'top'}
+];
+function layout(){
+ const drawn=chartEdges(),column=id=>ranks.indexOf(getNode(id).rank);
+ const cols=ranks.map(r=>({r,w:0,rows:[[],[]],gap:60}));
+ const slots={top:[],bottom:[]};
+ for(const n of nodes)cols[column(n.id)].rows[n.lane].push(n);
+ for(const c of cols){
+  const order=stackOrder[index][c.r];if(order)c.rows[0].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+ }
+ for(const e of drawn){
+  e.from=column(e.a);e.to=column(e.b);
+  if(e.from===e.to)e.kind='vertical';
+  else if(e.to===e.from+1)e.kind='direct';
+  else{
+   e.kind=rails[index][e.key]||'top';
+   slots[e.kind].push(e);
+  }
+ }
+ for(const list of Object.values(slots))list.sort((a,b)=>Math.abs(a.to-a.from)-Math.abs(b.to-b.from)).forEach((e,i)=>e.track=i);
+ const system=nodes.some(n=>n.lane===1);
+ const html='<div id="board" class="board"><div class="lane"><b>사용자</b></div>'+
+  (system?'<div class="lane alt"><b>위버스 UI·시스템</b></div>':'')+
+  cols.map((c,i)=>'<div class="stage'+(chosen().rank===c.r?' now':'')+'">단계 '+pad(i+1)+'</div>').join('')+
+  '<canvas id="lines" aria-hidden="true"></canvas>'+
+  nodes.map(n=>'<button data-node="'+n.id+'" class="node '+n.type+(path.includes(n.id)?' visited':'')+(n.id===chosen().id?' current':'')+'" aria-current="'+(n.id===chosen().id?'step':'false')+'" aria-label="'+n.label+'. '+n.detail+'"><span>'+n.label+'</span>'+(n.type==='decision'?'':'<small>'+n.detail+'</small>')+'</button>').join('')+
+  drawn.filter(e=>e.label).map(e=>'<span data-a="'+e.a+'" data-b="'+e.b+'" class="edge-label'+(e.on?' path':'')+'">'+e.label+'</span>').join('')+'</div>';
+ host.innerHTML=html;
+ const board=$('board'),lanes=board.querySelectorAll('.lane'),stages=board.querySelectorAll('.stage');
+ positions={};
+ for(const el of board.querySelectorAll('.node')){
+  const id=el.dataset.node;
+  if(getNode(id).type==='decision'){
+   const needed=Math.ceil(el.querySelector('span').scrollWidth*1.48)+14;
+   el.style.width=Math.max(212,needed)+'px';
+  }
+ }
+ for(const el of board.querySelectorAll('.node')){
+  const id=el.dataset.node,c=cols[column(id)],w=el.offsetWidth,h=el.offsetHeight;
+  positions[id]={w,h,el};c.w=Math.max(c.w,w);
+ }
+ for(const e of drawn){
+  e.el=board.querySelector('.edge-label[data-a="'+e.a+'"][data-b="'+e.b+'"]');
+  // Reserve enough space for the bold label even before it becomes active.
+  e.lw=e.el?e.el.offsetWidth+6:0;
+  if(e.kind==='direct'&&e.lw)cols[e.from].gap=Math.max(cols[e.from].gap,e.lw+62);
+ }
+ const rowGap=48;
+ const stackH=list=>list.reduce((s,n)=>s+positions[n.id].h,0)+Math.max(0,list.length-1)*rowGap;
+ const maxStack=lane=>Math.max(0,...cols.map(c=>stackH(c.rows[lane])));
+ const trackGap=38,upperCount=slots.top.length,lowerCount=slots.bottom.length;
+ const userStart=91+upperCount*trackGap,userHeight=Math.max(140,maxStack(0));
+ const floor=userStart+userHeight,separator=floor+lowerCount*trackGap+39;
+ const sysStart=separator+52,sysHeight=Math.max(105,maxStack(1));
+ const height=system?sysStart+sysHeight+34:separator;
+ let x=26;
+ cols.forEach((c,i)=>{
+  c.cx=x+c.w/2;
+  Object.assign(stages[i].style,{left:x+'px',width:c.w+'px',top:'14px'});
+  c.rows.forEach((list,lane)=>{
+   let y=(lane?sysStart:userStart)+((lane?sysHeight:userHeight)-stackH(list))/2;
+   for(const n of list){
+    const p=positions[n.id];
+    Object.assign(p,{cx:c.cx,cy:y+p.h/2,x:c.cx-p.w/2,y,right:c.cx+p.w/2,bottom:y+p.h});
+    p.el.style.left=p.x+'px';p.el.style.top=p.y+'px';y+=p.h+rowGap;
+   }
+  });
+  x+=c.w+(i===cols.length-1?26:c.gap);
+ });
+ size={w:Math.ceil(x),h:Math.ceil(height)};
+ board.style.width=size.w+'px';board.style.height=size.h+'px';
+ lanes[0].style.height=separator+'px';
+ if(system)Object.assign(lanes[1].style,{top:separator+'px',height:(height-separator)+'px'});
+ placeConnections(drawn,cols,slots,userStart,floor);
+ return drawn;
+}
+function placeConnections(drawn,cols,slots,userStart,floor){
+ const label=(e,cx,cy)=>{
+  if(!e.el)return;
+  e.el.style.left=(cx-e.el.offsetWidth/2)+'px';e.el.style.top=(cy-e.el.offsetHeight/2)+'px';
+ };
+ // Separate incoming and outgoing rails at decision points that share a side.
+ const port=(id,edge)=>{
+  const n=getNode(id),p=positions[id],above=edge.kind==='top'||n.lane===1;
+  const same=slots[edge.kind].filter(e=>e.a===id||e.b===id);
+  const offset=((same.length-1)/2-same.indexOf(edge))*46;
+  const slant=n.type==='decision'?Math.abs(offset)*p.h/p.w:0;
+  return [p.cx+offset,above?p.y+slant:p.bottom-slant];
+ };
+ for(const e of drawn){
+  const a=positions[e.a],b=positions[e.b];
+  if(e.kind==='direct'){
+   const merge=drawn.some(other=>other!==e&&other.kind==='direct'&&other.b===e.b);
+   const c=cols[e.from],d=cols[e.to];
+   const mx=merge?d.cx-d.w/2-24:c.cx+c.w/2+24;
+   e.pts=[[a.right,a.cy],[mx,a.cy],[mx,b.cy],[b.x,b.cy]];
+   if(merge)label(e,(a.right+mx)/2,a.cy-15);
+   else label(e,(mx+b.x)/2,b.cy-15);
+  }else if(e.kind==='vertical'){
+   const down=a.cy<b.cy,s=down?a.bottom:a.y,t=down?b.y:b.bottom;
+   e.pts=[[a.cx,s],[a.cx,t]];label(e,a.cx+e.lw/2+8,(s+t)/2);
+  }else{
+   const sy=e.kind==='top'?userStart-20-38*e.track:floor+37+38*e.track;
+   const origin=port(e.a,e),end=port(e.b,e);
+   e.pts=[origin,[origin[0],sy],[end[0],sy],end];
+   e.railY=sy;
+  }
+ }
+ // Keep the label at least 14 px from every vertical junction on its rail.
+ for(const e of drawn){
+  if(!e.el||!e.railY)continue;
+  const y=e.railY-15;
+  const [left,right]=[e.pts[1][0],e.pts[2][0]].sort((a,b)=>a-b);
+  const needed=e.lw/2+14,mid=(left+right)/2;
+  const blocks=[left,right];
+  for(const other of drawn){
+   for(let i=1;i<other.pts.length;i++){
+    const [x1,y1]=other.pts[i-1],[x2,y2]=other.pts[i];
+    if(x1===x2&&x1>left&&x1<right&&Math.min(y1,y2)<=y+12&&Math.max(y1,y2)>=y-12)blocks.push(x1);
+   }
+  }
+  blocks.sort((a,b)=>a-b);
+  const free=[];
+  for(let i=1;i<blocks.length;i++){
+   if(blocks[i]-blocks[i-1]>=2*needed)free.push(Math.max(blocks[i-1]+needed,Math.min(mid,blocks[i]-needed)));
+  }
+  free.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
+  label(e,free[0]??mid,y);
+ }
+ window.flowGeometry=drawn.map(({a,b,pts})=>({a,b,pts}));
+}
+function paint(drawn){
+ const canvas=$('lines'),dpr=Math.min(2.4,Math.max(1.5,zoom*(window.devicePixelRatio||1.25)));
+ canvas.width=Math.ceil(size.w*dpr);canvas.height=Math.ceil(size.h*dpr);
+ Object.assign(canvas.style,{width:size.w+'px',height:size.h+'px'});
+ const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+ ctx.lineJoin='round';ctx.lineCap='round';
+ const done=[];
+ for(const e of [...drawn].sort((a,b)=>Number(a.on)-Number(b.on))){
+  // Give unrelated crossing lines a narrow break to distinguish them from joins.
+  for(let i=1;i<e.pts.length;i++){
+   const r=e.pts[i-1],t=e.pts[i],horiz=r[1]===t[1];
+   for(const prior of done){
+    if(e.a===prior.a||e.b===prior.b)continue;
+    for(let j=1;j<prior.pts.length;j++){
+     const v=prior.pts[j-1],w=prior.pts[j];
+     if(horiz===(v[1]===w[1]))continue;
+     const p=horiz?r:v,q=horiz?t:w,m=horiz?v:r,n=horiz?w:t;
+     const xx=m[0],yy=p[1];
+     if(xx>Math.min(p[0],q[0])+6&&xx<Math.max(p[0],q[0])-6&&yy>Math.min(m[1],n[1])+6&&yy<Math.max(m[1],n[1])-6){
+      ctx.clearRect(xx-4.5,yy-4.5,9,9);
+     }
+    }
+   }
+  }
+  done.push(e);
+  const pts=e.pts, [x,y]=pts.at(-1), [px,py]=pts.at(-2),angle=Math.atan2(y-py,x-px);
+  ctx.strokeStyle=ctx.fillStyle=e.on?'#444444':'#a3a3a3';ctx.lineWidth=e.on?2.15:1.35;
+  ctx.beginPath();
+  for(const [i,[u,v]] of pts.entries())i?ctx.lineTo(u,v):ctx.moveTo(u,v);
+  ctx.stroke();
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-8,-3.7);ctx.lineTo(-8,3.7);ctx.closePath();ctx.fill();ctx.restore();
+ }
+}
+function standardZoom(){
+ const w=vp.clientWidth;
+ const ends=ranks.map(rank=>Math.max(...nodes.filter(n=>n.rank===rank).map(n=>positions[n.id].right))+24);
+ const min=w<520?.74:.81;
+ const last=ends.filter(x=>x*min<=w).at(-1);
+ if(!last||last===ends[0])return .83;
+ return Math.min(1,Math.floor(w/last*100)/100);
+}
+function drawChart(){
+ const drawn=layout();
+ if(zoomMode==='fit')zoom=Math.min(1,(vp.clientWidth-6)/size.w,(vp.clientHeight-6)/size.h);
+ else if(zoomMode==='standard')zoom=standardZoom();
+ const board=$('board');
+ board.style.transform='scale('+zoom+')';
+ host.style.width=Math.ceil(size.w*zoom)+'px';host.style.height=Math.ceil(size.h*zoom)+'px';
+ $('z').textContent=Math.round(zoom*100)+'%';
+ $('minus').disabled=zoom<=.25;$('plus').disabled=zoom>=1.8;
+ $('fit').textContent=zoomMode==='fit'?'기본 보기':'전체 보기';
+ paint(drawn);
+}
+
+function reveal(mode){
+ const p=positions[chosen().id];
+ if(!p)return;
+ const w=vp.clientWidth,h=vp.clientHeight;
+ const x=p.cx*zoom,y=p.cy*zoom;
+ let left=mode==='start'?0:vp.scrollLeft,top=mode==='start'?0:vp.scrollTop;
+ if(mode==='follow'||mode==='center'||p.right*zoom>w-6){
+  const next=nodes.filter(n=>n.rank===ranks[ranks.indexOf(chosen().rank)+1]);
+  const end=next.length?Math.max(...next.map(n=>positions[n.id].right)):p.right;
+  if((end-p.x+28)*zoom<=w)left=Math.max(0,Math.max((end+14)*zoom-w,x-w*.42));
+  else left=Math.max(0,x-w*.5);
+ }
+ if(mode==='follow'||mode==='center'||p.bottom*zoom>h-6)top=Math.max(0,y-h*.46);
+ vp.scrollTo({left,top,behavior:mode==='follow'&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
+}
+function render(mode='start'){
+ updateNav();
+ if(view==='ia'){drawIA();vp.scrollTo(0,0);return}
+ drawChart();inspector();reveal(mode);
+}
+function changeView(v){
+ if(view===v)return;
+ view=v;render('start');
+}
+$('nav').onclick=e=>{
+ const b=e.target.closest('button[data-index]');if(!b)return;
+ index=+b.dataset.index;view='flow';tab='path';initial();
+ if($('nav').scrollWidth>$('nav').clientWidth)$('nav').scrollLeft=b.offsetLeft-$('nav').offsetLeft-12;
+};
+function setMode(mode){if(develop===mode)return;develop=mode;initial()}
+$('original').onclick=()=>setMode(false);$('develop').onclick=()=>setMode(true);
+$('flowTab').onclick=()=>changeView('flow');$('iaTab').onclick=()=>changeView('ia');
+$('back').onclick=()=>{if(path.length>1)jump(path.length-2)};
+$('reset').onclick=()=>{tab='path';start();render('start')};
+$('default').onclick=defaultPath;
+function adjustZoom(step){
+ const x=(vp.scrollLeft+vp.clientWidth/2)/zoom,y=(vp.scrollTop+vp.clientHeight/2)/zoom;
+ zoomMode='manual';zoom=Math.max(.25,Math.min(1.8,Math.round((zoom+step)*100)/100));
+ drawChart();vp.scrollTo(x*zoom-vp.clientWidth/2,y*zoom-vp.clientHeight/2);
+}
+$('minus').onclick=()=>adjustZoom(-.1);$('plus').onclick=()=>adjustZoom(.1);
+$('z').onclick=()=>{zoomMode='standard';render('center')};
+$('fit').onclick=()=>{zoomMode=zoomMode==='fit'?'standard':'fit';render('center')};
+host.onclick=e=>{const b=e.target.closest('[data-node]');if(b)selectNode(b.dataset.node)};
+$('inspect').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-option'))choose(+b.dataset.option);
+ else if(b.hasAttribute('data-path'))jump(+b.dataset.path);
+ else if(b.hasAttribute('data-restart'))$('reset').click();
+};
+document.querySelector('.tabs').onclick=e=>{
+ const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;inspector()}
+};
+let drag=null;
+vp.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'||e.button!==0||view!=='flow'||e.target.closest('button'))return;
+ drag={x:e.clientX,y:e.clientY,l:vp.scrollLeft,t:vp.scrollTop};
+ vp.setPointerCapture(e.pointerId);vp.classList.add('dragging');
+});
+vp.addEventListener('pointermove',e=>{
+ if(!drag)return;vp.scrollLeft=drag.l+drag.x-e.clientX;vp.scrollTop=drag.t+drag.y-e.clientY;
+});
+for(const evt of ['lostpointercapture','pointerup','pointercancel'])vp.addEventListener(evt,()=>{drag=null;vp.classList.remove('dragging')});
+let frame;
+function resizeLayout(){
+ cancelAnimationFrame(frame);
+ frame=requestAnimationFrame(()=>{
+  if(view!=='flow')return;
+  const p=positions[chosen().id],visible=p&&p.cx*zoom>=vp.scrollLeft&&p.cx*zoom<=vp.scrollLeft+vp.clientWidth;
+  drawChart();
+  if(visible&&(p.right*zoom>vp.scrollLeft+vp.clientWidth||p.x*zoom<vp.scrollLeft||p.bottom*zoom>vp.scrollTop+vp.clientHeight))reveal('center');
+ });
+}
+window.addEventListener('resize',resizeLayout);
+initial();
+if(document.fonts)document.fonts.ready.then(resizeLayout);
+</script>
+</body></html>
