@@ -16,7 +16,18 @@
 <script>try{localStorage.removeItem("yolk-theme");if(localStorage.getItem("yolk-accent")==="on")document.documentElement.setAttribute("data-accent","yolk");}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=315">
 <link rel="stylesheet" href="portfolio-layout.css?v=1">
-</head>
+<style>
+body.pv-page header.gnb{display:block!important;position:fixed!important;top:0!important;inset-inline:0;z-index:150;transform:none!important;translate:none!important;visibility:visible!important;opacity:1!important;background:white!important}
+body.pv-page main#main{padding-top:var(--gnb-h)!important}
+body.pv-page .pv .pv-mini{top:calc(var(--gnb-h) + 8px)}
+body.pv-page .pv-flow{top:var(--gnb-h)}
+body.pv-page .pv-info{max-height:calc(100dvh - var(--gnb-h))}
+@media(min-width:901px){
+ body.pv-page .pv-side,body.pv-page .pv-info{top:var(--gnb-h)}
+ body.pv-page .pv-side,body.pv-page .pv-main:not(:fullscreen){height:calc(100dvh - var(--gnb-h))}
+}
+@media(max-width:900px){body.pv-page .pv.is-folded .pv-main:not(:fullscreen){height:calc(100dvh - var(--gnb-h))}}
+</style></head>
 <body data-page="detail">
 <a class="skip" href="#main">본문 바로가기</a>
 
