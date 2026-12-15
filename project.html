@@ -28,6 +28,16 @@ body.pv-page .pv-info{max-height:calc(100dvh - var(--gnb-h))}
 }
 @media(max-width:900px){body.pv-page .pv.is-folded .pv-main:not(:fullscreen){height:calc(100dvh - var(--gnb-h))}}
 </style><style>
+.pv-side .pv-flowbtn + .pv-web{margin-top:10px}
+.pv-side .pv-web small{color:#626262}
+.pv-side .pv-web:hover>svg:last-child{transform:translate(1px,-1px)}
+.pv-mini__web{display:inline-flex;align-items:center;gap:4px;flex:none;min-height:34px;padding:0 12px;color:#171717;background:#ffe9a6;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;transition:background .15s}
+.pv-mini__web svg{width:15px;height:15px}
+.pv-mini__web:hover{background:#ffda63}
+@media(max-width:560px){
+ .pv-mini:has(.pv-mini__web) .pv-mini__back span{display:none}
+ .pv-mini .pv-mini__web{padding:0 9px;min-height:38px}
+}
 .pv-side .pv-wire-pending:disabled{margin-top:10px;cursor:default;background:#fafafa;color:#555;border-color:#ddd;box-shadow:none;opacity:1;transform:none}
 .pv-side .pv-wire-pending:disabled>svg:first-child{background:#eee;color:#555}
 </style><style>
@@ -152,16 +162,42 @@ body .pv .pv-mini{gap:14px;max-width:min(760px,calc(100vw - 96px))}
 <script src="viewer.js?v=23"></script>
 <script>
 (function(){
- if(!['01','02','05'].includes(new URLSearchParams(location.search).get('id')))return;
- function mount(){
-  const side=document.querySelector('.pv-side__in');
-  if(!side||side.querySelector('.pv-wire-pending'))return;
-  const flow=side.querySelector('.pv-flowbtn');
-  const card='<button type="button" class="pv-flowbtn pv-wire-pending" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16M8 7v10M10 10h6m-6 3h4"/></svg><span><b>와이어프레임</b><small>제작 중</small></span></button>';
-  if(flow)flow.insertAdjacentHTML('afterend',card);
-  else side.querySelector('nav[aria-label="문서"]').insertAdjacentHTML('afterend','<div class="pv-group"><p class="pv-gh">인터랙티브</p>'+card+'</div>');
- }
- mount();window.addEventListener('load',mount,{once:true});
+  const id = new URLSearchParams(location.search).get('id');
+  if (!['01','02','05'].includes(id)) return;
+  const preview = {
+    '02': { name: '아크닷', type: '모바일 프로토타입', url: 'https://arc-dot-mobile-prototype.kwonserin.chatgpt.site/' },
+    '05': { name: '블루독', type: '모바일 와이어프레임', url: 'https://bluedog-mobile-wireframe.kwonserin.chatgpt.site/' }
+  }[id];
+
+  function mount(){
+    const side = document.querySelector('.pv-side__in');
+    if (!side || side.querySelector('.pv-web, .pv-wire-pending')) return;
+    const flow = side.querySelector('.pv-flowbtn[data-a="flow"]');
+    const docs = side.querySelector('nav[aria-label="문서"]');
+    if (!flow && !docs) return;
+
+    let card;
+    if (preview) {
+      const phone = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="1.5" width="11" height="17" rx="2.5"/><path d="M9 4h2m-2.5 12h3"/></svg>';
+      const arrow = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 4 12"/></svg>';
+      const attrs = `href="${preview.url}" target="_blank" rel="noopener noreferrer" aria-label="${preview.name} ${preview.type} 웹에서 보기 (새 탭)"`;
+      card = `<a class="pv-flowbtn pv-web" ${attrs}>${phone}<span><b>${preview.type}</b><small>웹에서 보기</small></span>${arrow}</a>`;
+
+      // 패널이 접힌 상태에서도 바로 열 수 있도록 축소 메뉴에 같은 링크를 둔다.
+      const mini = document.querySelector('.pv-mini');
+      const open = mini && mini.querySelector('.pv-mini__open');
+      if (open) {
+        const tabIndex = mini.getAttribute('aria-hidden') === 'true' ? -1 : 0;
+        open.insertAdjacentHTML('beforebegin', `<a class="pv-mini__web" ${attrs} tabindex="${tabIndex}">웹에서 보기${arrow}</a>`);
+      }
+    } else {
+      card = '<button type="button" class="pv-flowbtn pv-wire-pending" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16M8 7v10M10 10h6m-6 3h4"/></svg><span><b>와이어프레임</b><small>제작 중</small></span></button>';
+    }
+    if (flow) flow.insertAdjacentHTML('afterend', card);
+    else docs.insertAdjacentHTML('afterend', '<div class="pv-group"><p class="pv-gh">인터랙티브</p>' + card + '</div>');
+  }
+  mount();
+  window.addEventListener('load', mount, { once:true });
 })();
 </script>
 <script src="yolkbot.js?v=tips1"></script>
