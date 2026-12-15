@@ -368,16 +368,16 @@
         let x,y,scale=.72,angle,alpha=1;
         if(t<.22){
           const u=t/.22;
-          x=-44*u; y=72*u*u; scale=1-.28*u; angle=-2*u;
+          x=0; y=72*u*u; scale=1-.28*u; angle=0;
         }else if(t<.59){
           const u=(t-.22)/.37;
-          x=-44-(run-44)*(2*u-u*u);
+          x=-run*(2*u-u*u);
           y=72-15*Math.abs(Math.sin(2*Math.PI*u))*Math.pow(1-u,3);
-          angle=-2+(x+44)/10.8;
+          angle=x/10.8;
         }else{
           const u=Math.min(1,(t-.59)/.29);
           x=-run+(out+run)*u*u; y=72;
-          angle=-2+(x+44)/10.8;
+          angle=x/10.8;
         }
         const shade=Math.max(0,1-(72-y)/52);
         if(t>=.90){
