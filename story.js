@@ -1574,12 +1574,12 @@
   ['curatedOrder', 'mainOrder'].forEach(function (o) { if (D[o]) D[o] = D[o].filter(function (k) { return D.projects[k]; }); });
 })();
 
-/* 12. 15. — 블루독: 인터랙티브 사용자 플로우 (서비스 플로우 · 정보구조도 반영) */
+/* 12. 15. — 블루독: 인터랙티브 화면 설계 (서비스 플로우 · 정보구조도 반영) */
 (function () {
   var P = window.YOLK && window.YOLK.projects; var B = P && P['05']; if (!B || !B.story) return;
   var idx = -1; B.story.forEach(function (s, i) { if (s.id === 'ia') idx = i; });
-  B.story.splice(idx + 1, 0, { id: 'flow', name: 'User Flow', title: '사용자 플로우', lead: '서비스 플로우와 정보구조도를 반영한 7개 플로우 — 갈림길을 직접 골라 따라가 보세요',
-    blocks: [{ t: 'embed', src: 'bluedog-flow.html', alt: '블루독 사용자 플로우 — 왼쪽 플로우 목록, 가운데 플로우차트, 오른쪽 경로 패널', title: '블루독 인터랙티브 사용자 플로우',
+  B.story.splice(idx + 1, 0, { id: 'flow', name: 'Screen Design', title: '화면 설계', lead: '서비스 플로우와 정보구조도를 반영한 7개 플로우 — 갈림길을 직접 골라 따라가 보세요',
+    blocks: [{ t: 'embed', src: 'bluedog-flow.html?v=20261216', alt: '블루독 화면 설계 — 왼쪽 플로우 목록, 가운데 플로우차트, 오른쪽 경로 패널', title: '블루독 인터랙티브 화면 설계',
       note: '앱 시작 · 하우스 · 돌봄 게임 · 패밀리독 입양 · 플레이독 산책 · 위드독 · 마이독 — 원본 서비스 플로우와 디벨롭안을 전환하고, 개선 포인트 11개를 함께 볼 수 있습니다. 전체 화면에서 드래그·휠로 이동하고 Ctrl(⌘) + 휠로 확대합니다.' }] });
   (B.chapters || []).forEach(function (ch) { if (ch.name === '해결 설계' && ch.scenes.indexOf('flow') < 0) ch.scenes.splice(ch.scenes.indexOf('ia') + 1, 0, 'flow'); });
 })();
@@ -1594,4 +1594,12 @@
   if (D.documents) Object.keys(D.documents).forEach(function (t) {
     D.documents[t] = (D.documents[t] || []).filter(function (it) { var p = D.projects[it.id]; return p && (p.docs || []).some(function (d) { return d.type === t; }); });
   });
+})();
+
+/* HAELON — 가로형 키오스크 인터랙티브 화면 설계 */
+(function () {
+  var H = window.YOLK && window.YOLK.projects['01']; if (!H || !H.story || H.story.some(function(s){return s.id==='flow';})) return;
+  var sec = { id:'flow', name:'Screen Design', title:'화면 설계', lead:'가로형 통합 관제 키오스크의 화면 구조와 관제 업무 흐름을 정리했습니다.', blocks:[{ t:'embed', src:'haelon-screen-design.html?v=20261216', alt:'HAELON 가로형 키오스크 화면 설계', title:'HAELON 가로형 키오스크 화면 설계', note:'9개 업무 흐름과 1~3 Depth 정보구조도를 확인하고, 분기와 경로를 직접 선택할 수 있습니다. 기획 자료 기반이며 미검증 분기는 디벨롭 제안으로 표시했습니다.' }] };
+  var i=H.story.findIndex(function(s){return s.id==='solution';}); H.story.splice(i<0?H.story.length:i+1,0,sec);
+  (H.chapters||[]).forEach(function(ch){if(ch.name==='해결 설계'&&ch.scenes.indexOf('flow')<0)ch.scenes.push('flow');});
 })();
