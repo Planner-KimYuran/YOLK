@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAELON — 가로형 키오스크 화면 설계</title>
+<style>
+*{box-sizing:border-box} :root{--line:#e1e5ea;--muted:#69737f;--blue:#245be6;--ink:#151b25;--panel:#f6f7f9}
+body{margin:0;color:var(--ink);background:white;font:14px/1.55 system-ui,sans-serif} button{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid var(--line);border-radius:7px;padding:8px 12px}button:hover{border-color:var(--blue);color:var(--blue)}button:disabled{opacity:.35;cursor:default}a{color:var(--blue)}#app{display:grid;grid-template-columns:232px minmax(0,1fr) 322px;height:100dvh;min-height:520px}aside{background:var(--panel);border-right:1px solid var(--line);padding:25px 18px;overflow:auto}h1{font-size:27px;font-weight:400;letter-spacing:-1.5px;margin:0 6px 3px}.sub{font-size:12px;color:var(--muted);margin:0 6px 28px}.eyebrow{font-size:11px;color:var(--muted);margin:19px 6px 9px}.nav{display:grid;gap:4px}.nav button{display:flex;justify-content:space-between;align-items:center;text-align:left;border:0;background:transparent;padding:12px 10px;border-left:2px solid transparent}.nav button.sel{border-left-color:var(--blue);background:white;color:#162448}.nav small{color:#8b949f;font-size:11px}.seg{display:flex;background:white;border:1px solid var(--line);padding:3px;border-radius:8px}.seg button{flex:1;border:0;background:transparent;font-size:12px;padding:8px 4px}.seg .active{background:#17202e;color:white}.basis{font-size:12px;margin:13px 5px;color:#535e6d}.basis b{color:#1f2937}.foot{font-size:11px;color:#78828d;border-top:1px solid var(--line);margin:25px 5px 0;padding-top:13px}.center{min-width:0;display:flex;flex-direction:column;overflow:hidden}.top{border-bottom:1px solid var(--line);padding:20px 26px 17px;display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}.top h2{font-size:26px;font-weight:400;letter-spacing:-1px;margin:0}.top p{font-size:12px;color:var(--muted);margin:5px 0 0}.tools{display:flex;gap:5px;flex-wrap:wrap}.tools button{font-size:12px;padding:8px 11px}.tools #z{min-width:55px}.switch{display:flex;gap:14px;padding:0 26px;border-bottom:1px solid var(--line)}.switch button,.tabs button{border:0;background:transparent;border-radius:0;color:var(--muted);padding:11px 4px;border-bottom:2px solid transparent;font-size:13px}.switch button.active,.tabs button.active{border-color:var(--blue);color:var(--ink)}.workspace{flex:1;min-height:0;overflow:auto;position:relative;background:#fff;overscroll-behavior:contain}.chart{position:relative;min-width:100%;min-height:100%}.board{position:relative;transform-origin:top left;background:#fff}.lane{position:absolute;left:0;right:0;border-bottom:1px solid #e5e8ec;display:flex;align-items:flex-start;pointer-events:none}.lane:nth-child(2){background:#f6f7f9}.lane:nth-child(3){background:#eef2f7}.lane b{position:sticky;left:12px;display:block;padding:16px 11px;font-weight:600;font-size:13px;z-index:4;background:inherit}.lane b span{display:block;color:#77818e;font-size:11px;font-weight:400}.stage{position:absolute;top:12px;padding:5px 8px;color:#87909a;font-size:11px}canvas{position:absolute;inset:0;pointer-events:none}.node{position:absolute;width:154px;height:66px;border:1px solid #303a49;border-radius:5px;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 9px;gap:2px;text-align:center;z-index:2;box-shadow:0 1px 1px #00000008;font-size:12px;line-height:1.2;white-space:normal}.node small{font-size:10px;color:#77818d;line-height:1.3}.node.terminal{border-radius:36px}.node.decision{border-radius:0;transform:rotate(0deg);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#354052;border:0;height:88px;width:170px;padding:12px 31px;isolation:isolate}.node.decision:before{content:"";position:absolute;inset:2px;background:white;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);z-index:-1}.node.system{border-style:dashed}.node.external{border-color:#79899e}.node.visited{border-color:var(--blue);background:#edf3ff}.node.decision.visited{background:var(--blue)}.node.decision.visited:before{background:#edf3ff}.node.current{outline:3px solid #245be640;outline-offset:3px}.node.current.decision{background:var(--blue)}.node.proposed:not(.visited){border-color:#8a97a6;border-style:dashed}.node.proposed:after{content:"+";position:absolute;right:4px;top:1px;font-size:11px;color:#8492a4}.node.decision:after{display:none}.node:hover{border-color:var(--blue);color:var(--blue)}.edge-label{position:absolute;z-index:1;background:#ffffffee;padding:2px 5px;color:#677482;font-size:10px;border-radius:2px;white-space:nowrap;pointer-events:none}.edge-label.path{color:var(--blue);font-weight:600}.inspector{background:#f8f9fb;border-left:1px solid var(--line);overflow:auto}.tabs{border-bottom:1px solid var(--line);display:flex;padding:14px 18px 0;gap:20px;position:sticky;top:0;background:#f8f9fb;z-index:5}.insbody{padding:19px}.card{background:white;border:1px solid #dce2eb;border-radius:10px;padding:15px;margin-bottom:18px}.card.accent{border-color:var(--blue)}.card h3{font-size:14px;margin:0 0 7px}.card p{margin:0;font-size:12px;color:#5c6876}.choices{display:grid;gap:7px;margin-top:12px}.choices button{text-align:left;display:flex;justify-content:space-between;gap:7px;font-size:12px}.currentpath{list-style:none;margin:8px 0 20px;padding:0}.currentpath li{position:relative;margin-left:7px;padding:0 0 15px 20px;border-left:1px solid #ccd3de}.currentpath li:last-child{border-color:transparent}.currentpath li:before{content:"";position:absolute;left:-5px;top:6px;width:8px;height:8px;border:1px solid #b1bccb;border-radius:50%;background:#f8f9fb}.currentpath li:last-child:before{background:var(--blue);border-color:var(--blue)}.currentpath button{border:none;background:none;padding:0;text-align:left;font-size:12px}.currentpath button:hover{color:var(--blue)}.currentpath .last{color:var(--blue);font-weight:600}.detail{font-size:12px;color:var(--muted)}.detail b{display:block;color:var(--ink);font-size:13px;margin:0 0 4px}.legend{display:grid;gap:14px}.legend div{display:flex;align-items:center;gap:12px;font-size:12px}.shape{width:36px;height:21px;border:1px solid #303a49;background:white;display:inline-block;flex:none}.shape.round{border-radius:15px}.shape.diamond{width:22px;height:22px;transform:rotate(45deg);margin:0 7px}.shape.dash{border-style:dashed}.shape.blue{border-color:var(--blue);background:#edf3ff}.shape.link{height:0;border:0;border-top:2px solid var(--blue)}.ia{padding:26px;min-width:580px}.ia h3{margin:0 0 15px;font-size:18px;font-weight:500}.ia-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}.ia-table th,.ia-table td{border:1px solid var(--line);padding:13px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.ia-table th{background:#f1f4f7;color:#586473;font-weight:500}.ia-table td:first-child{font-weight:600;background:#f8f9fb}.ia-table .extended{color:#718095}.notice{color:#768291;font-size:11px;line-height:1.6}.empty{padding:35px;color:var(--muted)}@media(max-width:1000px){#app{grid-template-columns:200px minmax(0,1fr) 270px}.top{padding:17px}.insbody{padding:14px}}@media(max-width:740px){#app{grid-template-columns:160px minmax(0,1fr);height:auto;min-height:100vh}.center{height:80vh}.inspector{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}aside{padding:18px 10px}.nav button{padding:9px 4px}.nav small{display:none}.top h2{font-size:20px}.top{gap:8px}.sub{margin-bottom:15px}}
+/* Hide scrollbar UI without disabling scrolling. */
+html,body,aside,.workspace,.inspector{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,aside::-webkit-scrollbar,.workspace::-webkit-scrollbar,.inspector::-webkit-scrollbar{display:none;width:0;height:0}
+</style></head>
+<body><div id="app">
+<aside><h1>HAELON</h1><p class="sub">가로형 키오스크 · 화면 설계</p><div class="eyebrow">플로우</div><nav id="nav" class="nav"></nav><div class="eyebrow">기준</div><div class="seg"><button id="original">원본 (기획)</button><button id="develop" class="active">디벨롭</button></div><div class="basis" id="basis"></div><div class="foot">기획 자료 기반 설계안<br>실제 키오스크 UI의 전체 인터랙션은 미검증.<br><br><a href="https://planner-kimyuran.github.io/YOLK/haelon-icn-kiosk.html" target="_blank" rel="noopener">키오스크 원본 ↗</a></div></aside>
+<main class="center"><header class="top"><div><h2 id="title"></h2><p id="desc"></p></div><div class="tools"><button id="back">뒤로</button><button id="reset">처음</button><button id="default">기본 경로</button><button id="minus">−</button><button id="z" title="전체 보기">100%</button><button id="plus">+</button></div></header><div class="switch"><button id="flowTab" class="active">화면 설계</button><button id="iaTab">정보구조도</button></div><div class="workspace" id="viewport"><div id="chart" class="chart"></div></div></main>
+<section class="inspector"><div class="tabs"><button data-tab="path" class="active">경로</button><button data-tab="improve">개선 포인트</button><button data-tab="legend">표기</button></div><div class="insbody" id="inspect"></div></section>
+</div>
+<script>
+const DB=[];
+function flow(title,desc,notes,raw,links){const nodes=raw.trim().split("\n").map(s=>{let [id,rank,lane,type,label,detail,extra]=s.split("|");return {id,rank:+rank,lane:+lane,type,label,detail:detail||"",extra:extra==="+"}});const edges=links.trim().split("\n").map(s=>{let [a,b,label,flag]=s.split("|");return {a,b,label:label||"",flag}});DB.push({title,desc,notes,nodes,edges})}
+flow("서비스 시작","서비스 접속 · 관제 권한 · 초기 상태",["권한 확인과 세션 종료는 추가 설계안이다.","접속 실패 시 오류 원인을 알리고 재시도 또는 담당자 연결을 제공한다."],`
+a|0|0|terminal|키오스크 접속|운영 단말 진입|+
+b|1|1|system|시스템 연결 확인|서버 및 데이터 연결|+
+c|2|0|decision|접속 가능한가?|연결 상태|+
+d|3|0|process|접속 오류 안내|재시도 또는 관리자 연결|+
+e|3|1|system|사용자 권한 확인|관제 권한 검증|+
+f|4|0|decision|권한 정상?|승인 권한 구분|+
+g|5|0|process|접근 제한|권한 요청 / 종료|+
+h|5|0|terminal|통합 관제 대시보드|공항 지도 · 운영 현황
+i|6|1|system|실시간 데이터 수신|경보 · 위치 · 영상
+j|7|0|decision|상황 발생?|활성 경보 확인
+k|8|0|process|정상 모니터링|통합 관제 유지
+l|8|0|terminal|위협 관리 진입|사건 확인
+`,`
+a|b
+b|c
+c|e|정상
+c|d|오류
+d|b|재시도
+e|f
+f|h|허용
+f|g|제한
+g|a|다시 접속
+h|i
+i|j
+j|k|정상
+j|l|이상
+k|i|계속 모니터링
+`)
+flow("통합 관제","공항 지도 · 다중 신호 · 운영 현황",["데이터 레이어 필터와 센서 연결 상태 분기는 디벨롭이다.","실시간 데이터와 마지막 업데이트 시각을 분리하여 표시한다."],`
+a|0|0|terminal|통합 관제 대시보드|실시간 상황 확인
+b|1|1|system|데이터 통합|레이더 · RF · 영상 · 위치
+c|2|0|process|공항 지도 확인|실시간 대상 위치
+d|3|0|decision|확인할 정보?|지도 · 센서 · 운영
+e|4|0|process|다중 신호 융합 뷰|신호 및 영상 비교
+f|4|0|process|운영 현황|EYE · GUARD 상태
+g|4|0|process|구역·객체 선택|지도 대상 정보|+
+h|5|1|decision|데이터 정상?|수신 상태 확인|+
+i|6|0|process|데이터 오류 안내|마지막 수신 정보 표시|+
+j|6|0|process|상세 데이터 확인|선택 정보 조회
+k|7|0|decision|활성 경보 여부?|경보 확인
+l|8|0|terminal|위협 상세 진입|위협 관리
+m|8|0|terminal|관제 유지|정상 모니터링
+`,`
+a|b
+b|c
+c|d
+d|e|신호
+d|f|운영
+d|g|지도
+e|j||base
+f|j||base
+e|h||dev
+f|h||dev
+g|h
+h|j|정상
+h|i|오류
+i|b|재수신
+j|k
+k|l|경보 있음
+k|m|경보 없음
+m|a|관제 계속
+`)
+flow("위협 탐지","이상 신호 · 활성 경보 · 사건 확인",["중복 경보는 동일 사건으로 묶고 원본 경보를 보존하는 설계를 제안한다.","확인되지 않은 데이터는 확정 정보와 명확히 구분한다."],`
+a|0|1|terminal|이상 신호 탐지|레이더·RF 이상
+b|1|1|system|탐지 정보 수신|위치 · 영상 · 신호
+c|2|0|process|활성 경보 확인|경보 목록
+d|3|0|process|사건 상세 조회|사건 단위 정보
+e|4|1|decision|중복 사건인가?|동일 사건 여부|+
+f|5|1|system|기존 사건 연결|중복 기록 통합|+
+g|5|1|system|새 사건 등록|사건 ID 생성|+
+h|6|0|process|탐지 근거 확인|실시간 위치 및 영상
+i|7|0|decision|확인 정보 충분?|증거 충족 여부|+
+j|8|0|process|추가 확인 요청|정보 보강|+
+k|8|0|terminal|등급 판단으로|위협 등급 판단
+l|8|0|terminal|관제로 복귀|경보 상세 닫기|+
+`,`
+a|b
+b|c
+c|d
+d|h||base
+d|e||dev
+e|f|중복
+e|g|신규
+f|h
+g|h
+h|k||base
+h|i||dev
+i|k|충분
+i|j|부족
+j|b|재확인
+i|l|보류
+`)
+flow("위협 등급 판단","판단 근거 · 시스템 제안 · 관제사 확정",["등급 기준과 등급명은 실제 정책 확인 후 정의한다.","고권한 판단은 관제사가 확정하며 시스템 제안과 확정 값을 구분한다."],`
+a|0|0|terminal|위협 상세|선택 사건
+b|1|1|system|다중 신호 종합|영상 · 위치 · 레이더 · RF
+c|2|1|system|위협 등급 제안|판단 근거와 함께 표시
+d|3|0|process|판단 패널 확인|근거 검토
+e|4|0|decision|위협으로 판단?|관제사 판단
+f|5|0|process|추가 정보 확인|증거 부족|+
+g|5|0|process|위협 아님 기록|오탐 사유|+
+h|5|0|process|위협 등급 확정|관제사 최종 판단
+i|6|1|system|판단 결과 기록|사건 정보 반영
+j|7|0|terminal|승인 콘솔 진입|대응 검토
+k|6|0|terminal|관제로 복귀|오탐 종료|+
+`,`
+a|b
+b|c
+c|d
+d|e
+e|h|위협
+e|f|판단 보류
+f|b|추가 데이터
+e|g|위협 아님
+g|k
+h|i
+i|j
+`)
+flow("대응 승인","요청 검토 · 승인 권한 · 처리 상태",["승인·보류·반려의 사유와 처리 담당자를 기록하는 구조를 제안한다.","실제 대응은 권한 있는 관제사의 명시적 승인과 별도 운영 절차를 전제로 한다."],`
+a|0|0|terminal|승인 콘솔 진입|확정된 사건
+b|1|0|process|대응 요청 검토|사건 · 판단 근거
+c|2|0|decision|승인 여부?|관제사 직접 결정
+d|3|0|process|보류 사유 입력|추가 정보 필요|+
+e|3|0|process|반려 사유 입력|요청 종료|+
+f|3|0|process|대응 승인|명시적 승인
+g|4|1|system|승인 결과 저장|권한자 기록
+h|5|1|system|대응 상태 표시|연계 시스템 처리 확인
+i|6|0|decision|처리 상태 확인?|상태 정상 여부|+
+j|7|0|process|오류·미확인 안내|담당자 확인 요청|+
+k|7|0|terminal|상황 관리 진입|결과 모니터링
+l|4|0|terminal|위협 판단 복귀|추가 확인|+
+m|4|0|terminal|요청 종료|반려 기록|+
+`,`
+a|b
+b|c
+c|f|승인
+c|d|보류
+c|e|반려
+d|l
+e|m
+f|g
+g|h
+h|k||base
+h|i||dev
+i|k|확인
+i|j|미확인
+j|h|재확인
+`)
+flow("상황 전파","직군별 상황 공유 · 전달 상태 · 확인",["대상별 확인 여부 및 미응답 상태를 분리한다.","잘못된 수신자 선택과 중복 전송을 방지하는 확인 단계를 제안한다."],`
+a|0|0|terminal|상황 정보 확인|확정된 사건
+b|1|0|process|전달 대상 선택|직군별 정보 전달
+c|2|0|decision|전달 대상?|역할 선택
+d|3|2|external|기장·승무원|상황 정보
+e|3|2|external|보안요원|현장 상황
+f|3|2|external|지상직|업무 관련 안내
+g|3|2|external|시민·승객|안내 정보
+h|4|1|system|전달 상태 확인|전송 및 수신 기록
+i|5|0|decision|확인 응답?|수신 확인
+j|6|0|process|미응답 확인|재전송·담당자 확인|+
+k|6|1|system|확인 기록 저장|응답 상태 반영
+l|7|0|terminal|상황 관리 유지|전달 완료
+`,`
+a|b
+b|c
+c|d|기내
+c|e|현장
+c|f|지상직
+c|g|승객
+d|h
+e|h
+f|h
+g|h
+h|i
+i|k|확인
+i|j|미응답
+j|h|재확인
+k|l
+`)
+flow("상황 종료","처리 결과 · 현장 확인 · 해제",["사건 종료 시 미확인 정보를 확인하고 누락 없이 기록한다.","해제 이후 동일 사건 재발 시 새로운 사건 또는 연계 이력으로 구분한다."],`
+a|0|0|terminal|상황 관리|대응 진행 확인
+b|1|1|system|조치 결과 수신|진행 및 결과 정보
+c|2|2|external|현장 확인 응답|보안요원 결과
+d|3|0|process|처리 결과 검토|상황 및 확인 정보
+e|4|0|decision|해결 완료?|관제사 확인
+f|5|0|process|미해결 상태 유지|추가 확인|+
+g|5|0|process|상황 해제|관제사 확정
+h|6|1|system|종료 기록 저장|탐지부터 해제까지
+i|7|0|terminal|통합 관제로 복귀|정상 운영 확인
+j|7|0|terminal|사건 로그 확인|기록 조회
+`,`
+a|b
+b|c
+c|d
+d|e
+e|g|완료
+e|f|미완료
+f|b|계속 확인
+g|h
+h|i|관제
+h|j|기록
+`)
+flow("로그·리포트","이력 조회 · 사건 타임라인 · 기록 보존",["로그 필터·검색 및 접근 제한은 추가 설계안이다.","원본 기록은 변경하지 않고 정정 사항은 별도 이력으로 남기는 방식이 적합하다."],`
+a|0|0|terminal|로그·리포트 진입|사건 기록 조회
+b|1|1|system|사건 기록 불러오기|자동 저장 기록
+c|2|0|process|사건 목록 확인|탐지 · 판단 · 승인 · 해제
+d|3|0|process|검색·필터 적용|기간 · 상태 · 사건 ID|+
+e|4|0|decision|검색 결과 있음?|결과 존재|+
+f|5|0|process|검색 결과 없음|조건 변경|+
+g|5|0|process|사건 상세 확인|선택한 기록
+h|6|0|process|대응 타임라인 조회|전 과정 기록
+i|7|0|process|리포트 확인|조치 결과 및 요약
+j|8|0|terminal|목록 복귀|다른 기록 확인
+`,`
+a|b
+b|c
+c|g||base
+c|d||dev
+d|e
+e|g|있음
+e|f|없음
+f|d|조건 변경
+g|h
+h|i
+i|j
+j|c|목록
+`)
+flow("예외 및 복구","데이터 오류 · 통신 장애 · 권한 제한",["이 플로우는 전부 디벨롭 제안이며 실제 화면에서 확인되지 않았다.","복구 실패 시 불확실한 정보를 확정하지 않으며 안전한 상태 표시를 유지한다."],`
+a|0|1|terminal|예외 감지|연결 · 데이터 · 권한|+
+b|1|0|process|오류 상태 확인|에러 안내 및 시각|+
+c|2|0|decision|오류 종류?|문제 유형|+
+d|3|1|system|연결 재확인|수신 장애|+
+e|3|1|system|데이터 상태 검증|누락·지연|+
+f|3|1|system|권한 확인|권한 부족·세션|+
+g|4|0|decision|정상 복구?|복구 결과|+
+h|5|0|process|담당자 확인 요청|미복구 안내|+
+i|5|1|system|정상 데이터 복원|새 수신 시각|+
+j|6|0|terminal|관제 화면 복귀|확인 후 업무 재개|+
+k|6|0|terminal|제한 상태 유지|오류 기록|+
+`,`
+a|b
+b|c
+c|d|연결
+c|e|데이터
+c|f|권한
+d|g
+e|g
+f|g
+g|i|복구
+g|h|실패
+h|k
+i|j
+`)
+const IA=[
+["통합 관제","공항 지도","지도 탐색 · 객체 위치 · 구역 상세","지도 레이어 필터"],
+["통합 관제","운영 현황","EYE · GUARD 상태","연결 상태 및 갱신 시각"],
+["통합 관제","다중 신호 융합 뷰","레이더 · RF · 실시간 영상 · 위치","수신 오류 상태"],
+["위협 관리","활성 경보","경보 목록 · 사건 상세","중복 경보 · 검색 필터"],
+["위협 관리","탐지 정보","탐지 데이터 · 판단 근거","정보 부족 · 추가 확인"],
+["위협 관리","위협 등급 판단","등급 제안 · 근거 · 등급 확정","오탐 기록 · 판단 보류"],
+["승인 콘솔","대응 요청","요청 내역 · 판단 근거 · 직접 승인","보류 · 반려 사유"],
+["승인 콘솔","처리 현황","진행 상태 · 승인 이력","실패·미확인 처리"],
+["상황 관리","상황 전파","기장·승무원 · 보안요원 · 지상직 · 승객","수신 확인 · 미응답"],
+["상황 관리","상황 종료","조치 결과 · 현장 확인 · 상황 해제","미해결 상태 유지"],
+["로그·리포트","사건 기록","탐지 · 판단 · 승인 · 조치 · 해제","기간·상태 검색"],
+["로그·리포트","리포트","사건 요약 · 타임라인 · 결과","결과 없음 · 조건 변경"],
+["시스템 관리","권한 및 접속","—","접속 · 권한 제한 · 재접속"],
+["시스템 관리","오류 및 복구","—","연결 장애 · 데이터 누락 · 정상 복구"]
+];
+const $=id=>document.getElementById(id);let index=0,develop=true,view="flow",tab="path",zoom=.86,path=[],nodes=[],edges=[],positions={},size={w:0,h:0};const vp=$("viewport");let originalText="기획 자료에서 확인한 핵심 기능·시나리오를 표시합니다. 실제 키오스크 프로토타입 화면과 일치하는지는 미검증입니다.";
+function activeData(){let f=DB[index];nodes=f.nodes.filter(n=>develop||!n.extra);let ids=new Set(nodes.map(n=>n.id));edges=f.edges.filter(e=>ids.has(e.a)&&ids.has(e.b)&&(e.flag!=="dev"||develop)&&(e.flag!=="base"||!develop));return f}
+function getNode(id){return nodes.find(n=>n.id===id)}
+function successors(id){return edges.filter(e=>e.a===id)}
+function root(){return nodes.find(n=>!edges.some(e=>e.b===n.id))||nodes[0]}
+function initial(){activeData();path=root()?[root().id]:[];advanceLinear();render()}
+function advanceLinear(){for(let i=0;i<100;i++){let out=successors(path.at(-1));if(out.length!==1||path.includes(out[0].b))break;path.push(out[0].b)}}
+function choose(id){path.push(id);advanceLinear();render(true)}
+function graphPath(target){if(!root())return [];let q=[[root().id]],seen=new Set();while(q.length){let p=q.shift(),last=p.at(-1);if(last===target)return p;if(seen.has(last))continue;seen.add(last);for(let e of successors(last))if(!seen.has(e.b))q.push([...p,e.b])}return [target]}
+function selectNode(id){if(path.includes(id))path=path.slice(0,path.lastIndexOf(id)+1);else if(successors(path.at(-1)).some(e=>e.b===id)){choose(id);return}else path=graphPath(id);render(true)}
+function defaultPath(){path=root()?[root().id]:[];let preferred=["정상","허용","이상","신호","경보 있음","신규","충분","위협","승인","확인","현장","완료","관제","있음","연결","복구"];for(let i=0;i<100;i++){let out=successors(path.at(-1)).filter(e=>!path.includes(e.b));if(!out.length)break;let e=out.find(e=>preferred.includes(e.label))||out[0];path.push(e.b)}render(true)}
+function updateNav(){let f=DB[index];$("nav").innerHTML=DB.map((d,i)=>'<button data-index="'+i+'" class="'+(i===index?'sel':'')+'">'+d.title+'<small>'+d.nodes.filter(n=>develop||!n.extra).length+'단계</small></button>').join("");$("basis").innerHTML=develop?"<b>기획 + 예외 분기 (디벨롭)</b><br>확인된 핵심 구조에 보류·실패·오류·복구 등의 예외 상황을 추가합니다.":"<b>기획 기준 (원본)</b><br>"+originalText;$("original").classList.toggle("active",!develop);$("develop").classList.toggle("active",develop);$("title").textContent=f.title;$("desc").textContent=f.desc;$("back").disabled=path.length<2;$("z").textContent=Math.round(zoom*100)+"%"}
+function drawChart(){let host=$("chart");if(view==="ia"){host.innerHTML='<div class="ia"><h3>HAELON 정보구조도 · 1–3 Depth</h3><table class="ia-table"><thead><tr><th>1 Depth</th><th>2 Depth</th><th>3 Depth (기획)</th>'+(develop?'<th>디벨롭 제안</th>':'')+'</tr></thead><tbody>'+IA.filter(r=>develop||r[2]!=="—").map(r=>'<tr>'+r.slice(0,develop?4:3).map((v,i)=>'<td class="'+(i===3?'extended':'')+'">'+v+'</td>').join("")+'</tr>').join("")+'</tbody></table><p class="notice">실제 구현 화면 및 권한 정책은 검증 필요. 원본 기획 내용을 기준으로 별도 제안 항목을 구분했습니다.</p></div>';return}
+if(!nodes.length){host.innerHTML='<p class="empty">이 항목은 디벨롭에서 추가한 설계입니다. 디벨롭 기준으로 전환하면 플로우를 확인할 수 있습니다.</p>';return}
+positions={};let ranks=[...new Set(nodes.map(n=>n.rank))].sort((a,b)=>a-b);let groups={};for(let n of nodes){(groups[n.rank+"-"+n.lane]??=[]).push(n)}let laneSizes=[0,1,2].map(l=>Math.max(1,...ranks.map(r=>(groups[r+"-"+l]||[]).length))*112+68);let laneY=[42,42+laneSizes[0],42+laneSizes[0]+laneSizes[1]];let w=150+ranks.length*218+80,h=laneY[2]+laneSizes[2];size={w,h};let labels=["관제사","HAELON 시스템","연동 대상"],subs=["사용자 행동 · 판단","데이터 · 처리 · 기록","직군·외부 시스템"];let html='<div class="board" id="board" style="width:'+w+'px;height:'+h+'px;transform:scale('+zoom+')">';for(let l=0;l<3;l++)html+='<div class="lane" style="top:'+laneY[l]+'px;height:'+laneSizes[l]+'px"><b>'+labels[l]+'<span>'+subs[l]+'</span></b></div>';ranks.forEach((r,i)=>{html+='<div class="stage" style="left:'+(147+i*218)+'px">단계 '+String(i+1).padStart(2,"0")+'</div>'});html+='<canvas id="lines"></canvas>';for(let n of nodes){let j=groups[n.rank+"-"+n.lane].indexOf(n),x=148+ranks.indexOf(n.rank)*218,y=laneY[n.lane]+42+j*112+(n.type==="decision"?-11:0);let nw=n.type==="decision"?170:154,nh=n.type==="decision"?88:66;positions[n.id]={x,y,w:nw,h:nh};let cls=["node",n.type,n.extra?"proposed":"",path.includes(n.id)?"visited":"",n.id===path.at(-1)?"current":""].join(" ");html+='<button class="'+cls+'" data-node="'+n.id+'" style="left:'+x+'px;top:'+y+'px"><span>'+n.label+'</span><small>'+n.detail+'</small></button>'}html+='</div>';host.style.width=w*zoom+"px";host.style.height=h*zoom+"px";host.innerHTML=html;let c=$("lines"),dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;c.style.width=w+"px";c.style.height=h+"px";let ctx=c.getContext("2d");ctx.scale(dpr,dpr);let board=$("board");let currentEdges=new Set(path.slice(1).map((id,i)=>path[i]+"-"+id));
+for(let e of edges){let a=positions[e.a],b=positions[e.b];if(!a||!b)continue;let on=currentEdges.has(e.a+"-"+e.b),color=on?"#245be6":"#89929d";let forward=b.x>a.x,sx=forward?a.x+a.w:a.x+a.w/2,sy=forward?a.y+a.h/2:a.y+a.h,ex=forward?b.x:b.x+b.w/2,ey=forward?b.y+b.h/2:b.y+b.h;let pts;if(forward){let mid=sx+(ex-sx)*.52;pts=[[sx,sy],[mid,sy],[mid,ey],[ex,ey]]}else{let bottom=Math.max(a.y+a.h,b.y+b.h)+23;pts=[[sx,sy],[sx,bottom],[ex,bottom],[ex,ey]]}ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=on?2:1.15;ctx.setLineDash(!on&&getNode(e.a).lane!==getNode(e.b).lane?[4,4]:[]);ctx.beginPath();for(let [i,p] of pts.entries())i?ctx.lineTo(...p):ctx.moveTo(...p);ctx.stroke();ctx.setLineDash([]);let prev=pts[pts.length-2],angle=Math.atan2(ey-prev[1],ex-prev[0]);ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex-7*Math.cos(angle-.48),ey-7*Math.sin(angle-.48));ctx.lineTo(ex-7*Math.cos(angle+.48),ey-7*Math.sin(angle+.48));ctx.closePath();ctx.fill();if(e.label){let label=document.createElement("div");label.className="edge-label"+(on?" path":"");label.textContent=e.label;let m=pts[1],p=pts[2];label.style.left=(forward?m[0]+2:(m[0]+p[0])/2-20)+"px";label.style.top=(forward?(m[1]+p[1])/2-12:m[1]+2)+"px";board.append(label)}}
+}
+function inspector(){let f=DB[index],cur=getNode(path.at(-1)),out=cur?successors(cur.id):[];document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="improve"){$("inspect").innerHTML='<div class="eyebrow">개선 포인트</div>'+f.notes.map(t=>'<div class="card"><p>'+t+'</p></div>').join("")+'<p class="notice">디벨롭의 추가 분기는 실제 구현이 아니라 검증이 필요한 설계 제안입니다.</p>';return}if(tab==="legend"){$("inspect").innerHTML='<div class="legend"><div><i class="shape round"></i>시작·종료</div><div><i class="shape"></i>사용자 행동 / 화면</div><div><i class="shape diamond"></i>조건 판단 / 분기</div><div><i class="shape dash"></i>시스템 또는 제안 단계</div><div><i class="shape blue"></i>선택한 경로</div><div><i class="shape link"></i>진행 경로</div><div>+　디벨롭 추가 노드</div></div>';return}if(!cur){$("inspect").innerHTML='<div class="card"><p>디벨롭 기준에서 추가 흐름을 확인할 수 있습니다.</p></div>';return}
+$("inspect").innerHTML='<div class="card accent"><h3>'+(out.length>1?"다음 갈림길":out.length?"현재 경로":"경로 종료")+' · '+cur.label+'</h3><p>'+(out.length>1?"선택지를 눌러 경로를 이어가세요.":out.length?"다음 단계로 이동할 수 있습니다.":"이 흐름의 마지막 단계입니다.")+'</p><div class="choices">'+out.map(e=>'<button data-choice="'+e.b+'">'+(e.label?e.label+' · ':'')+getNode(e.b).label+'<span>→</span></button>').join("")+'</div></div><div class="eyebrow">현재 경로</div><ol class="currentpath">'+path.map((id,i)=>'<li><button data-path="'+i+'" class="'+(i===path.length-1?"last":"")+'">'+getNode(id).label+'</button></li>').join("")+'</ol><div class="card detail"><b>'+cur.label+'</b>'+cur.detail+'<br><span class="notice">'+(cur.extra?"디벨롭 제안":"기획 자료 기반")+'</span></div>'}
+function render(scroll=false){updateNav();$("chart").style.width="";$("chart").style.height="";drawChart();inspector();if(scroll&&view==="flow"&&positions[path.at(-1)]){let p=positions[path.at(-1)];vp.scrollTo({left:Math.max(0,(p.x+p.w/2)*zoom-vp.clientWidth/2),top:Math.max(0,(p.y+p.h/2)*zoom-vp.clientHeight/2),behavior:"smooth"})}}
+$("nav").addEventListener("click",e=>{let b=e.target.closest("[data-index]");if(!b)return;index=+b.dataset.index;view="flow";viewButtons();vp.scrollTo(0,0);initial()});
+$("original").onclick=()=>{develop=false;initial()};$("develop").onclick=()=>{develop=true;initial()};$("back").onclick=()=>{if(path.length>1){path.pop();render(true)}};$("reset").onclick=()=>{initial();vp.scrollTo(0,0)};$("default").onclick=defaultPath;
+$("minus").onclick=()=>{zoom=Math.max(.3,zoom-.12);render()};$("plus").onclick=()=>{zoom=Math.min(1.5,zoom+.12);render()};$("z").onclick=()=>{zoom=Math.max(.12,Math.min(1,(vp.clientWidth-8)/size.w,(vp.clientHeight-8)/size.h));render()};
+function viewButtons(){$("flowTab").classList.toggle("active",view==="flow");$("iaTab").classList.toggle("active",view==="ia")}
+$("flowTab").onclick=()=>{view="flow";viewButtons();render()};$("iaTab").onclick=()=>{view="ia";viewButtons();render();vp.scrollTo(0,0)};
+$("chart").onclick=e=>{let b=e.target.closest("[data-node]");if(b)selectNode(b.dataset.node)};
+$("inspect").onclick=e=>{let c=e.target.closest("[data-choice]"),p=e.target.closest("[data-path]");if(c)choose(c.dataset.choice);else if(p){path=path.slice(0,+p.dataset.path+1);render(true)}};
+document.querySelector(".tabs").onclick=e=>{let b=e.target.closest("[data-tab]");if(b){tab=b.dataset.tab;inspector()}};
+let drag;vp.addEventListener("pointerdown",e=>{if(e.target.closest("button")||view!=="flow")return;drag={x:e.clientX,y:e.clientY,l:vp.scrollLeft,t:vp.scrollTop};vp.setPointerCapture(e.pointerId);vp.style.cursor="grabbing"});vp.addEventListener("pointermove",e=>{if(drag){vp.scrollLeft=drag.l+drag.x-e.clientX;vp.scrollTop=drag.t+drag.y-e.clientY}});vp.addEventListener("pointerup",()=>{drag=null;vp.style.cursor=""});vp.addEventListener("pointercancel",()=>{drag=null;vp.style.cursor=""});initial();
+</script></body></html>
