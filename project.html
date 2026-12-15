@@ -166,8 +166,29 @@ body .pv .pv-mini{gap:14px;max-width:min(760px,calc(100vw - 96px))}
   });
 })();
 </script>
-<script src="app.js?v=204"></script>
 <script src="intro.js?v=3"></script>
+<script>
+(function () {
+  if (new URLSearchParams(location.search).get('id') !== '08') return;
+  const project = window.YOLK?.projects?.['08'];
+  if (!project?.docs || project.docs.some(d => d.file === 'cxs-proposal.pdf')) return;
+  const slides = project.docs.find(d => d.file === 'creativex-seongsu-presentation.pdf');
+  if (slides) {
+    slides.type = slides.label = '발표자료';
+    slides.dl = '김유란_크리에이티브X성수_발표자료.pdf';
+  }
+  project.docs.unshift({
+    type: '제안서', label: '최종 제안서', file: 'cxs-proposal.pdf',
+    dl: '김유란_크리에이티브X성수_제안서.pdf',
+    pages: { prefix: 'img/cxs-p-', count: 50 }
+  });
+  // 앞에 문서를 추가해도 기존 발표자료와 보고서의 쪽 링크를 유지한다.
+  window.YOLK_INTRO?.['08']?.secs?.forEach(section => {
+    if (section.ref) section.ref[0] += 1;
+  });
+})();
+</script>
+<script src="app.js?v=204"></script>
 <script>try{if(!localStorage.getItem('yolk-layout-1')){localStorage.setItem('yolk-pv-fold',innerWidth>900?'1':'0');localStorage.setItem('yolk-pv-info','0');localStorage.setItem('yolk-layout-1','1');}}catch(e){}</script>
 <script src="viewer.js?v=flows-261216-1"></script>
 <script>
