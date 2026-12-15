@@ -1583,3 +1583,15 @@
       note: '앱 시작 · 하우스 · 돌봄 게임 · 패밀리독 입양 · 플레이독 산책 · 위드독 · 마이독 — 원본 서비스 플로우와 디벨롭안을 전환하고, 개선 포인트 11개를 함께 볼 수 있습니다. 전체 화면에서 드래그·휠로 이동하고 Ctrl(⌘) + 휠로 확대합니다.' }] });
   (B.chapters || []).forEach(function (ch) { if (ch.name === '해결 설계' && ch.scenes.indexOf('flow') < 0) ch.scenes.splice(ch.scenes.indexOf('ia') + 1, 0, 'flow'); });
 })();
+
+/* 12. 15. — 쿠팡 로켓프레시(03) 삭제 · HAELON 기획서(19쪽) 삭제 (새 PDF로 교체 예정) */
+(function () {
+  var D = window.YOLK; if (!D) return;
+  delete D.projects['03'];
+  var H = D.projects['01'];
+  if (H && H.docs) H.docs = H.docs.filter(function (d) { return d.file !== 'haelon-presentation.pdf'; });
+  ['curatedOrder', 'mainOrder'].forEach(function (o) { if (D[o]) D[o] = D[o].filter(function (k) { return D.projects[k]; }); });
+  if (D.documents) Object.keys(D.documents).forEach(function (t) {
+    D.documents[t] = (D.documents[t] || []).filter(function (it) { var p = D.projects[it.id]; return p && (p.docs || []).some(function (d) { return d.type === t; }); });
+  });
+})();
