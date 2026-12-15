@@ -21,6 +21,8 @@
     full: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8V4h4M16 8V4h-4M4 12v4h4M16 12v4h-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     zoom: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 3.5 3.5M9 6.8v4.4M6.8 9h4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
     grid: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h5v5H4zM11 4h5v5h-5zM4 11h5v5H4zM11 11h5v5h-5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    up: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    info: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h13v11h-13zM12.5 4.5v11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     close: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
   };
 
@@ -41,27 +43,54 @@
     (s.blocks || []).forEach(function (b) {
       if (b.t === 'weblinks') b.items.forEach(function (it) { addLink(it.name.replace(/^HAELON\s+/, ''), it.src); });
       if (b.t === 'proto') b.items.forEach(function (it) { if (weblinkNames.indexOf(it.name) < 0) addLink(it.name, it.src); });
+      if (b.t === 'embed') addLink('사용자 플로우', b.src);
       if (b.t === 'video') addLink('서비스 소개 영상', b.src);
       if (b.t === 'webdocs') b.items.forEach(function (it) { addLink(it.title.replace(/\s*\(.*\)$/, '') + ' 웹 버전', it.href); });
     });
   });
 
+
+  /* ---------- 오른쪽 소개 패널 (intro.js 요약, 없으면 data.js에서 만듦) ---------- */
+  var bold = function (t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); };
+  function findPage(d, pg) { var k = -1; docs[d] && docs[d].pages.forEach(function (p, j) { if (k < 0 && p.big.slice(-7) === pad(pg) + '.jpg') k = j; }); return k; }
+  function refBtn(r) {
+    if (!r || !docs[r[0]] || findPage(r[0], r[1]) < 0) return '';
+    return '<button type="button" class="pv-ref" data-rd="' + r[0] + '" data-rp="' + r[1] + '"><span>' + esc(r[2] || docs[r[0]].name) + '</span><em>' + esc(docs[r[0]].name) + ' ' + r[1] + '쪽</em>' + ICON.next + '</button>';
+  }
+  function buildInfo(chips) {
+    var I = (window.YOLK_INTRO || {})[id], b = P.brief || {};
+    if (!I) I = {
+      lead: b.head || P.summary || '',
+      flow: P.pao ? [['문제', P.pao[0]], ['접근', P.pao[1]], ['결과', P.pao[2]]] : null,
+      secs: [], role: P.role ? [['역할', P.role]] : null, asks: []
+    };
+    var h = '<div class="pv-info__in">' +
+      '<header class="pv-info__hd"><div><p class="pv-info__k">' + esc(b.cat || '프로젝트 소개') + '</p><h2>' + esc(b.name || P.cardTitle || P.title) + '</h2></div>' +
+        '<button type="button" class="pv-info__x" data-a="info" aria-label="소개 닫기" title="닫기">' + ICON.close + '</button></header>' +
+      '<div class="pv-info__body">' +
+        '<ul class="pv-info__chips">' + chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
+        (I.lead ? '<p class="pv-info__lead">' + bold(I.lead) + '</p>' : '') +
+        (I.flow ? '<ol class="pv-info__flow">' + I.flow.map(function (f) { return '<li><b>' + esc(f[0]) + '</b><small>' + esc(f[1]) + '</small></li>'; }).join('') + '</ol>' : '');
+    (I.secs || []).forEach(function (c) {
+      h += '<section class="pv-info__sec"><h3>' + esc(c.h) + '</h3>' +
+        (c.cmp ? '<div class="pv-info__cmp">' + c.cmp.map(function (x, k) { return '<div class="' + (k ? 'is-after' : '') + '"><span>' + esc(x[0]) + '</span><p>' + esc(x[1]) + '</p></div>'; }).join('') + '</div>' : '') +
+        (c.p ? '<p>' + bold(c.p) + '</p>' : '') +
+        (c.rows ? '<dl class="pv-info__dl">' + c.rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
+        (c.ref || c.link ? '<div class="pv-info__refs">' + refBtn(c.ref) + (c.link ? '<a class="pv-ref pv-ref--out" href="' + esc(c.link[0]) + '" target="_blank" rel="noopener"><span>' + esc(c.link[1]) + '</span><em>새 창</em>' + ICON.out + '</a>' : '') + '</div>' : '') +
+        '</section>';
+    });
+    if (I.quote) h += '<blockquote class="pv-info__q">' + esc(I.quote) + '</blockquote>';
+    if (I.asks && I.asks.length) h += '<div class="pv-info__asks"><p>노른자 봇에게 물어보기</p>' + I.asks.map(function (q) { return '<button type="button" class="pv-ask" data-yolkbot data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
+    if (I.role) h += '<section class="pv-info__sec"><h3>제가 맡은 일</h3><dl class="pv-info__dl pv-info__dl--role">' + I.role.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl></section>';
+    if (I.result) h += '<div class="pv-info__res"><span>' + esc(I.result[0]) + '</span><p>' + esc(I.result[1]) + '</p></div>';
+    h += '</div><div class="pv-info__bar"><button type="button" class="pv-info__bot" data-yolkbot>노른자 봇에게 물어보기<span aria-hidden="true">→</span></button></div></div>';
+    return h;
+  }
+
   function build() {
     var root = document.getElementById('detail'); if (!root || !root.querySelector('.mx-body')) return false;
     if (root.querySelector('.pv')) return true;
     document.body.classList.add('pv-page');
-
-    /* 본문 — app.js가 만든 장면 · 자료 블록 · 크레딧을 문서 아래로 옮김 (다운로드 · 링크 카드 · 하단 내비 제외) */
-    var body = document.createElement('div'); body.className = 'pv-body';
-    var wrap = root.querySelector('.mx-body .wrap');
-    Array.prototype.slice.call(wrap.children).forEach(function (el) { if (!el.matches('.pager, .back-list, .dv')) body.appendChild(el); });
-    body.querySelectorAll('.mx-docs, .mx-pao, .protos, .wlinks, .vid, .wdocs, .dmore, a[download], .mx-hero__down').forEach(function (el) {
-      var blk = el.closest('.b'); (blk && blk.parentNode ? blk : el).remove();
-    });
-    body.querySelectorAll('.mx-fade').forEach(function (el) { el.classList.add('is-in'); });
-    var ov = body.querySelector('#overview h3'); if (ov) ov.remove();
-    ['prototype', 'web', 'webdoc', 'slides'].forEach(function (k) { var sc = body.querySelector('.mx-sec#' + k); if (sc) { var nx = sc.nextElementSibling; if (nx && nx.classList.contains('mx-blocks') && !nx.textContent.trim()) nx.remove(); sc.remove(); } });
-    body.querySelectorAll('.mx-blocks').forEach(function (m) { if (!m.textContent.trim() && !m.querySelector('img')) m.remove(); });
 
     var keys = D.curatedOrder || Object.keys(D.projects), i = keys.indexOf(id);
     var prevId = keys[(i - 1 + keys.length) % keys.length], nextId = keys[(i + 1) % keys.length];
@@ -69,7 +98,8 @@
     var chips = [P.period, P.team, P.role].filter(Boolean);
 
     var side =
-      '<a class="pv-back" href="works.html">' + ICON.back + '<span>프로젝트 목록</span></a>' +
+      '<div class="pv-top"><a class="pv-back" href="works.html">' + ICON.back + '<span>프로젝트 목록</span></a>' +
+        '<button type="button" class="pv-fold" data-a="fold" aria-expanded="true" aria-label="왼쪽 정보 접기" title="접기">' + ICON.up + '</button></div>' +
       '<div class="pv-id"><p class="pv-kicker">' + esc(b.cat || '') + '</p>' +
         '<h1 class="pv-title" id="d-title">' + esc(P.cardTitle || P.title) + '</h1>' +
         '<ul class="pv-chips">' + chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
@@ -78,19 +108,19 @@
       '<nav class="pv-group" aria-label="새 창으로 보기"><p class="pv-gh">보기</p>' +
         '<a class="pv-link pv-link--pdf" target="_blank" rel="noopener"><span>' + esc(docs[0].name) + ' 원본</span>' + ICON.out + '</a>' +
         links.map(function (l) { return '<a class="pv-link" href="' + esc(l.href) + '" target="_blank" rel="noopener"><span>' + esc(l.name) + '</span>' + ICON.out + '</a>'; }).join('') + '</nav>' +
-      '<a class="pv-more" href="#pv-body">프로젝트 설명 보기' + ICON.down + '</a>' +
+      '<button type="button" class="pv-more" data-a="info" aria-controls="pv-info" aria-expanded="false">' + ICON.info + '<span>프로젝트 소개</span></button>' +
       '<nav class="pv-pn" aria-label="이전 · 다음 프로젝트"><a href="project.html?id=' + prevId + '"><small>이전</small><span>' + esc(D.projects[prevId].cardTitle || D.projects[prevId].title) + '</span></a>' +
         '<a href="project.html?id=' + nextId + '"><small>다음</small><span>' + esc(D.projects[nextId].cardTitle || D.projects[nextId].title) + '</span></a></nav>';
 
-    var intro = '<header class="pv-intro">' +
-      (b.head || P.tagline ? '<p class="pv-lead">' + esc(b.head || P.tagline) + '</p>' : '') +
-      (P.pao ? '<ol class="pv-pao">' + [['문제', P.pao[0]], ['접근', P.pao[1]], ['결과', P.pao[2]]].map(function (x) { return '<li><span>' + x[0] + '</span><p>' + esc(x[1]) + '</p></li>'; }).join('') + '</ol>' : '') +
-      '</header>';
+    var info = buildInfo(chips);
 
     var pv = document.createElement('div');
     pv.className = 'pv';
     pv.innerHTML =
       '<aside class="pv-side" aria-label="프로젝트 정보와 문서 선택"><div class="pv-side__in">' + side + '</div></aside>' +
+      '<div class="pv-mini" aria-hidden="true"><a class="pv-mini__back" href="works.html" aria-label="프로젝트 목록" tabindex="-1">' + ICON.back + '</a>' +
+        '<span class="pv-mini__t">' + esc(P.cardTitle || P.title) + '</span>' +
+        '<button type="button" class="pv-mini__open" data-a="fold" tabindex="-1">펼치기' + ICON.down + '</button></div>' +
       '<div class="pv-col">' +
         '<section class="pv-main" aria-label="원본 문서">' +
           '<div class="pv-stage" tabindex="0" aria-label="문서 — 좌우 방향키로 넘기기"><figure class="pv-slide"><img alt=""></figure></div>' +
@@ -107,9 +137,8 @@
           '</div>' +
           '<div class="pv-grid" hidden><div class="pv-grid__in"></div></div>' +
         '</section>' +
-        '<article class="pv-text" id="pv-body">' + intro + '</article>' +
-      '</div>';
-    pv.querySelector('.pv-text').appendChild(body);
+      '</div>' +
+      '<aside class="pv-info" id="pv-info" aria-label="프로젝트 소개" hidden>' + info + '</aside>';
 
     root.classList.remove('mx');
     root.innerHTML = '';
@@ -163,9 +192,12 @@
     pv.addEventListener('click', function (e) {
       var t = e.target.closest('.pv-doc'); if (t) { loadDoc(+t.getAttribute('data-d')); return; }
       var g = e.target.closest('.pv-gi'); if (g) { show(+g.getAttribute('data-k')); toggleGrid(false); return; }
-      var mo = e.target.closest('.pv-more'); if (mo) { e.preventDefault(); var tg = document.getElementById('pv-body'); if (tg) window.scrollTo({ top: tg.getBoundingClientRect().top + scrollY, behavior: 'smooth' }); return; }
+      var rf = e.target.closest('.pv-ref[data-rd]'); if (rf) { var rd = +rf.getAttribute('data-rd'), k = findPage(rd, +rf.getAttribute('data-rp')); if (rd !== cur) loadDoc(rd); show(k); toggleGrid(false); if (innerWidth < 1100) setInfo(false); return; }
+      var ak = e.target.closest('[data-yolkbot]'); if (ak) { document.body.classList.add('pv-bot'); var q = ak.getAttribute('data-q'); if (q) askBot(q); return; }
       var a = e.target.closest('[data-a]'); if (!a) return;
       var act = a.getAttribute('data-a');
+      if (act === 'info') { setInfo(info.hidden); return; }
+      if (act === 'fold') { setFold(!pv.classList.contains('is-folded')); return; }
       if (act === 'prev') show(page - 1);
       if (act === 'next') show(page + 1);
       if (act === 'zoom') setZoom(zoom > 1 ? 1 : 2);
@@ -188,16 +220,48 @@
     stage.addEventListener('dblclick', function () { setZoom(zoom > 1 ? 1 : 2); });
     document.addEventListener('fullscreenchange', function () { setTimeout(fit, 60); });
     document.addEventListener('keydown', function (e) {
-      if (e.target.closest && e.target.closest('input, textarea, .yb, .pv-text')) return;
+      if (e.target.closest && e.target.closest('input, textarea, .yb, .pv-info')) return;
       if (stage.getBoundingClientRect().bottom < 120) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); show(page + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); show(page - 1); }
       if (e.key === 'Escape' && !grid.hidden) toggleGrid(false);
+      else if (e.key === 'Escape' && !info.hidden && !document.body.classList.contains('pv-bot')) setInfo(false);
     });
     var sx = null;
     stage.addEventListener('touchstart', function (e) { sx = zoom > 1 ? null : e.touches[0].clientX; }, { passive: true });
     stage.addEventListener('touchend', function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) show(page + (dx < 0 ? 1 : -1)); });
     window.addEventListener('resize', fit);
+
+    /* 왼쪽 정보 접기 — 위로 접히고, 왼쪽 위에 작은 막대만 남음 */
+    var info = $('.pv-info'), side = $('.pv-side');
+    function settle() { var t0 = performance.now(); (function f() { fit(); if (performance.now() - t0 < 520) requestAnimationFrame(f); })(); }
+    function setFold(on, quiet) {
+      pv.classList.toggle('is-folded', on);
+      pv.querySelectorAll('[data-a="fold"]').forEach(function (b) { b.setAttribute('aria-expanded', String(!on)); });
+      side.setAttribute('aria-hidden', String(on)); if ('inert' in side) side.inert = on;
+      var mini = $('.pv-mini'); mini.setAttribute('aria-hidden', String(!on)); mini.querySelectorAll('a, button').forEach(function (x) { x.tabIndex = on ? 0 : -1; });
+      try { localStorage.setItem('yolk-pv-fold', on ? '1' : '0'); } catch (e) {}
+      if (!quiet) { settle(); var fb = on ? $('.pv-mini__open') : $('.pv-fold'); if (fb) setTimeout(function () { fb.focus({ preventScroll: true }); }, 60); }
+    }
+    /* 오른쪽 소개 패널 */
+    function setInfo(on, quiet) {
+      info.hidden = !on; pv.classList.toggle('is-info', on);
+      pv.querySelectorAll('[aria-controls="pv-info"]').forEach(function (b) { b.setAttribute('aria-expanded', String(on)); b.classList.toggle('is-on', on); });
+      if (!on) document.body.classList.remove('pv-bot');
+      try { localStorage.setItem('yolk-pv-info', on ? '1' : '0'); } catch (e) {}
+      if (!quiet) { settle(); if (on) info.querySelector('.pv-info__body').scrollTop = 0; }
+    }
+    function askBot(q) {
+      var n = 0, t = setInterval(function () {
+        var yb = document.querySelector('.yb'), form = yb && yb.querySelector('.yb-form'), inp = yb && yb.querySelector('.yb-input'), ch = yb && yb.querySelector('.yb-chips');
+        if (form && ch && ch.children.length) { clearInterval(t); inp.value = q; if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true })); }
+        if (++n > 60) clearInterval(t);
+      }, 150);
+    }
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.yb-close')) document.body.classList.remove('pv-bot'); });
+    var sf = null, si = null; try { sf = localStorage.getItem('yolk-pv-fold'); si = localStorage.getItem('yolk-pv-info'); } catch (e) {}
+    setFold(sf === '1', true);
+    setInfo(si ? si === '1' && innerWidth >= 1100 : innerWidth >= 1280, true);
 
     loadDoc(0);
   }
