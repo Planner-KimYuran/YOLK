@@ -35,14 +35,36 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
 .featured-work strong{margin-top:clamp(12px,1vw,20px);font-size:calc(clamp(18px,1.45vw,28px) - 1px);font-weight:600}
 .featured-work span{font-size:calc(clamp(15px,1.05vw,20px) - 1px);margin-top:6px;color:#666}
 .featured-work .work-summary{display:block;margin-top:12px;max-width:32em;font-size:clamp(14px,.9vw,17px);font-weight:400;line-height:1.6;letter-spacing:-.015em;color:#505050;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-.work-controls{display:flex;justify-content:flex-end;gap:6px;margin:clamp(16px,4vh,48px) 0 10px}
-.work-controls button{width:34px;height:34px;border:1px solid #ddd;border-radius:50%;background:white;color:#222;cursor:pointer;display:grid;place-items:center;font-size:16px}
-.work-controls button:hover{background:#eee}
-.work-controls button[data-playback]{font-size:12px}
+.featured-work{margin-top:clamp(38px,7.5vh,81px)}
 @media(max-width:800px){.featured-work a{flex-basis:42%}.featured-work{--gap:14px}#home .tour-dot{top:auto;bottom:calc(100% - 30px);right:18px}body[data-page=home] header.gnb .wrap.gnb__inner{top:7px}}
 @media(max-width:520px){.featured-work a{flex-basis:66%}}
 </style>
 <link rel="stylesheet" href="portfolio-layout.css?v=1">
+<style>
+/* Desktop home, calibrated for a 1920 × 1080 viewport. */
+@media (min-width:1200px){
+ body[data-page=home] header.gnb .wrap.gnb__inner,
+ #home .wrap.hx__inner{padding-inline:clamp(30px,2.25vw,48px)!important;max-width:1904px!important}
+ body[data-page=home] header.gnb .wrap.gnb__inner{top:7px}
+ .gnb .gnb__logo{font-size:17px!important;padding:9px 18px}
+ .gnb .gnb__nav{padding:4px}
+ .gnb .gnb__links>li>a{font-size:13.5px!important;height:39px;padding-inline:16px!important}
+ #home.hx{padding-block:calc(var(--gnb-h) + 28px) 42px}
+ #home .hx__q{font-size:14px!important;line-height:20px}
+ #home .hx__title{font-size:36px!important;margin-top:16px}
+ #home .hx__docs{margin-top:25px;gap:10px}
+ #home .docpair__view,#home .docpair__dl{height:40px;min-height:40px;font-size:14.5px!important}
+ #home .docpair__view{padding:0 17px 0 19px}
+ #home .docpair__dl{width:40px}
+ .featured-work{--gap:18px}
+ .featured-work a{flex-basis:calc((100% - 2 * var(--gap))/3)}
+ .featured-work a div{border-radius:8px}
+ .featured-work strong{font-size:clamp(18px,1.25vw,24px);margin-top:17px}
+ .featured-work span{font-size:clamp(14px,.89vw,17px)}
+ .featured-work .work-summary{font-size:clamp(14px,.81vw,15.5px);margin-top:11px;max-width:27em}
+ body[data-page=home] .yb-launch{scale:.91;right:44px;bottom:32px}
+}
+</style>
 </head>
 <body data-page="home">
 <div class="loader" id="loader" role="status" aria-label="김유란의 포트폴리오 불러오는 중"><div class="loader__dots"><i></i><i></i><i></i><i></i><i></i></div><p class="loader__t">김유란의 포트폴리오</p></div>
@@ -83,7 +105,7 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
       </div>
 
 <button class="tour-dot" type="button" aria-label="웹사이트 소개 보기"></button>
-<div class="work-controls"><button type="button" data-shift="-1" aria-label="이전 프로젝트">←</button><button type="button" data-playback aria-label="자동 재생 일시정지">Ⅱ</button><button type="button" data-shift="1" aria-label="다음 프로젝트">→</button></div>
+
 <nav class="featured-work" aria-label="대표 프로젝트"><div class="featured-track"><a href="project.html?id=02"><div><img src="img/th/arcdot-posters.svg?v=695054c" alt=""></div><strong>아크닷</strong><span>장애인 스포츠 매니지먼트</span><small class="work-summary">장애인 스포츠 유망주가 훈련 기록을 바탕으로 AI 코칭을 받고 스카우트에게 기량을 보여줄 수 있도록 설계했습니다.</small></a>
 <a href="project.html?id=05"><div><img src="img/th/05.jpg?v=2" alt=""></div><strong>블루독</strong><span>과천 은퇴견 보호 서비스</span><small class="work-summary">과천 시민이 은퇴 경찰견과 산책하며 교감하고, 꾸준한 돌봄에 참여할 수 있는 서비스를 기획했습니다.</small></a>
 <a href="project.html?id=08"><div><img src="img/th/08.jpg?v=2" alt=""></div><strong>크리에이티브×성수</strong><span>주제전시 및 써밋 제안</span><small class="work-summary">성수의 창작자와 주민이 전시에서 만나 작품을 체험하고, 써밋과 지역 축제까지 함께 즐기는 동선을 제안했습니다.</small></a>
@@ -158,29 +180,27 @@ tourDot.onpointerleave=()=>clearTimeout(hold);
 <script>
 (()=>{
  const row=document.querySelector('.featured-work'),track=row.firstElementChild;
- const items=[...track.children],play=document.querySelector('[data-playback]');
+ const items=[...track.children];
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
- let paused=reduced.matches,over=false,touch=false,until=0,last=0,x=0,speed=0,move=null,cycle=0;
+ let over=false,touch=false,until=0,last=0,x=0,speed=0,cycle=0;
  for(const a of items){const copy=a.cloneNode(true);copy.tabIndex=-1;copy.setAttribute('aria-hidden','true');track.append(copy)}
  function measure(){
    const w=track.children[items.length].getBoundingClientRect().left-items[0].getBoundingClientRect().left;
    if(!w)return;
    if(cycle)x*=w/cycle;
-   cycle=w;move=null;draw()
+   cycle=w;draw()
  }
  function draw(){
    x=(x%cycle+cycle)%cycle;
    track.style.transform='translate3d('+(-x)+'px,0,0)'
  }
  measure();new ResizeObserver(measure).observe(track);
- function paint(){play.textContent=paused?'▶':'Ⅱ';play.setAttribute('aria-label',paused?'자동 재생':'자동 재생 일시정지')}
- paint();play.onclick=()=>{paused=!paused;until=0;paint()};
  row.onmouseenter=()=>over=matchMedia('(hover:hover)').matches;
  row.onmouseleave=()=>over=false;
  // Hand the current position to native scrolling during direct interaction.
  function manual(){
    if(!cycle)return;
-   move=null;speed=0;until=performance.now()+2200;
+   speed=0;until=performance.now()+2200;
    if(x){const pos=x+row.scrollLeft;track.style.transform='none';x=0;row.scrollLeft=pos}
  }
  row.onpointerdown=()=>{touch=true;manual()};
@@ -192,23 +212,10 @@ tourDot.onpointerleave=()=>clearTimeout(hold);
  function resume(){
    if(row.scrollLeft){x+=row.scrollLeft;row.scrollLeft=0;draw()}
  }
- document.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{
-   if(!cycle)return;
-   resume();
-   const step=cycle/items.length,dir=Number(b.dataset.shift),now=performance.now();
-   const target=(Math.round(x/step)+dir)*step;
-   speed=0;until=now+2200;
-   if(reduced.matches){x=target;draw();return}
-   move={from:x,to:target,start:now}
- });
  function tick(t){
    const dt=Math.max(0,Math.min(50,t-last));last=t;
-   if(move){
-     const p=Math.max(0,Math.min(1,(t-move.start)/850));
-     x=move.from+(move.to-move.from)*p*p*(3-2*p);draw();
-     if(p===1)move=null
-   }else if(cycle&&!touch&&t>until&&!row.matches(':focus-within')&&row.getBoundingClientRect().bottom>0){
-     const goal=paused||over?0:.0145;
+   if(cycle&&!touch&&t>until&&!row.matches(':focus-within')&&row.getBoundingClientRect().bottom>0){
+     const goal=reduced.matches||over?0:.0145;
      speed+=(goal-speed)*(1-Math.exp(-dt/(goal?330:125)));
      if(speed<.00001)speed=0;
      if(speed){resume();x+=dt*speed;draw()}
