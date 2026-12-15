@@ -4515,3 +4515,43 @@ html.yb-docked body.pv-page > * { margin-right: 0 !important; }
 /* 12. 15. — 왼쪽 정보 스크롤 막대 숨김 (스크롤은 그대로) */
 .pv-side__in { scrollbar-width: none; -ms-overflow-style: none; }
 .pv-side__in::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* 12. 15. — 문서 보기 도구 막대: 화이트 계열 + PDF 내려받기 */
+.pv-bar { background: #fff; color: #171717; box-shadow: 0 14px 36px rgba(0,0,0,.1), 0 0 0 1px rgba(0,0,0,.06); }
+.pv-count b { color: #171717; }
+.pv-count i { color: #C8C8C8; }
+.pv-count span { color: #8A8A8A; }
+.pv-track::before { background: #ECECEB; }
+.pv-track__fill { background: #171717; }
+.pv-track__knob { background: #fff; box-shadow: 0 0 0 1.5px #171717, 0 2px 6px rgba(0,0,0,.18); }
+.pv-tools { border-left-color: #ECECEB; }
+.pv-t { color: #626262; }
+.pv-t:hover { background: #F2F2F1; color: #171717; }
+.pv-t.is-on { background: #171717; color: #fff; }
+.pv-t--dl { color: #171717; }
+.pv-t--dl:hover { background: #FFF3CC; color: #171717; }
+/* 12. 15. — 왼쪽 '인터랙티브' 버튼 + 페이지 안 전체 화면 플로우 */
+.pv-flowbtn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 12px 14px; border: 1px solid #171717; border-radius: 12px; background: #fff; text-align: left; color: #171717; transition: background .15s, box-shadow .15s, transform .15s; }
+.pv-flowbtn > svg:first-child { flex: none; box-sizing: content-box; width: 20px; height: 20px; padding: 8px; border-radius: 10px; background: #FFE9A6; color: #171717; }
+.pv-flowbtn > svg:last-child { flex: none; width: 16px; height: 16px; color: #8A8A8A; transition: transform .15s; }
+.pv-flowbtn span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pv-flowbtn b { font-size: 14px; font-weight: 650; }
+.pv-flowbtn small { font-size: 12px; color: #8A8A8A; line-height: 1.4; }
+.pv-flowbtn:hover { background: #FFFBEF; box-shadow: 0 8px 20px -12px rgba(0,0,0,.25); }
+.pv-flowbtn:hover > svg:last-child { transform: translateX(2px); color: #171717; }
+.pv-ref--flow { border-color: #171717; }
+.pv-ref--flow em { color: #B07A00; }
+.pv-flow { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: #fff; animation: pvFlowIn .3s cubic-bezier(.2,.7,.2,1); }
+.pv-flow[hidden] { display: none; }
+@keyframes pvFlowIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.pv-flow__bar { flex: none; display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 12px 0 24px; border-bottom: 1px solid #EDEDEC; }
+.pv-flow__bar p { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; white-space: nowrap; overflow: hidden; }
+.pv-flow__bar b { font-size: 15px; font-weight: 700; color: #171717; }
+.pv-flow__bar small { font-size: 12px; color: #9A9A9A; overflow: hidden; text-overflow: ellipsis; }
+.pv-flow__new { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; font-size: 13px; color: #4A4A4A; }
+.pv-flow__new svg { width: 13px; height: 13px; } .pv-flow__new:hover { background: #F2F2F1; color: #171717; }
+.pv-flow__x { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: #171717; }
+.pv-flow__x svg { width: 20px; height: 20px; } .pv-flow__x:hover { background: #F2F2F1; }
+.pv-flow__body { flex: 1; min-height: 0; }
+.pv-flow__body iframe { display: block; width: 100%; height: 100%; border: 0; }
+html.pv-flow-on, html.pv-flow-on body { overflow: hidden; }
+@media (max-width: 900px) { .pv-flowbtn { min-height: 52px; } .pv-flow__bar { padding-left: 16px; } .pv-flow__bar small { display: none; } }
