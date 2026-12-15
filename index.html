@@ -44,6 +44,7 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
 /* Desktop home, calibrated for a 1920 × 1080 viewport. */
 @media (min-width:1200px){
  body[data-page=home] header.gnb .wrap.gnb__inner,
+ #contact .wrap.ft__wrap,
  #home .wrap.hx__inner{padding-inline:clamp(30px,2.25vw,48px)!important;max-width:1904px!important}
  body[data-page=home] header.gnb .wrap.gnb__inner{top:7px}
  .gnb .gnb__logo{font-size:17px!important;padding:9px 18px}
@@ -53,9 +54,9 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
  #home .hx__q{font-size:14px!important;line-height:20px}
  #home .hx__title{font-size:36px!important;margin-top:16px}
  #home .hx__docs{margin-top:25px;gap:10px}
- #home .docpair__view,#home .docpair__dl{height:40px;min-height:40px;font-size:14.5px!important}
- #home .docpair__view{padding:0 17px 0 19px}
- #home .docpair__dl{width:40px}
+ :is(#home,#contact) .docpair__view,:is(#home,#contact) .docpair__dl{height:40px;min-height:40px;font-size:14.5px!important}
+ :is(#home,#contact) .docpair__view{padding:0 17px 0 19px}
+ :is(#home,#contact) .docpair__dl{width:40px}
  .featured-work{--gap:18px}
  .featured-work a{flex-basis:calc((100% - 2 * var(--gap))/3)}
  .featured-work a div{border-radius:8px}
@@ -63,6 +64,25 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
  .featured-work span{font-size:clamp(14px,.89vw,17px)}
  .featured-work .work-summary{font-size:clamp(14px,.81vw,15.5px);margin-top:11px;max-width:27em}
  body[data-page=home] .yb-launch{scale:.91;right:44px;bottom:32px}
+}
+</style>
+<style>
+.contact-break{display:none}
+@media(min-width:1200px){
+ #contact.ft{padding:0!important;scroll-margin-top:0}
+ #contact .ft__wrap{display:grid;min-height:100svh;grid-template-rows:auto 1fr auto;align-items:start;padding-block:clamp(110px,18.1svh,220px) clamp(62px,11.8svh,150px)}
+ #contact .ft__hero{justify-items:start;text-align:left;padding:0}
+ #contact .pill{display:block;background:none;border:0;border-radius:0;box-shadow:none;padding:0;height:auto;font-size:14px;line-height:20px;color:#8a8a8a}
+ #contact .contact-break{display:inline}
+ #contact .ft__sub{font-size:36px!important;font-weight:400;line-height:1.38;letter-spacing:-.035em;margin:16px 0 0!important;color:var(--ink)!important}
+ #contact .ft__cta{margin-top:25px;gap:10px;justify-content:flex-start}
+ #contact .ft__grid{width:100%;grid-template-columns:2fr 1fr 2fr 1fr;gap:18px;margin:clamp(38px,7.5vh,81px) 0 0;padding:0}
+ #contact .ft__name{font-size:clamp(18px,1.25vw,24px);line-height:1.4}
+ #contact .ft__name .en{font-size:.82em}
+ #contact .ft__role,#contact .ft__h{font-size:13px;letter-spacing:.06em;color:#777}
+ #contact .ft__slogan,#contact .ft__col ul{font-size:clamp(15px,.89vw,17px);line-height:1.6;margin-top:16px}
+ #contact .ft__col ul{gap:10px}
+ #contact .ft__bar{width:100%;margin-top:clamp(36px,5vh,60px);padding:0}
 }
 </style>
 </head>
@@ -116,10 +136,16 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
   <div class="wrap ft__wrap">
     <div class="ft__hero">
       <p class="pill">Thank You</p>
-      <p class="ft__sub">여러분과 함께 프로젝트의 핵심을 찾으러 제가 가겠습니다!</p>
+      <p class="ft__sub">여러분과 함께 프로젝트의<br class="contact-break"> 핵심을 찾으러 제가 가겠습니다!</p>
       <div class="ft__cta">
-        <button type="button" class="ft__btn ft__btn--fill" data-pdf="김유란 · 이력서" data-file="resume.pdf?v=16" data-dl="김유란_이력서.pdf" data-pages="img/doc-resume-1.jpg?v=16,img/doc-resume-2.jpg?v=16">이력서 보기</button>
-        <button type="button" class="ft__btn" data-pdf="김유란 · 자기소개서" data-file="cover-letter.pdf?v=35" data-dl="김유란_자기소개서.pdf" data-pages="img/doc-cover-letter-1.jpg?v=35,img/doc-cover-letter-2.jpg?v=35,img/doc-cover-letter-3.jpg?v=35">자기소개서 보기</button>
+        <div class="docpair">
+          <button type="button" class="btn-y docpair__view" data-pdf="김유란 · 이력서" data-file="resume.pdf?v=16" data-dl="김유란_이력서.pdf" data-pages="img/doc-resume-1.jpg?v=16,img/doc-resume-2.jpg?v=16">이력서 보기</button>
+          <a class="docpair__dl docpair__dl--y" href="resume.pdf?v=16" download="김유란_이력서.pdf" aria-label="이력서 PDF 다운로드" title="이력서 PDF 다운로드">↓</a>
+        </div>
+        <div class="docpair">
+          <button type="button" class="btn-line docpair__view" data-pdf="김유란 · 자기소개서" data-file="cover-letter.pdf?v=35" data-dl="김유란_자기소개서.pdf" data-pages="img/doc-cover-letter-1.jpg?v=35,img/doc-cover-letter-2.jpg?v=35,img/doc-cover-letter-3.jpg?v=35">자기소개서 보기</button>
+          <a class="docpair__dl" href="cover-letter.pdf?v=35" download="김유란_자기소개서.pdf" aria-label="자기소개서 PDF 다운로드" title="자기소개서 PDF 다운로드">↓</a>
+        </div>
       </div>
     </div>
     <div class="ft__grid">
