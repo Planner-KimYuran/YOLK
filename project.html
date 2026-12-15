@@ -27,6 +27,9 @@ body.pv-page .pv-info{max-height:calc(100dvh - var(--gnb-h))}
  body.pv-page .pv-side,body.pv-page .pv-main:not(:fullscreen){height:calc(100dvh - var(--gnb-h))}
 }
 @media(max-width:900px){body.pv-page .pv.is-folded .pv-main:not(:fullscreen){height:calc(100dvh - var(--gnb-h))}}
+</style><style>
+.pv-side .pv-wire-pending:disabled{margin-top:10px;cursor:default;background:#fafafa;color:#555;border-color:#ddd;box-shadow:none;opacity:1;transform:none}
+.pv-side .pv-wire-pending:disabled>svg:first-child{background:#eee;color:#555}
 </style></head>
 <body data-page="detail">
 <a class="skip" href="#main">본문 바로가기</a>
@@ -131,6 +134,20 @@ body.pv-page .pv-info{max-height:calc(100dvh - var(--gnb-h))}
 <script src="intro.js?v=3"></script>
 <script>try{if(!localStorage.getItem('yolk-layout-1')){localStorage.setItem('yolk-pv-fold',innerWidth>900?'1':'0');localStorage.setItem('yolk-pv-info','0');localStorage.setItem('yolk-layout-1','1');}}catch(e){}</script>
 <script src="viewer.js?v=21"></script>
+<script>
+(function(){
+ if(!['01','02','05'].includes(new URLSearchParams(location.search).get('id')))return;
+ function mount(){
+  const side=document.querySelector('.pv-side__in');
+  if(!side||side.querySelector('.pv-wire-pending'))return;
+  const flow=side.querySelector('.pv-flowbtn');
+  const card='<button type="button" class="pv-flowbtn pv-wire-pending" disabled><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16M8 7v10M10 10h6m-6 3h4"/></svg><span><b>와이어프레임</b><small>제작 중</small></span></button>';
+  if(flow)flow.insertAdjacentHTML('afterend',card);
+  else side.querySelector('nav[aria-label="문서"]').insertAdjacentHTML('afterend','<div class="pv-group"><p class="pv-gh">인터랙티브</p>'+card+'</div>');
+ }
+ mount();window.addEventListener('load',mount,{once:true});
+})();
+</script>
 <script src="yolkbot.js?v=301"></script>
 <script src="visits.js?v=2"></script>
 </body>
