@@ -23,9 +23,10 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
 #home .tour-dot{position:absolute;right:12%;top:85px;width:52px;height:52px;display:grid;place-items:center;border:0;background:none;cursor:pointer}
 .tour-dot:before{content:'';width:18px;height:18px;border-radius:50%;background:#ffca22;opacity:0;transition:opacity .24s}
 .tour-dot:is(:hover,:focus-visible):before{opacity:1}
-.featured-work{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;scroll-behavior:auto;overscroll-behavior-x:contain}
+.featured-work{--gap:20px;overflow-x:auto;scrollbar-width:none;scroll-behavior:auto;overscroll-behavior-x:contain}
+.featured-track{display:flex;gap:var(--gap);will-change:transform}
 .featured-work::-webkit-scrollbar{display:none}
-.featured-work a{display:block;flex:0 0 calc((100% - 60px)/4);min-width:0;color:#181818;text-decoration:none}
+.featured-work a{display:block;flex:0 0 calc((100% - 40px)/3);min-width:0;color:#181818;text-decoration:none}
 .featured-work a:focus-visible{outline-offset:-2px}
 .featured-work a div{aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:#eee}
 .featured-work img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
@@ -37,7 +38,7 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
 .work-controls button{width:34px;height:34px;border:1px solid #ddd;border-radius:50%;background:white;color:#222;cursor:pointer;display:grid;place-items:center;font-size:16px}
 .work-controls button:hover{background:#eee}
 .work-controls button[data-playback]{font-size:12px}
-@media(max-width:800px){.featured-work a{flex-basis:42%}.featured-work{gap:14px}#home .tour-dot{top:auto;bottom:calc(100% - 30px);right:18px}body[data-page=home] header.gnb .wrap.gnb__inner{top:7px}}
+@media(max-width:800px){.featured-work a{flex-basis:42%}.featured-work{--gap:14px}#home .tour-dot{top:auto;bottom:calc(100% - 30px);right:18px}body[data-page=home] header.gnb .wrap.gnb__inner{top:7px}}
 @media(max-width:520px){.featured-work a{flex-basis:66%}}
 </style>
 <link rel="stylesheet" href="portfolio-layout.css?v=1">
@@ -82,11 +83,11 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
 
 <button class="tour-dot" type="button" aria-label="웹사이트 소개 보기"></button>
 <div class="work-controls"><button type="button" data-shift="-1" aria-label="이전 프로젝트">←</button><button type="button" data-playback aria-label="자동 재생 일시정지">Ⅱ</button><button type="button" data-shift="1" aria-label="다음 프로젝트">→</button></div>
-<nav class="featured-work" aria-label="대표 프로젝트"><a href="project.html?id=02"><div><img src="img/th/02.jpg?v=2" alt=""></div><strong>아크닷</strong><span>장애인 스포츠 매니지먼트</span></a>
+<nav class="featured-work" aria-label="대표 프로젝트"><div class="featured-track"><a href="project.html?id=02"><div><img src="img/th/02.jpg?v=2" alt=""></div><strong>아크닷</strong><span>장애인 스포츠 매니지먼트</span></a>
 <a href="project.html?id=05"><div><img src="img/th/05.jpg?v=2" alt=""></div><strong>블루독</strong><span>과천 은퇴견 보호 서비스</span></a>
 <a href="project.html?id=08"><div><img src="img/th/08.jpg?v=2" alt=""></div><strong>크리에이티브×성수</strong><span>주제전시 및 써밋 제안</span></a>
 <a href="project.html?id=07"><div><img src="img/th/07.png?v=4" alt=""></div><strong>위버스</strong><span>미디어 탐색 경로 개선</span></a><a href="project.html?id=01"><div><img src="img/th/01.jpg?v=3" alt=""></div><strong>HAELON</strong><span>공항 관제 서비스</span></a>
-<a href="project.html?id=11"><div><img src="img/th/11.jpg?v=1" alt=""></div><strong>AI 레드팀</strong><span>활용 가이드 기획서</span></a></nav></div></section></main>
+<a href="project.html?id=11"><div><img src="img/th/11.jpg?v=1" alt=""></div><strong>AI 레드팀</strong><span>활용 가이드 기획서</span></a></div></nav></div></section></main>
 
 <footer class="footer ft" id="contact">
   <div class="wrap ft__wrap">
@@ -155,31 +156,63 @@ tourDot.onpointerleave=()=>clearTimeout(hold);
 <script src="visits.js?v=2"></script>
 <script>
 (()=>{
- const row=document.querySelector('.featured-work'),items=[...row.children],play=document.querySelector('[data-playback]');
- let paused=matchMedia('(prefers-reduced-motion:reduce)').matches,over=false,touch=false,until=0,last=0,x=0;
- for(const a of items){const copy=a.cloneNode(true);copy.tabIndex=-1;copy.setAttribute('aria-hidden','true');row.append(copy)}
- const step=()=>row.children[1].offsetLeft-row.children[0].offsetLeft;
- const width=()=>row.children[items.length].offsetLeft-row.children[0].offsetLeft;
+ const row=document.querySelector('.featured-work'),track=row.firstElementChild;
+ const items=[...track.children],play=document.querySelector('[data-playback]');
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ let paused=reduced.matches,over=false,touch=false,until=0,last=0,x=0,speed=0,move=null,cycle=0;
+ for(const a of items){const copy=a.cloneNode(true);copy.tabIndex=-1;copy.setAttribute('aria-hidden','true');track.append(copy)}
+ function measure(){
+   const w=track.children[items.length].getBoundingClientRect().left-items[0].getBoundingClientRect().left;
+   if(!w)return;
+   if(cycle)x*=w/cycle;
+   cycle=w;move=null;draw()
+ }
+ function draw(){
+   x=(x%cycle+cycle)%cycle;
+   track.style.transform='translate3d('+(-x)+'px,0,0)'
+ }
+ measure();new ResizeObserver(measure).observe(track);
  function paint(){play.textContent=paused?'▶':'Ⅱ';play.setAttribute('aria-label',paused?'자동 재생':'자동 재생 일시정지')}
  paint();play.onclick=()=>{paused=!paused;until=0;paint()};
  row.onmouseenter=()=>over=matchMedia('(hover:hover)').matches;
  row.onmouseleave=()=>over=false;
- row.onpointerdown=()=>touch=true;
+ // Hand the current position to native scrolling during direct interaction.
+ function manual(){
+   if(!cycle)return;
+   move=null;speed=0;until=performance.now()+2200;
+   if(x){const pos=x+row.scrollLeft;track.style.transform='none';x=0;row.scrollLeft=pos}
+ }
+ row.onpointerdown=()=>{touch=true;manual()};
+ row.addEventListener('focusin',manual);
  function release(){if(touch){touch=false;until=performance.now()+2200}}
  window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
- row.addEventListener('wheel',()=>until=performance.now()+2000,{passive:true});
+ row.addEventListener('wheel',manual,{passive:true});
+ row.addEventListener('scroll',()=>{if(!x&&row.scrollLeft)until=performance.now()+2200},{passive:true});
+ function resume(){
+   if(row.scrollLeft){x+=row.scrollLeft;row.scrollLeft=0;draw()}
+ }
  document.querySelectorAll('[data-shift]').forEach(b=>b.onclick=()=>{
- let w=width(),dest=(Math.round(row.scrollLeft/step())+Number(b.dataset.shift))*w/items.length;
- if(dest<0){row.scrollLeft+=w;dest+=w}
- until=performance.now()+2200;row.scrollTo({left:dest,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+   if(!cycle)return;
+   resume();
+   const step=cycle/items.length,dir=Number(b.dataset.shift),now=performance.now();
+   const target=(Math.round(x/step)+dir)*step;
+   speed=0;until=now+2200;
+   if(reduced.matches){x=target;draw();return}
+   move={from:x,to:target,start:now}
  });
  function tick(t){
- let dt=Math.min(50,t-last);last=t;
- if(!paused&&!over&&!touch&&t>until&&!row.matches(':focus-within')&&row.getBoundingClientRect().bottom>0){
- if(Math.abs(row.scrollLeft-x)>0.6)x=row.scrollLeft;
- x=(x+dt*.0145)%width();row.scrollLeft=x
- }else x=row.scrollLeft;
- requestAnimationFrame(tick)
+   const dt=Math.max(0,Math.min(50,t-last));last=t;
+   if(move){
+     const p=Math.max(0,Math.min(1,(t-move.start)/850));
+     x=move.from+(move.to-move.from)*p*p*(3-2*p);draw();
+     if(p===1)move=null
+   }else if(cycle&&!touch&&t>until&&!row.matches(':focus-within')&&row.getBoundingClientRect().bottom>0){
+     const goal=paused||over?0:.0145;
+     speed+=(goal-speed)*(1-Math.exp(-dt/(goal?330:125)));
+     if(speed<.00001)speed=0;
+     if(speed){resume();x+=dt*speed;draw()}
+   }
+   requestAnimationFrame(tick)
  }
  requestAnimationFrame(tick)
 })();
