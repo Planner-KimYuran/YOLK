@@ -6,9 +6,9 @@
 <title>AI 레드팀 — 김유란</title>
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<meta name="description" content="판을 계획하고, 핵심만 남기는 노른자 같은 기획자 김유란의 포트폴리오">
-<meta property="og:title" content="Yolk Planner_ 김유란">
-<meta property="og:description" content="판을 계획하고, 핵심만 남기는 노른자 같은 기획자">
+<meta name="description" content="김유란의 AI 레드팀 활용법. 크리에이티브×성수 제안서를 검토한 대화와 수정 전후, 문서별 프롬프트와 검토 규칙을 소개합니다.">
+<meta property="og:title" content="AI 레드팀 — 김유란">
+<meta property="og:description" content="평가위원의 시선으로 기획을 점검한 과정과 검토 규칙을 소개합니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="style.css?v=315">
 <link rel="stylesheet" href="portfolio-layout.css?v=1">
 <link rel="stylesheet" href="portfolio-gnb.css?v=roll1">
+<link rel="stylesheet" href="redteam.css?v=1">
 </head>
 <body data-page="ai">
 <a class="skip" href="#main">본문 바로가기</a>
@@ -40,205 +41,118 @@
   </div>
 </header>
 
-<main id="main" class="ax">
-  <!-- AX-01 한 문장 — AI 레드팀 -->
-  <section class="sx ax-hero" id="ai-top" aria-labelledby="ai-title">
-    <div class="wrap ax-hero__in">
-      <div class="ax-hero__l">
-        <p class="pill">AI 레드팀</p>
-        <h1 class="ax-hero__t" id="ai-title">AI에게 답이 아니라,<br><span>공격</span>을 맡깁니다.</h1>
-        <p class="ax-hero__s">쪽 번호와 원문 인용이 붙은 지적만 받고,<br>수용과 기각, 최종 결정은 제가 합니다.</p>
-        <dl class="ax-stack">
-          <div><dt class="en">TARGET</dt><dd>문서 6종</dd></div>
-          <div><dt class="en">PROMPT</dt><dd>카드 11장</dd></div>
-          <div><dt class="en">RULE</dt><dd>규칙 9개</dd></div>
-        </dl>
-        <p class="ax-hero__cta"><a class="ax-btn" href="project.html?id=11">기획서 보기 →</a> <a class="ax-btn ax-btn--line" href="#" data-yolkbot><i class="dot" aria-hidden="true"></i>노른자 봇에게 물어보기</a></p>
+<main id="main" class="rt">
+<section id="ai-top" class="duel" aria-labelledby="duel-title">
+  <div class="duel-tag en"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M10 0v20M0 10h20M3 3l14 14M3 17 17 3"/></svg>AI RED TEAM</div>
+  <h1 id="duel-title">제 기획을 <span>공격해<svg viewBox="0 0 132 18" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13Q49 2 129 6Q79 7 31 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> 주세요.</h1>
+  <p>제출 전 AI에게 평가위원 역할을 맡깁니다. <wbr>지적을 반영할지는 제가 원문과 대조해 결정합니다.</p>
+  <div class="duel-stage" aria-live="polite" aria-atomic="true">
+    <div class="duel-turn">
+      <div class="duel-orb" aria-hidden="true"><div><i></i><i></i></div></div>
+      <div class="duel-talk"><b>김유란 · 검토 요청</b><p>스탬프 보상이 사람들을 매장으로 이끌었다고 썼어. 현장 관찰과 맞는지 짚어 줘.</p></div>
+    </div>
+    <div class="duel-turn critic">
+      <div class="duel-orb" aria-hidden="true"><div><i></i><i></i></div></div>
+      <div class="duel-talk"><b>AI 레드팀 · 평가위원</b><p>스탬프를 모은 사람들은 전시장으로 왔어요. <strong>이동 방향이 반대인데</strong> 왜 매장으로 이끌었다고 해석했나요?</p></div>
+    </div>
+  </div>
+  <div class="duel-choose" role="group" aria-label="검토 주제 선택">
+    <button type="button" aria-pressed="true">기획 논리</button>
+    <button type="button" aria-pressed="false">좌석 수</button>
+    <button type="button" aria-pressed="false">성과 지표</button>
+    <button type="button" class="duel-repeat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 .8 6"/></svg>다시 보기</button>
+  </div>
+  <div class="duel-foot">크리에이티브×성수 모의 제안서 검토를 재구성한 대화 <button type="button" aria-haspopup="dialog">보고서 7쪽 ↗</button></div>
+</section>
+<dialog id="duel-report" aria-labelledby="duel-page">
+  <form method="dialog"><h2 id="duel-page">레드팀 검토 보고서</h2><button type="submit" autofocus>닫기 ×</button></form>
+  <a target="_blank" rel="noopener"><img alt="레드팀 검토 보고서"></a>
+</dialog>
+<section id="ai-loop" class="rt-section rt-case" aria-labelledby="rt-case-heading">
+  <div class="rt-inner">
+    <p class="rt-eyebrow"><span>01</span> 크리에이티브×성수 · 모의 제안서</p>
+    <h2 id="rt-case-heading">스탬프를 모은 사람들은<br>어디로 갔을까요?</h2>
+    <p class="rt-lead">50쪽짜리 제안서를 발주처 자료 57쪽과 대조해야 했습니다. AI에 평가위원 역할을 맡겨 받은 첫 지적은 57건이었어요. 그중 하나가 제가 현장에서 본 동선을 거꾸로 해석했다는 지적이었습니다.</p>
+    <div class="rt-proof">
+      <div>
+        <p>초안 · Ⅱ-15</p>
+        <h3>“보상이 사람을 축제가 아니라 <del>매장으로 보낸다</del>”</h3>
+        <button type="button" id="rt-case-source" aria-haspopup="dialog">레드팀 보고서 7쪽 ↗</button>
       </div>
-      <div class="ax-split" aria-label="역할 나누기">
-        <div class="ax-split__col ax-split__col--me">
-          <p class="en">KIM YURAN</p><h2>사람이 끝까지 하는 일</h2>
-          <ol><li><b>01</b>원문을 열어 인용이 맞는지 확인</li><li><b>02</b>수용 · 기각 · 보류를 이유와 함께 결정</li><li><b>03</b>고친 문장 · 전략 · 화면을 직접 쓰기</li><li><b>04</b>평가 기준과 점수 합계를 확정</li></ol>
-        </div>
-        <div class="ax-split__mid" aria-hidden="true"><span>공격</span><i></i><span>판단</span></div>
-        <div class="ax-split__col ax-split__col--ai">
-          <p class="en">AI</p><h2>AI에게 맡기는 일</h2>
-          <ol><li><b>01</b>평가표 항목마다 원문 인용 뽑기</li><li><b>02</b>일관성 · 논리 비약 · 약속 위험 찾기</li><li><b>03</b>고칠 방향을 질문으로 남기기</li><li><b>04</b>채점 — 단, 추정값으로만</li></ol>
-        </div>
+      <svg aria-hidden="true" viewBox="0 0 54 36" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 26Q22 2 49 19M38 6l12 14-17 6"/></svg>
+      <div>
+        <p>최종 제안서 · Ⅱ-9</p>
+        <h3>“보상 기준이 매장 방문에 있어 <mark>축제 사이 이동 동기가 약하다</mark>”</h3>
+        <a href="cxs-proposal.pdf#page=17" target="_blank" rel="noopener">최종 제안서 17쪽 ↗</a>
       </div>
     </div>
-  </section>
+    <p class="rt-take"><b>제가 내린 판단</b><span>매장에서 스탬프를 모은 뒤 주제전시를 관람하면 경품 추첨에 참여할 수 있었습니다. 이 기록만으로 관람객이 축제를 떠났다고 단정할 수는 없었어요. 그래서 보상을 받으려면 어느 곳을 방문해야 하는지부터 다시 짚었습니다.</span></p>
+  </div>
+</section>
+<section class="rt-section" aria-labelledby="rt-decisions">
+  <div class="rt-inner rt-pair">
+    <div>
+      <p class="rt-eyebrow"><span>02</span> 검토와 판단</p>
+      <h2 id="rt-decisions">어떤 지적을 <br>반영할까요?</h2>
+      <p class="rt-lead">AI가 인용한 문장과 쪽 번호를 다시 찾게 합니다. 이 검증 단계가 P9입니다. 인용이 틀려 철회한 건은 빼고, 나머지는 제가 원문을 열어 판단합니다.</p>
+    </div>
+    <div class="rt-log">
+      <dl>
+        <div><dt>수용</dt><dd>원문과 평가 기준에 맞고 마감 안에 고칠 수 있으면 제가 직접 수정합니다. 같은 내용이 담긴 다른 쪽과 발표 자료도 함께 고칩니다.</dd></div>
+        <div><dt>기각</dt><dd>과업 범위를 넘는 요구이거나 의도한 선택을 뒷받침하는 근거가 있으면, 해당 쪽과 기각 이유를 엑셀 판단표에 남깁니다.</dd></div>
+        <div><dt>보류</dt><dd>타당하지만 이번에 고치기 어려운 지적은 발표 때 받을 수 있는 질문으로 바꿔 답을 준비합니다.</dd></div>
+      </dl>
+      <p>수정본에서는 바꾼 부분의 일관성(P3)과 인용 근거(P9)를 다시 확인합니다.</p>
+    </div>
+  </div>
+</section>
+<section class="rt-section rt-kit" aria-labelledby="rt-doc-heading">
+  <div class="rt-inner">
+    <p class="rt-eyebrow"><span>03</span> 문서별 검토 방법</p>
+    <h2 id="rt-doc-heading">누구의 눈으로 읽을까요?</h2>
+    <p class="rt-lead">기획서와 평가표를 준비하고, 문서에 맞춰 검토자와 질문을 바꿉니다. 문서 종류를 선택하면 제가 쓰는 프롬프트를 순서대로 볼 수 있어요.</p>
+    <div id="rt-docs" role="group" aria-label="문서 종류"></div>
+    <div class="rt-workbench">
+      <div class="rt-setup">
+        <p id="rt-role"></p>
+        <dl><div><dt>기준 자료</dt><dd id="rt-material"></dd></div><div><dt>집중 검토</dt><dd id="rt-check"></dd></div></dl>
+      </div>
+      <div id="rt-cards" role="group" aria-label="프롬프트 선택"></div>
+      <div class="rt-content">
+        <div class="rt-prompt-head"><h3 id="rt-prompt-title" aria-live="polite"></h3><button type="button" id="rt-copy">프롬프트 복사</button></div>
+        <p id="rt-prompt"></p>
+        <p id="rt-note"></p>
+        <p id="rt-status" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="rt-section" aria-labelledby="rt-rule-heading">
+  <div class="rt-inner rt-pair">
+    <div>
+      <p class="rt-eyebrow"><span>04</span> 검토 지침 v3.0</p>
+      <h2 id="rt-rule-heading">AI에게 정해 둔 <br>아홉 가지 규칙</h2>
+      <p class="rt-lead">처음에는 제안서 한 편을 검토하려고 쓴 지침이었습니다. 지금은 여섯 종류의 문서에 공통으로 적용합니다.</p>
+      <a class="rt-next" href="project.html?id=11">AI 레드팀 활용 가이드 기획서 <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="rt-rules">
+      <details><summary><span>01</span>평가표의 항목과 배점만 사용하기</summary><p>평가는 [평가표]의 항목과 배점만 기준으로 한다. 표에 없는 관점의 지적은 맨 끝 '기타'에 따로 적는다.</p></details>
+      <details><summary><span>02</span>쪽 번호와 원문을 함께 제시하기</summary><p>모든 지적에는 근거를 붙인다. [기획서] 쪽 번호(PDF 뷰어 기준, 표지가 1쪽)와 원문을 그대로 옮긴 짧은 인용이다. 요약하거나 바꿔 쓰지 않는다.</p></details>
+      <details><summary><span>03</span>인용을 찾지 못한 경우 표시하기</summary><p>인용을 찾지 못하면 그 지적에 "근거 확인 불가"라고 표시한다. 추측으로 채우지 않는다.</p></details>
+      <details><summary><span>04</span>누락을 지적할 때는 기준도 인용하기</summary><p>"빠졌다"는 지적은 [기준]의 쪽 번호와 인용을 대고, [기획서]에서 찾지 못했다고 적는다.</p></details>
+      <details><summary><span>05</span>관찰한 사실과 해석 구분하기</summary><p>관찰한 사실과 해석 · 추정을 구분해서 읽는다. 해석을 사실처럼 쓴 문장, [근거자료]와 방향이 다른 문장은 '근거 부족'으로 지적한다.</p></details>
+      <details><summary><span>06</span>수정 방향은 질문으로 남기기</summary><p>문장을 고쳐 쓰거나, 새 전략, 카피, 기능, 화면 아이디어를 제안하지 않는다. 고칠 방향은 "무엇을 확인하거나 보완해야 하는가"라는 질문으로만 쓴다.</p></details>
+      <details><summary><span>07</span>자료에 없는 내용은 판단 유보하기</summary><p>자료에 없는 사실, 통계, 사례, 법령을 지어내지 않는다. 모르면 "자료로 판단 불가"라고 쓴다.</p></details>
+      <details><summary><span>08</span>새로운 근거가 있을 때만 판정 바꾸기</summary><p>사용자가 반박하면, 자료의 새로운 근거(쪽과 인용)를 보여준 경우에만 판정을 바꾸고 이유를 적는다. 근거 없는 반박이면 원래 판정을 유지한다.</p></details>
+      <details><summary><span>09</span>지적은 정해진 표에만 기록하기</summary><p>출력은 아래 표 형식만 쓴다. 표 앞뒤에 인사말이나 총평을 붙이지 않는다.
 
-  <!-- AX-02 레드팀 과정 — 준비 → 공격 → 검증 → 판단 (재현 장면) -->
-  <section class="sx" id="ai-process" aria-labelledby="ai-proc-t">
-    <div class="wrap">
-      <div class="sh"><p class="pill">레드팀 과정</p><h2 class="sh__title en" id="ai-proc-t">Prepare · Attack · Verify · Decide</h2><p class="sh__sub">지침과 자료는 제가 준비하고, 공격과 검증은 AI가, 판단은 다시 제가 합니다.</p></div>
-      <figure class="vx-demo" aria-label="준비 · 공격 · 검증 · 판단 과정을 재현한 장면">
-        <ol class="vx-stage" aria-hidden="true">
-          <li data-st="0"><span class="en">01</span><b>준비</b><em>나</em></li>
-          <li data-st="1"><span class="en">02</span><b>공격</b><em>AI</em></li>
-          <li data-st="2"><span class="en">03</span><b>검증</b><em>AI</em></li>
-          <li data-st="3"><span class="en">04</span><b>판단</b><em>나</em></li>
-        </ol>
-        <div class="vx-win">
-          <div class="vx-win__bar"><i></i><i></i><i></i><span>Claude 프로젝트 · 레드팀 지침 적용 중</span><em class="vx-live">재현 장면</em></div>
-          <div class="vx-win__body">
-            <div class="vx-chat">
-              <div class="vx-log" aria-live="off"></div>
-              <div class="vx-comp"><div class="vx-input"><span class="vx-ph">지침을 붙여 넣으세요</span><span class="vx-typed"></span><i class="vx-caret"></i></div><button type="button" class="vx-send" tabindex="-1" aria-hidden="true">↑</button></div>
-            </div>
-            <div class="vx-prev" aria-hidden="true">
-              <div class="vx-prev__bar"><i></i><span>크리에이티브X성수_제안서.pdf · 50쪽</span></div>
-              <div class="vx-site">
-                <div class="vx-s-gnb"><b></b><span></span><span></span><span></span><span></span></div>
-                <div class="vx-s-hero"><i></i><i></i><i></i></div>
-                <div class="vx-s-cards"><span></span><span></span><span></span></div>
-                <div class="vx-s-kpi"><span><b></b></span><span><b></b></span><span><b></b></span></div>
-                <div class="vx-s-empty"><p>지적이 오면 여기에 근거 쪽이 표시돼요</p></div>
-              </div>
-              <div class="vx-pins"></div>
-              <div class="vx-foot"><div class="vx-checks"></div><button type="button" class="vx-ok" tabindex="-1">판단 표 저장</button></div>
-            </div>
-          </div>
-        </div>
-        <svg class="vx-cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8.2-6.1 1.3 3.6 6.6-2.6 1.4-3.6-6.6L5.6 18z" fill="#333" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
-        <span class="vx-click" aria-hidden="true"></span>
-        <figcaption class="vx-cap">크리에이티브X성수 제안서를 검토한 과정을 다시 연출한 장면이에요. 공격은 AI가, 판단은 언제나 제 몫입니다. <button type="button" class="vx-replay">처음부터 ↺</button></figcaption>
-      </figure>
-    </div>
-  </section>
+| 번호 | 평가항목 | 지적(한 문장) | 심각도(치명/중대/경미) | 근거(쪽, 원문 인용) | 유형 | 검토자 질문 |
 
-  <!-- AX-03 지침 — 네 덩어리 -->
-  <section class="sx" id="ai-prompt" aria-labelledby="ai-pr-t">
-    <div class="wrap">
-      <div class="sh"><p class="pill">지침</p><h2 class="sh__title en" id="ai-pr-t">Prompt</h2><p class="sh__sub">역할 · 자료 · 규칙 · 출력 형식의 네 덩어리를 프로젝트 지침 칸에 그대로 붙여 넣어요.</p></div>
-      <div class="ax-prompt ax-prompt--first">
-        <ol class="ax-anatomy">
-          <li><span class="en">ROLE</span><b>깐깐한 검토자 역할 정하기</b></li>
-          <li><span class="en">SOURCE</span><b>기획서 · 기준 · 평가표 첨부</b></li>
-          <li><span class="en">RULE</span><b>쪽 번호와 원문 인용, 규칙 9개</b></li>
-          <li><span class="en">FORMAT</span><b>인사말 · 총평 없이 표 형식만</b></li>
-          <li><span class="en">VERIFY</span><b>P9로 인용 다시 대조 — 반드시</b></li>
-        </ol>
-        <div class="ax-prompt__l">
-          <div class="ax-toggle" role="group" aria-label="지침 비교">
-            <button type="button" aria-pressed="false" data-pr="bad">그냥 묻기</button>
-            <button type="button" aria-pressed="true" data-pr="good">레드팀 지침</button>
-          </div>
-          <pre class="ax-code" data-pr-view="bad" hidden><span class="ax-code__in">이 제안서 검토해 줘. 부족한 부분 고쳐 줘.</span></pre>
-          <pre class="ax-code" data-pr-view="good"><span class="ax-code__in"><span class="k">[역할]</span>  너는 {검토자 역할}이다. 통과시키지 않을 근거를 모은다. 칭찬 · 격려는 쓰지 않는다.
-<span class="k">[자료]</span>  [기획서] 검토할 PDF · [기준] RFP · 과제 안내 · [평가표] 항목 · 배점 · [근거자료] 원자료(선택)
-<span class="k">[규칙]</span>  평가표 항목만 기준 · 쪽 번호 + 원문 인용 · 못 찾으면 "근거 확인 불가" · 근거 없는 반박엔 판정 유지
-<span class="k">[출력]</span>  표 형식만 — 번호 · 평가항목 · 지적(한 문장) · 심각도 · 근거(쪽, 원문) · 유형 · 검토자 질문</span></pre>
-        </div>
-      </div>
+유형은 다음 중 하나: 논리 비약 / 근거 부족 / 실행 가능성 / 일관성 / 약속 위험 / 누락 / 사용 흐름
+짧은 한국어로 쓰고, 영어 약자는 한글을 같이 쓴다. 예: IA(정보구조)</p></details>
     </div>
-  </section>
-
-  <!-- AX-04 판단 순환 여섯 단계 -->
-  <section class="sx" id="ai-flow" aria-labelledby="ai-flow-t">
-    <div class="wrap">
-      <div class="sh"><p class="pill">검토 순서</p><h2 class="sh__title en" id="ai-flow-t">Judgment Cycle</h2><p class="sh__sub">레드팀의 결과물은 지적 목록이 아니라 판단 표예요. 고친 문서를 다시 공격받으며 버전을 올립니다.</p></div>
-      <div class="ax-flow" role="table" aria-label="여섯 단계와 역할">
-        <div class="ax-flow__row ax-flow__row--head" role="row">
-          <div class="ax-flow__lb" role="rowheader"></div>
-          <div role="columnheader"><span class="en">01 ATTACK</span><b>공격</b></div>
-          <div role="columnheader"><span class="en">02 VERIFY</span><b>검증</b></div>
-          <div role="columnheader"><span class="en">03 DECIDE</span><b>판단</b></div>
-          <div role="columnheader"><span class="en">04 FIX</span><b>수정</b></div>
-          <div role="columnheader"><span class="en">05 RECHECK</span><b>재검토</b></div>
-          <div role="columnheader"><span class="en">06 PREPARE</span><b>대비</b></div>
-        </div>
-        <div class="ax-flow__row ax-flow__row--me" role="row">
-          <div class="ax-flow__lb" role="rowheader">제가</div>
-          <div role="cell">검토자 역할 · 기준 자료를 정해 지침에 붙여 넣기</div>
-          <div role="cell">인용을 다시 찾지 못한 지적은 판단 표에 올리지 않기</div>
-          <div role="cell">원문을 직접 열어 수용 · 기각 · 보류를 이유와 함께 결정</div>
-          <div role="cell">수용한 것만 고치고, 같은 문장이 나오는 다른 쪽 · 발표 장표도 함께</div>
-          <div role="cell">고친 문서를 다시 공격받도록 요청</div>
-          <div role="cell">보류한 지적을 발표 예상 질문의 답으로 준비</div>
-        </div>
-        <div class="ax-flow__row ax-flow__row--ai" role="row">
-          <div class="ax-flow__lb" role="rowheader">AI가</div>
-          <div role="cell">P1–P8 카드로 인용 뽑기 · 채점 · 일관성 · 논리 비약 · 약속 위험 공격</div>
-          <div role="cell">P9로 모든 지적의 인용을 원문에서 다시 찾아 ✔ 확인 · △ 부분 · ✘ 철회</div>
-          <div role="cell">판단하지 않음 — 지적은 검토자 질문의 형태로만</div>
-          <div role="cell">고친 문장을 대신 쓰지 않음 — 질문만</div>
-          <div role="cell">고친 곳만 P3 · P9 다시</div>
-          <div role="cell">P8 예상 질문 10개 · P10 근거 없는 반박 테스트</div>
-        </div>
-        <div class="ax-flow__row ax-flow__row--out" role="row">
-          <div class="ax-flow__lb en" role="rowheader">OUTPUT</div>
-          <div role="cell">지적 목록</div>
-          <div role="cell">근거가 확인된 지적</div>
-          <div role="cell">판단 표</div>
-          <div role="cell">다음 버전 문서</div>
-          <div role="cell">남은 지적</div>
-          <div role="cell">예상 질문 · 답</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- AX-05 적용 사례 -->
-  <section class="sx" id="ai-loop" aria-labelledby="ai-loop-t">
-    <div class="wrap">
-      <div class="sh"><p class="pill">적용 사례</p><h2 class="sh__title en" id="ai-loop-t">Review Log</h2><p class="sh__sub">크리에이티브X성수 제안서에 처음 적용해 지적 57건, 그중 치명 3건을 찾았어요.</p></div>
-      <div class="ax-loop">
-        <div class="ax-loop__ring" aria-hidden="true">
-          <svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="96" fill="none" stroke="#ECECEC" stroke-width="2"/><circle cx="120" cy="120" r="96" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="120 483" stroke-linecap="round" class="ax-loop__arc"/></svg>
-          <span class="n n1">공격</span><span class="n n2">검증</span><span class="n n3">판단</span><span class="n n4">수정</span>
-          <b>고친 문서를<br>다시 공격</b>
-        </div>
-        <div class="ax-cases">
-          <p class="ax-cases__h en">RED TEAM v1.0 · 2026. 10. 21.</p>
-          <article class="ax-case"><div><small><b class="en">C1</b>치명 · 일관성</small><p>참여인력 9명 중 7명이 '채용' — 과반 재직 요건 위반</p></div><div><small>근거</small><p>RFP p.7 · Ⅰ-3</p></div><div><small>검토자 질문</small><p>재직자 과반을 어떻게 맞추나?</p></div></article>
-          <article class="ax-case"><div><small><b class="en">I1</b>높음 · P9 ✔</small><p>핵심 인사이트가 현장 관찰과 반대 방향</p></div><div><small>근거</small><p>Ⅲ-15~17 외</p></div><div><small>판단</small><p>수용 — 평가 항목과 연결, 마감 안에 수정 가능 → v2</p></div></article>
-          <article class="ax-case"><div><small><b class="en">C3</b>치명</small><p>평가용 사본에 학교명 · 실명이 남은 익명성 문제</p></div><div><small>근거</small><p>RFP p.37 · 표지</p></div><div><small>검토 시점</small><p>평가위원 — 발표 전에 먼저 막아야 할 다섯 가지 중 하나</p></div></article>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- AX-06 검토자 6종 -->
-  <section class="sx" id="ai-token" aria-labelledby="ai-tk-t">
-    <div class="wrap">
-      <div class="sh"><p class="pill">검토자</p><h2 class="sh__title en" id="ai-tk-t">Reviewers</h2><p class="sh__sub">문서마다 그 문서를 가장 깐깐하게 읽을 사람을 AI 자리에 앉혀요.</p></div>
-      <div class="ax-model ax-model--one">
-        <article class="ax-mcard"><p class="en">TARGET · 6</p><h3>바꿔 끼우는 두 칸</h3><p>지침 맨 위의 {검토자 역할}과 [기준]만 바꾸면, 제안서 밖의 서비스 기획서나 화면설계서에도 같은 지침을 그대로 씁니다.</p></article>
-        <ol class="ax-rules">
-          <li><span class="en">01</span><div><h3>제안서 · 입찰 — 정성평가 위원</h3><p>RFP 요구사항이 빠짐없이 들어갔나요?</p></div></li>
-          <li><span class="en">02</span><div><h3>서비스 · 앱 기획서 — 실무 PM · 사용자</h3><p>이 기능은 어떤 문제에서 나왔나요?</p></div></li>
-          <li><span class="en">03</span><div><h3>화면설계서 — 개발자 · QA</h3><p>오류가 나면 어떤 화면이 뜨나요?</p></div></li>
-          <li><span class="en">04</span><div><h3>전시 · 행사 기획서 — 운영자 · 관람객</h3><p>이 동선에 운영 인력은 몇 명 필요한가요?</p></div></li>
-          <li><span class="en">05</span><div><h3>리서치 보고서 — 원자료 검증자</h3><p>이건 관찰인가요, 해석인가요?</p></div></li>
-          <li><span class="en">06</span><div><h3>발표 자료 — 처음 듣는 심사위원</h3><p>앞 장표와 이 장표는 어떻게 이어지나요?</p></div></li>
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <!-- AX-07 만들어 온 과정 · 맡기지 않는 것 -->
-  <section class="sx" id="ai-site" aria-labelledby="ai-case-t">
-    <div class="wrap">
-      <div class="sh"><p class="pill">만들어 온 과정</p><h2 class="sh__title en" id="ai-case-t">Process</h2><p class="sh__sub">한 번의 실전 검토에서 시작해, 모든 기획서에 쓰는 가이드가 되었어요.</p></div>
-      <div class="ax-site">
-        <ol class="ax-steps">
-          <li><span class="en">2026. 10. 08.</span><h3>v1.0 제안서 지침</h3><p>트랜스미디어스튜디오 2A 수업에서 제안서 전용으로 처음 작성 — 카드 9장, P0–P8.</p></li>
-          <li><span class="en">2026. 10. 21.</span><h3>첫 실전 검토</h3><p>크리에이티브X성수 제안서 50쪽을 발주처 자료와 대조해 공격 — 지적 57건, 치명 3건.</p></li>
-          <li><span class="en">2026. 11. 05. — 12. 03.</span><h3>판단과 보완 · v2.0</h3><p>지적마다 원문을 열어 수용 · 기각 · 보류를 남기고, 검토자와 자료를 바꿔 끼울 수 있게 확장.</p></li>
-          <li><span class="en">2026. 12.</span><h3>v3.0 활용 가이드</h3><p>카드 11장(P0–P10)과 7쪽 가이드, 항목별 복사 웹 버전으로 정리해 공개.</p></li>
-        </ol>
-        <aside class="ax-no" aria-labelledby="ai-no-t">
-          <p class="en">NEVER DELEGATE</p>
-          <h3 id="ai-no-t">끝까지 사람이 하는 일</h3>
-          <ul><li>지적의 채택 — 원문을 열어 보는 사람이 정한다</li><li>고친 문장 · 화면 — 레드팀은 질문만, 답은 사람이 쓴다</li><li>점수의 확정 — 기준과 합계는 직접 계산한다</li></ul>
-          <p class="en ax-no__lim">LIMIT</p>
-          <ul class="ax-no__lim-list"><li>등급 구간이 비공개면 점수는 참고값일 뿐이다</li><li>AI가 못 읽은 쪽의 지적은 믿지 않는다 (P0)</li><li>지적이 많을수록 판단에 사람의 시간이 든다</li></ul>
-        </aside>
-      </div>
-    </div>
-  </section>
+  </div>
+</section>
 </main>
 
 <footer class="footer ft">
@@ -295,8 +209,8 @@
 <script src="data.js?v=194"></script>
 <script src="story.js?v=304"></script>
 <script src="app.js?v=204"></script>
-<script src="yolkbot.js?v=tips1"></script>
-<script src="vibe-demo.js?v=300"></script>
+<script src="yolkbot.js?v=review1"></script>
+<script src="redteam.js?v=1"></script>
 <script src="visits.js?v=2"></script>
 </body>
 </html>
