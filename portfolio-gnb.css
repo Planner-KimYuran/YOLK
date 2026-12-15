@@ -92,3 +92,19 @@ body[data-page] header.gnb .wrap.gnb__inner {
     scroll-padding-top: calc(var(--gnb-h) + 12px);
   }
 }
+
+.gnb__navwrap.yb-in-gnb .gnb__bot .yb-launch:hover { transform: none; }
+.gnb__bot .yb-launch.is-rolling .yb-tip { visibility:hidden !important; }
+.gnb__bot .yb-launch.is-rolling .yb-yolk { opacity:0; }
+.yb-roll-stage {
+  position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:151;
+}
+.yb-roll-stage .yb-yolk {
+  position:absolute; width:30px; height:30px; animation:none;
+  --yb-y2:#FFC93C; --yb-y3:#F5A300; will-change:transform;
+}
+.yb-roll-stage .yb-eye { animation:none; }
+.yb-roll-shadow {
+  position:absolute; width:22px; height:4px; border-radius:50%;
+  background:#75430035; filter:blur(2px);
+}

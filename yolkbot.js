@@ -334,6 +334,69 @@
   if (slot) {
     slot.parentElement.classList.add('yb-in-gnb');
     slot.appendChild(launch);
+    // The white button stays clickable while its decorative yolk rolls away.
+    const face = launch.querySelector('.yb-yolk');
+    const canRoll = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+    let flight = null;
+    function resetRoll() {
+      if (!flight) return;
+      flight.remove();
+      flight = null;
+      launch.classList.remove('is-rolling');
+    }
+    function roll(event) {
+      if (flight || !canRoll.matches || event.pointerType === 'touch' ||
+          launch.classList.contains('is-open') || !face || !face.animate) return;
+      const box = face.getBoundingClientRect();
+      const cx = box.left + box.width/2, cy = box.top + box.height/2;
+      const run = Math.min(228, cx * .38), out = innerWidth - cx + 35;
+      const stage = document.createElement('div');
+      stage.className = 'yb-roll-stage';
+      stage.setAttribute('aria-hidden','true');
+      const ball = face.cloneNode(true), shadow = document.createElement('i');
+      shadow.className = 'yb-roll-shadow';
+      ball.style.left = cx-15+'px'; ball.style.top = cy-15+'px';
+      shadow.style.left = cx-11+'px'; shadow.style.top = cy+81+'px';
+      stage.append(shadow,ball);
+      document.body.appendChild(stage);
+      flight = stage;
+      launch.classList.add('is-rolling');
+      const frames=[], shades=[];
+      const duration=2350;
+      for (let i=0;i<=150;i++) {
+        const t=i/150;
+        let x,y,scale=.72,angle,alpha=1;
+        if(t<.22){
+          const u=t/.22;
+          x=-44*u; y=72*u*u; scale=1-.28*u; angle=-2*u;
+        }else if(t<.59){
+          const u=(t-.22)/.37;
+          x=-44-(run-44)*(2*u-u*u);
+          y=72-15*Math.abs(Math.sin(2*Math.PI*u))*Math.pow(1-u,3);
+          angle=-2+(x+44)/10.8;
+        }else{
+          const u=Math.min(1,(t-.59)/.29);
+          x=-run+(out+run)*u*u; y=72;
+          angle=-2+(x+44)/10.8;
+        }
+        const shade=Math.max(0,1-(72-y)/52);
+        if(t>=.90){
+          const u=(t-.90)/.10;
+          x=y=angle=0; scale=1-Math.pow(1-u,3)+.12*Math.sin(Math.PI*u); alpha=Math.min(1,4*u);
+        }
+        frames.push({transform:'translate3d('+x+'px,'+y+'px,0) rotate('+angle+'rad) scale('+scale+')',opacity:alpha});
+        shades.push({transform:'translateX('+x+'px) scale('+shade+')',opacity:t>=.88?0:shade});
+      }
+      shadow.animate(shades,{duration,fill:'both'});
+      const animation=ball.animate(frames,{duration,fill:'both'});
+      animation.onfinish=animation.oncancel=()=>{if(flight===stage) resetRoll()};
+    }
+    launch.addEventListener('pointerenter',roll);
+    launch.addEventListener('click',resetRoll);
+    window.addEventListener('resize',resetRoll);
+    document.addEventListener('visibilitychange',resetRoll);
+    canRoll.addEventListener('change',resetRoll);
+
   }
 
   /* 상세 페이지에서는 같은 버튼으로 현재 프로젝트의 설명을 여닫는다. */
