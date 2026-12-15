@@ -16,6 +16,22 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&display=swap">
 <script>try{localStorage.removeItem("yolk-theme");if(localStorage.getItem("yolk-accent")==="on")document.documentElement.setAttribute("data-accent","yolk");}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=309">
+<style>
+/* HOME — find the yolk. Existing hero layout remains intact. */
+.hx { isolation: isolate; }
+.hx__inner, .hx__scroll { z-index: 1; }
+.yolk-search { position:absolute;inset:0;pointer-events:none;z-index:0;--yolk-x:76%;--yolk-y:50%; }
+.yolk-search__line {position:absolute;left:0;top:var(--yolk-y);width:100%;height:120px;transform:translateY(-50%);overflow:visible;}
+.yolk-search__line path {fill:none;stroke:#d9d9d9;stroke-width:.65px;vector-effect:non-scaling-stroke;stroke-linecap:round;}
+.yolk-search__target {position:absolute;left:76%;top:50%;width:76px;height:76px;transform:translate(-50%,-50%);z-index:3;display:grid;place-items:center;border:0;padding:0;background:transparent;cursor:pointer;touch-action:manipulation;border-radius:50%;appearance:none;}
+.yolk-search__target i {width:27px;height:27px;display:block;border-radius:50%;background:#ffd022;box-shadow:0 0 0 3px #fff;opacity:0;transform:scale(.34);transition:opacity .22s ease,transform .48s cubic-bezier(.2,.8,.2,1);}
+.yolk-search__target.is-found i,.yolk-search__target:focus-visible i {opacity:1;transform:scale(1);}
+.yolk-search__target:focus-visible {outline:1px solid #a6a6a6;outline-offset:3px;}
+html.is-intro .yolk-search,html.is-intro .yolk-search__target {opacity:0;pointer-events:none;}
+@media (max-width:760px) { .yolk-search {--yolk-y:78%;} .yolk-search__target{top:78%;} }
+@media (hover:none) { .yolk-search__target i{width:15px;height:15px;opacity:1;transform:scale(1);} .yolk-search__target.is-found i{transform:scale(1.5);} }
+@media (prefers-reduced-motion:reduce) { .yolk-search__target i{transition:none;} }
+</style>
 </head>
 <body data-page="home">
 <div class="loader" id="loader" role="status" aria-label="김유란의 포트폴리오 불러오는 중"><div class="loader__dots"><i></i><i></i><i></i><i></i><i></i></div><p class="loader__t">김유란의 포트폴리오</p></div>
@@ -44,6 +60,10 @@
 <main id="main">
   <!-- 01 HOME -->
   <section class="hx" id="home" aria-labelledby="hx-title">
+    <div class="yolk-search" aria-hidden="true">
+      <svg class="yolk-search__line" viewBox="0 0 1000 120" preserveAspectRatio="none"><path d="M 0 60 L 1000 60"/></svg>
+    </div>
+    <button type="button" class="yolk-search__target" aria-label="숨은 노른자 — 웹사이트 소개 보기"><i aria-hidden="true"></i></button>
     <div class="wrap hx__inner">
       <p class="hx__q">김유란은 어떤 기획자인가?</p>
       <h1 class="hx__title" id="hx-title">판을 계획하고, <span class="hx__core" id="hx-core">핵심</span>만 <span id="hx-end">남기는</span><br>노른자 같은 기획자 김유란입니다.</h1>
@@ -117,7 +137,37 @@
 
 <script src="data.js?v=194"></script>
 <script src="story.js?v=303"></script>
-<script src="app.js?v=204"></script>
+<script src="app.js?v=205"></script>
+<script>
+(function(){
+  var target=document.querySelector('.yolk-search__target'), path=document.querySelector('.yolk-search__line path');
+  if(!target || !path)return;
+  var amount=0, goal=0, raf=0, hold=0, fired=false;
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)'), hover=window.matchMedia('(hover:hover) and (pointer:fine)');
+  function paint(){
+    raf=0; amount=reduced.matches?goal:amount+(goal-amount)*.16;
+    if(Math.abs(goal-amount)<.001)amount=goal;
+    var a=amount;
+    path.setAttribute('d','M 0 60 L 610 60 C 675 60 686 '+(60-13*a)+' 716 '+(60-13*a)+' C 738 '+(60-13*a)+' 744 60 760 60 C 778 60 782 '+(60+13*a)+' 804 '+(60+13*a)+' C 836 '+(60+13*a)+' 853 60 910 60 L 1000 60');
+    if(amount!==goal)raf=requestAnimationFrame(paint);
+  }
+  function reveal(on){goal=on?1:0;target.classList.toggle('is-found',on);if(!raf)raf=requestAnimationFrame(paint);}
+  function open(){
+    if(fired)return;fired=true;clearTimeout(hold);
+    reveal(true);
+    document.dispatchEvent(new CustomEvent('yolk:tour'));
+  }
+  target.addEventListener('pointerenter',function(e){
+    if(e.pointerType==='touch'||!hover.matches)return;
+    fired=false;reveal(true);clearTimeout(hold);hold=setTimeout(open,650);
+  });
+  target.addEventListener('pointerleave',function(){clearTimeout(hold);fired=false;reveal(false);});
+  target.addEventListener('focus',function(){reveal(true);});
+  target.addEventListener('blur',function(){clearTimeout(hold);fired=false;reveal(false);});
+  target.addEventListener('click',function(){if(!fired||!document.querySelector('.tour')){fired=false;open();}});
+})();
+</script>
+
 <script src="yolkbot.js?v=300"></script>
 <script src="visits.js?v=1"></script>
 </body>
