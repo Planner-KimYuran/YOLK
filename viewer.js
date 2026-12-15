@@ -11,7 +11,8 @@
   var id = new URLSearchParams(location.search).get('id');
   var P = D.projects[id]; if (!P) return;
   /* 사용자 플로우 공개 여부 — false면 버튼을 눌렀을 때 '제작 중' 창이 뜸. 공개할 때 true로 바꾸면 됨 */
-  var FLOW_READY = D.flowReady === true;
+  var screenDesign = id === '01' || id === '05';
+  var FLOW_READY = screenDesign || D.flowReady === true;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var pad = function (n) { return ('00' + n).slice(-3); };
   var ICON = {
@@ -48,7 +49,7 @@
     (s.blocks || []).forEach(function (b) {
       if (b.t === 'weblinks') b.items.forEach(function (it) { addLink(it.name.replace(/^HAELON\s+/, ''), it.src); });
       if (b.t === 'proto') b.items.forEach(function (it) { if (weblinkNames.indexOf(it.name) < 0) addLink(it.name, it.src); });
-      if (b.t === 'embed') flows.push({ src: b.src, title: b.title || '사용자 플로우', description: b.src === 'arc-flow.html' ? '6개 플로우 · 갈림길을 직접 골라 보기' : '7개 플로우 · 갈림길을 직접 골라 보기' });
+      if (b.t === 'embed') flows.push({ src: b.src, title: b.title || '사용자 플로우', description: id === '01' ? '9개 플로우 · 정보구조도' : b.src === 'arc-flow.html' ? '6개 플로우 · 갈림길을 직접 골라 보기' : '7개 플로우 · 갈림길을 직접 골라 보기' });
       if (b.t === 'video') addLink('서비스 소개 영상', b.src);
       if (b.t === 'webdocs') b.items.forEach(function (it) { addLink(it.title.replace(/\s*\(.*\)$/, '') + ' 웹 버전', it.href); });
     });
@@ -82,7 +83,7 @@
         (c.cmp ? '<div class="pv-info__cmp">' + c.cmp.map(function (x, k) { return '<div class="' + (k ? 'is-after' : '') + '"><span>' + esc(x[0]) + '</span><p>' + esc(x[1]) + '</p></div>'; }).join('') + '</div>' : '') +
         (c.p ? '<p>' + bold(c.p) + '</p>' : '') +
         (c.rows ? '<dl class="pv-info__dl">' + c.rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
-        (c.ref || c.link || c.flow ? '<div class="pv-info__refs">' + refBtn(c.ref) + (c.flow && flows.length ? '<button type="button" class="pv-ref pv-ref--flow" data-a="flow" data-k="0"><span>' + esc(c.flow) + '</span><em>인터랙티브</em>' + ICON.next + '</button>' : '') + (c.link ? '<a class="pv-ref pv-ref--out" href="' + esc(c.link[0]) + '" target="_blank" rel="noopener"><span>' + esc(c.link[1]) + '</span><em>새 창</em>' + ICON.out + '</a>' : '') + '</div>' : ''));
+        (c.ref || c.link || c.flow ? '<div class="pv-info__refs">' + refBtn(c.ref) + (c.flow && flows.length ? '<button type="button" class="pv-ref pv-ref--flow" data-a="flow" data-k="0"><span>' + esc(screenDesign ? c.flow.replace('사용자 플로우','화면 설계') : c.flow) + '</span><em>인터랙티브</em>' + ICON.next + '</button>' : '') + (c.link ? '<a class="pv-ref pv-ref--out" href="' + esc(c.link[0]) + '" target="_blank" rel="noopener"><span>' + esc(c.link[1]) + '</span><em>새 창</em>' + ICON.out + '</a>' : '') + '</div>' : ''));
     });
     if (I.quote) say('<blockquote class="pv-info__q">' + esc(I.quote) + '</blockquote>');
     if (I.role) say('<p class="pv-msg__h">유란이 맡은 일은 이랬어요.</p><dl class="pv-info__dl pv-info__dl--role">' + I.role.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>');
@@ -114,7 +115,7 @@
         '<ul class="pv-chips">' + chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
       '<nav class="pv-group" aria-label="문서"><p class="pv-gh">문서</p>' +
         docs.map(function (d, k) { return '<button type="button" class="pv-doc" data-d="' + k + '" aria-pressed="' + (k === 0) + '"><span>' + esc(d.name) + '</span><em>' + d.pages.length + '쪽</em></button>'; }).join('') + '</nav>' +
-      (flows.length ? '<div class="pv-group"><p class="pv-gh">인터랙티브</p>' + flows.map(function (f, k) { return '<button type="button" class="pv-flowbtn" data-a="flow" data-k="' + k + '">' + ICON.flowi + '<span><b>사용자 플로우</b><small>' + esc(f.description) + '</small></span>' + ICON.next + '</button>'; }).join('') + '</div>' : '') +
+      (flows.length ? '<div class="pv-group"><p class="pv-gh">인터랙티브</p>' + flows.map(function (f, k) { return '<button type="button" class="pv-flowbtn" data-a="flow" data-k="' + k + '">' + ICON.flowi + '<span><b>' + (screenDesign ? '화면 설계' : '사용자 플로우') + '</b><small>' + esc(f.description) + '</small></span>' + ICON.next + '</button>'; }).join('') + '</div>' : '') +
       '<nav class="pv-group" aria-label="새 창으로 보기"><p class="pv-gh">보기</p>' +
         '<a class="pv-link pv-link--pdf" target="_blank" rel="noopener"><span>' + esc(docs[0].name) + ' 원본</span>' + ICON.out + '</a>' +
         links.map(function (l) { return '<a class="pv-link" href="' + esc(l.href) + '" target="_blank" rel="noopener"><span>' + esc(l.name) + '</span>' + ICON.out + '</a>'; }).join('') + '</nav>' +
@@ -150,7 +151,7 @@
       '</div>' +
       '<aside class="pv-info" id="pv-info" aria-label="노른자 봇의 프로젝트 설명" hidden>' + info + '</aside>' +
       '<button type="button" class="pv-botfab" data-a="info" aria-controls="pv-info" aria-expanded="false">' + EGG + '<span>프로젝트 설명 듣기</span></button>' +
-      (flows.length ? '<div class="pv-flow" role="dialog" aria-modal="true" aria-label="' + esc(flows[0].title) + '" hidden><div class="pv-flow__bar"><p><b>' + esc(flows[0].title) + '</b><small>드래그로 이동 · Ctrl(⌘) + 휠로 확대</small></p>' +
+      (flows.length ? '<div class="pv-flow" role="dialog" aria-modal="true" aria-label="' + esc(flows[0].title) + '" hidden><div class="pv-flow__bar"><p><b>' + esc(flows[0].title) + '</b><small>' + (id === '01' ? '드래그로 이동 · +/- 버튼으로 확대·축소' : '드래그로 이동 · Ctrl(⌘) + 휠로 확대') + '</small></p>' +
         '<a class="pv-flow__new" href="' + esc(flows[0].src) + '" target="_blank" rel="noopener">새 창에서 보기' + ICON.out + '</a>' +
         '<button type="button" class="pv-flow__x" data-a="flowx" aria-label="플로우 닫기">' + ICON.close + '</button></div><div class="pv-flow__body"></div></div>' : '');
 
