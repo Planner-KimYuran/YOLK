@@ -17,20 +17,29 @@
 <script>try{localStorage.removeItem("yolk-theme");if(localStorage.getItem("yolk-accent")==="on")document.documentElement.setAttribute("data-accent","yolk");}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=315">
 <style>
-/* HOME — find the yolk. Existing hero layout remains intact. */
-.hx { isolation: isolate; }
-.hx__inner, .hx__scroll { z-index: 1; }
-.yolk-search { position:absolute;inset:0;pointer-events:none;z-index:0;--yolk-x:76%;--yolk-y:50%; }
-.yolk-search__line {position:absolute;left:0;top:var(--yolk-y);width:100%;height:120px;transform:translateY(-50%);overflow:visible;}
-.yolk-search__line path {fill:none;stroke:#d9d9d9;stroke-width:.65px;vector-effect:non-scaling-stroke;stroke-linecap:round;}
-.yolk-search__target {position:absolute;left:76%;top:50%;width:76px;height:76px;transform:translate(-50%,-50%);z-index:3;display:grid;place-items:center;border:0;padding:0;background:transparent;cursor:pointer;touch-action:manipulation;border-radius:50%;appearance:none;}
-.yolk-search__target i {width:27px;height:27px;display:block;border-radius:50%;background:#ffd022;box-shadow:0 0 0 3px #fff;opacity:0;transform:scale(.34);transition:opacity .22s ease,transform .48s cubic-bezier(.2,.8,.2,1);}
-.yolk-search__target.is-found i,.yolk-search__target:focus-visible i {opacity:1;transform:scale(1);}
-.yolk-search__target:focus-visible {outline:1px solid #a6a6a6;outline-offset:3px;}
-html.is-intro .yolk-search,html.is-intro .yolk-search__target {opacity:0;pointer-events:none;}
-@media (max-width:760px) { .yolk-search {--yolk-y:78%;} .yolk-search__target{top:78%;} }
-@media (hover:none) { .yolk-search__target i{width:15px;height:15px;opacity:1;transform:scale(1);} .yolk-search__target.is-found i{transform:scale(1.5);} }
-@media (prefers-reduced-motion:reduce) { .yolk-search__target i{transition:none;} }
+#home.hx{padding-block:calc(var(--gnb-h) + 28px) 44px;min-height:100svh;display:flex;align-items:center}
+#home .identity{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#home h1{font-size:clamp(38px,4vw,58px);line-height:1.15;letter-spacing:-.055em;font-weight:650}
+#home .intro-copy{margin-top:12px;font-size:17px;line-height:1.5;letter-spacing:-.025em;word-break:keep-all}
+#home .hx__docs{margin:0;gap:10px}
+#home .tour-dot{vertical-align:middle;display:inline-grid;place-items:center;width:42px;height:44px;background:none;border:0;cursor:pointer}
+.tour-dot:before{content:'';background:#ffca22;width:17px;height:17px;border-radius:50%;transition:transform .3s}
+.tour-dot:is(:hover,:focus-visible):before{transform:scale(1.5)}
+.featured-work{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:clamp(36px,7vh,80px)}
+.featured-work a{display:block;min-width:0;color:#181818;text-decoration:none}
+.featured-work a div{aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:#eee}
+.featured-work img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.featured-work a:is(:hover,:focus-visible) img{transform:scale(1.045)}
+.featured-work strong,.featured-work span{display:block;word-break:keep-all;line-height:1.4;letter-spacing:-.025em}
+.featured-work strong{margin-top:12px;font-size:17px;font-weight:600}
+.featured-work span{font-size:14px;margin-top:4px;color:#666}
+@media(max-width:800px){
+.featured-work{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;margin-top:28px}
+#home.hx{padding-block:calc(var(--gnb-h) + 20px) 28px}
+#home .intro-copy{font-size:14px;margin-top:6px}
+.featured-work strong{font-size:15px;margin-top:8px}.featured-work span{font-size:12px}
+#home .hx__docs{gap:6px}#home .docpair__view{font-size:13px!important;padding-inline:10px!important}#home .docpair__dl{width:32px!important}
+}
 </style>
 <link rel="stylesheet" href="portfolio-layout.css?v=1">
 </head>
@@ -58,17 +67,10 @@ html.is-intro .yolk-search,html.is-intro .yolk-search__target {opacity:0;pointer
   </div>
 </header>
 
-<main id="main">
-  <!-- 01 HOME -->
-  <section class="hx" id="home" aria-labelledby="hx-title">
-    <div class="yolk-search" aria-hidden="true">
-      <svg class="yolk-search__line" viewBox="0 0 1000 120" preserveAspectRatio="none"><path d="M 0 60 L 1000 60"/></svg>
-    </div>
-    <button type="button" class="yolk-search__target" aria-label="숨은 노른자 — 웹사이트 소개 보기"><i aria-hidden="true"></i></button>
-    <div class="wrap hx__inner">
-      <p class="hx__q">김유란은 어떤 기획자인가?</p>
-      <h1 class="hx__title" id="hx-title">판을 계획하고, <span class="hx__core" id="hx-core">핵심</span>만 <span id="hx-end">남기는</span><br>노른자 같은 기획자 김유란입니다.</h1>
-      <div class="hx__docs">
+<main id="main"><section class="hx" id="home" aria-labelledby="hx-title"><div class="wrap hx__inner">
+<div class="identity"><div><h1 id="hx-title">김유란<button class="tour-dot" type="button" aria-label="웹사이트 소개 보기"></button></h1>
+<p class="intro-copy">판을 계획하고, 핵심만 남기는 노른자 같은 기획자</p></div>
+<div class="hx__docs">
         <div class="docpair">
           <button type="button" class="btn-y docpair__view" data-pdf="김유란 · 이력서" data-file="resume.pdf?v=16" data-dl="김유란_이력서.pdf" data-pages="img/doc-resume-1.jpg?v=16,img/doc-resume-2.jpg?v=16">이력서 보기</button>
           <a class="docpair__dl docpair__dl--y" href="resume.pdf?v=16" download="김유란_이력서.pdf" aria-label="이력서 PDF 다운로드" title="이력서 PDF 다운로드">↓</a>
@@ -78,12 +80,12 @@ html.is-intro .yolk-search,html.is-intro .yolk-search__target {opacity:0;pointer
           <a class="docpair__dl" href="cover-letter.pdf?v=35" download="김유란_자기소개서.pdf" aria-label="자기소개서 PDF 다운로드" title="자기소개서 PDF 다운로드">↓</a>
         </div>
       </div>
-    </div>
-    <a class="hx__scroll en" href="#contact">SCROLL<i aria-hidden="true"></i></a>
-  </section>
-
-  <!-- 02 나의 이력 -->
-  </main>
+    </div></div>
+<nav class="featured-work" aria-label="대표 프로젝트"><a href="project.html?id=02"><div><img src="img/th/02.jpg?v=2" alt=""></div><strong>아크닷</strong><span>장애인 스포츠 매니지먼트</span></a>
+<a href="project.html?id=05"><div><img src="img/th/05.jpg?v=2" alt=""></div><strong>블루독</strong><span>과천 은퇴견 보호 서비스</span></a>
+<a href="project.html?id=08"><div><img src="img/th/08.jpg?v=2" alt=""></div><strong>크리에이티브×성수</strong><span>주제전시 및 써밋 제안</span></a>
+<a href="project.html?id=07"><div><img src="img/th/07.png?v=4" alt=""></div><strong>위버스</strong><span>미디어 탐색 경로 개선</span></a></nav>
+</div></section></main>
 
 <footer class="footer ft" id="contact">
   <div class="wrap ft__wrap">
@@ -140,33 +142,12 @@ html.is-intro .yolk-search,html.is-intro .yolk-search__target {opacity:0;pointer
 <script src="story.js?v=304"></script>
 <script src="app.js?v=205"></script>
 <script>
-(function(){
-  var target=document.querySelector('.yolk-search__target'), path=document.querySelector('.yolk-search__line path');
-  if(!target || !path)return;
-  var amount=0, goal=0, raf=0, hold=0, fired=false;
-  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)'), hover=window.matchMedia('(hover:hover) and (pointer:fine)');
-  function paint(){
-    raf=0; amount=reduced.matches?goal:amount+(goal-amount)*.16;
-    if(Math.abs(goal-amount)<.001)amount=goal;
-    var a=amount;
-    path.setAttribute('d','M 0 60 L 610 60 C 675 60 686 '+(60-13*a)+' 716 '+(60-13*a)+' C 738 '+(60-13*a)+' 744 60 760 60 C 778 60 782 '+(60+13*a)+' 804 '+(60+13*a)+' C 836 '+(60+13*a)+' 853 60 910 60 L 1000 60');
-    if(amount!==goal)raf=requestAnimationFrame(paint);
-  }
-  function reveal(on){goal=on?1:0;target.classList.toggle('is-found',on);if(!raf)raf=requestAnimationFrame(paint);}
-  function open(){
-    if(fired)return;fired=true;clearTimeout(hold);
-    reveal(true);
-    document.dispatchEvent(new CustomEvent('yolk:tour'));
-  }
-  target.addEventListener('pointerenter',function(e){
-    if(e.pointerType==='touch'||!hover.matches)return;
-    fired=false;reveal(true);clearTimeout(hold);hold=setTimeout(open,650);
-  });
-  target.addEventListener('pointerleave',function(){clearTimeout(hold);fired=false;reveal(false);});
-  target.addEventListener('focus',function(){reveal(true);});
-  target.addEventListener('blur',function(){clearTimeout(hold);fired=false;reveal(false);});
-  target.addEventListener('click',function(){if(!fired||!document.querySelector('.tour')){fired=false;open();}});
-})();
+const tourDot=document.querySelector('.tour-dot');
+let hold;
+function tour(){clearTimeout(hold);if(!document.querySelector('.tour'))document.dispatchEvent(new CustomEvent('yolk:tour'))}
+tourDot.onclick=tour;
+tourDot.onpointerenter=e=>{if(e.pointerType==='mouse')hold=setTimeout(tour,650)};
+tourDot.onpointerleave=()=>clearTimeout(hold);
 </script>
 
 <script src="yolkbot.js?v=301"></script>
