@@ -4512,3 +4512,6 @@ html.yb-docked body.pv-page > * { margin-right: 0 !important; }
   body.pv-page .yb .yb-panel { top: auto !important; width: 100% !important; height: 88dvh !important; border-radius: 16px 16px 0 0 !important; border-left: 0 !important; }
 }
 @media (prefers-reduced-motion: reduce) { .pv, .pv-side, .pv-mini, .pv-info__in { transition: none !important; animation: none !important; } }
+/* 12. 15. — 왼쪽 정보 스크롤 막대 숨김 (스크롤은 그대로) */
+.pv-side__in { scrollbar-width: none; -ms-overflow-style: none; }
+.pv-side__in::-webkit-scrollbar { display: none; width: 0; height: 0; }
