@@ -8,10 +8,10 @@
   const dialog = document.getElementById('duel-report');
   const cases = [
     [7, ask.textContent, reply.innerHTML],
-    [5, '하루 200석씩 사흘이니까 사전 등록을 600명 받으려고 해. 숫자가 맞는지 확인해 줘.',
-      '하루 40석은 현장 등록용이에요. 사전 등록은 <strong>160석씩 사흘, 총 480석</strong>인데 나머지 120명은 어디에 앉나요?'],
-    [9, '전시 구역 일곱 곳을 모두 도는 사람의 비율을 70% 이상으로 잡았어. 이 목표를 검토해 줘.',
-      '구역별로 몇 명이 왔는지는 알 수 있어요. 그런데 <strong>같은 사람이 일곱 곳을 다 돌았는지</strong> 어떻게 확인하나요?']
+    [5, '[기획서] 전체에서 같은 대상을 가리키는데 값이 다른 곳을 찾아줘. 형식은 대상 / A쪽 인용 / B쪽 인용 / 차이.',
+      '써밋 사전 등록 · Ⅲ-13 “Summit 600명” / Ⅲ-18 “좌석 200석 중 160석, 현장등록 40석”. 사전 등록은 <strong>160석 × 3일 = 480석</strong>으로, 총좌석보다 120석 적습니다.'],
+    [9, '[기획서]에서 측정 근거가 부족한 성과 약속을 찾아줘. 쪽 번호와 원문, 위험한 이유, 검토자 질문을 적어줘.',
+      'Ⅱ-19 “완주율 확인하지 못함 70% 이상”에서 구역별 입장 수만으로는 완주율을 알 수 없습니다. <strong>같은 사람이 일곱 구역을 모두 방문했는지</strong> 어떻게 확인하나요?']
   ];
   let active = 0;
   function replay() {
@@ -23,6 +23,7 @@
     active = i;
     const [page, question, answer] = cases[i];
     tabs.forEach((button, n) => button.setAttribute('aria-pressed', String(i === n)));
+    ask.parentElement.querySelector('b').textContent = '김유란 · ' + ['P4 논리 비약','P3 일관성','P6 약속 위험'][i];
     ask.textContent = question;
     reply.innerHTML = answer;
     link.textContent = '보고서 ' + page + '쪽 ↗';

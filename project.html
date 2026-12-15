@@ -233,5 +233,99 @@ body .pv .pv-mini{gap:14px;max-width:min(760px,calc(100vw - 96px))}
 </script>
 <script src="yolkbot.js?v=tips1"></script>
 <script src="visits.js?v=2"></script>
+<style>
+.pv-side .cxs-files{flex:none;gap:7px}
+.cxs-file{display:flex;align-items:stretch;min-width:0;border:1px solid #e6e6e4;border-radius:10px;background:#fff;overflow:hidden}
+.cxs-file a{display:flex;align-items:center;gap:6px;color:#222;text-decoration:none;padding:10px 12px;min-height:48px}
+.cxs-file a:first-child{flex:1;min-width:0;justify-content:space-between}
+.cxs-file a[download]{flex:none;border-left:1px solid #eee;color:#545454;justify-content:center;width:44px}
+.cxs-file a:hover{background:#f6f6f4;color:#111}
+.cxs-file a:focus-visible{outline:2px solid #ae7900;outline-offset:-3px}
+.cxs-file strong,.cxs-file small{display:block;line-height:1.45;word-break:keep-all}
+.cxs-file strong{font-weight:600;font-size:14px;letter-spacing:-.03em}
+.cxs-file small{font-weight:400;font-size:12px;color:#676767;margin-top:2px}
+.cxs-file svg{flex:none;width:16px;height:16px}
+.pv .pv-mini .cxs-open{width:auto;padding:0 12px;display:flex;gap:6px;white-space:nowrap;background:#f5f5f3;font-size:13px;color:#333}
+@media(max-width:520px){.pv-mini:has(.cxs-open) .pv-mini__t{display:none}.pv .pv-mini:has(.cxs-open){width:100%;justify-content:space-between}}
+</style>
+<script>
+(function(){
+ if(new URLSearchParams(location.search).get('id')!=='08')return;
+ const root=document.getElementById('detail');
+ const items=[
+  ['평가표 대응표','PDF · 2쪽','cxs-evaluation.pdf','cxs-evaluation.pdf','크리에이티브성수_평가표_대응표.pdf'],
+  ['기획서 레드팀 지침','PDF · 7쪽 · v3.0','cxs-guidelines.pdf','cxs-guidelines.pdf','김유란_기획서_레드팀_지침_v3.pdf'],
+  ['보고서 검토 규칙','XLSX · 시트 10개','cxs-review.html','cxs-review.xlsx','김유란_레드팀_보고서_검토_규칙.xlsx']
+ ];
+ function icon(d){return '<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 20 20"><path d="'+d+'"/></svg>'}
+ function mount(){
+  const docs=root.querySelector('.pv-side nav[aria-label="문서"]');
+  if(!docs)return;
+  watch.disconnect();
+  if(root.querySelector('.cxs-files'))return;
+  const rows=items.map(([name,meta,view,file,save])=>
+   '<div class="cxs-file"><a href="'+view+'" target="_blank" rel="noopener" aria-label="'+name+' 새 창에서 보기" title="새 창에서 보기"><span><strong>'+name+'</strong><small>'+meta+'</small></span>'+icon('M5 15 15 5M5 5h10v10')+'</a>'+
+   '<a href="'+file+'" download="'+save+'" aria-label="'+name+' 다운로드" title="'+name+' 다운로드">'+icon('M10 2v10M6 8l4 4 4-4M3 13v4h14v-4')+'</a></div>').join('');
+  docs.insertAdjacentHTML('afterend','<nav class="pv-group cxs-files" aria-label="평가 및 검토 자료"><p class="pv-gh">평가 및 검토 자료</p>'+rows+'</nav>');
+  const open=root.querySelector('.pv-mini__open');
+  if(open){open.classList.add('cxs-open');open.append('문서 및 자료');open.title='문서 및 자료 열기';open.setAttribute('aria-label',open.title)}
+ }
+ const watch=new MutationObserver(mount);watch.observe(root,{childList:true,subtree:true});mount();
+})();
+</script>
+<style>
+/* Keep the navigation above the visible PDF when the explanation is docked. */
+@media (min-width:901px) {
+  body.pv-page:not(.is-menu) header.gnb .gnb__navwrap {
+    translate: var(--pdf-nav-x, 0px) 0;
+    transition: translate .42s cubic-bezier(.2,.7,.2,1);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  body.pv-page:not(.is-menu) header.gnb .gnb__navwrap { transition:none }
+}
+</style>
+<script>
+(function alignProjectHeader(){
+  const nav=document.querySelector('header.gnb .gnb__navwrap');
+  const logo=document.querySelector('header.gnb .gnb__logo');
+  const detail=document.getElementById('detail');
+  if(!nav || !logo || !detail) return;
+  function connect(){
+    const viewer=detail.querySelector('.pv');
+    if(!viewer) return;
+    const sheet=viewer.querySelector('.pv-slide');
+    const stage=viewer.querySelector('.pv-stage');
+    const info=viewer.querySelector('.pv-info');
+    if(!sheet || !stage || !info) return;
+    pending.disconnect();
+    const desktop=matchMedia('(min-width:901px)');
+    function align(){
+      if(!desktop.matches || info.hidden || !viewer.classList.contains('is-info')){
+        nav.style.removeProperty('--pdf-nav-x');
+        return;
+      }
+      // Measure the unshifted navigation so repeated resizes never accumulate an offset.
+      const inner=nav.parentElement;
+      const home=inner.getBoundingClientRect().right-parseFloat(getComputedStyle(inner).paddingRight);
+      const safeLeft=logo.getBoundingClientRect().right+20+nav.getBoundingClientRect().width;
+      const page=sheet.getBoundingClientRect();
+      const limit=Math.min(info.getBoundingClientRect().left-24,stage.getBoundingClientRect().right-16);
+      const edge=page.width ? Math.min(page.right,limit) : limit;
+      const x=Math.min(0,Math.max(safeLeft,edge)-home);
+      nav.style.setProperty('--pdf-nav-x',x.toFixed(2)+'px');
+    }
+    const layout=new ResizeObserver(align);
+    [sheet,stage,info,nav,logo,nav.parentElement].forEach(el=>layout.observe(el));
+    new MutationObserver(align).observe(viewer,{attributes:true,attributeFilter:['class']});
+    window.addEventListener('resize',align,{passive:true});
+    stage.addEventListener('scroll',align,{passive:true});
+    align();
+  }
+  const pending=new MutationObserver(connect);
+  pending.observe(detail,{childList:true,subtree:true});
+  connect();
+})();
+</script>
 </body>
 </html>
