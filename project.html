@@ -95,6 +95,26 @@
 
 <script src="data.js?v=194"></script>
 <script src="story.js?v=303"></script>
+<script>
+(function () {
+  var P = window.YOLK && window.YOLK.projects, A = P && P['02'];
+  if (!A || !A.story || A.story.some(function(s){return s.id === 'flow';})) return;
+  var index = A.story.findIndex(function(s){return s.id === 'ia';});
+  if (index < 0) return;
+  A.story.splice(index + 1, 0, {
+    id: 'flow', name: 'User Flow', title: '사용자 플로우',
+    lead: '정보구조도를 바탕으로 설계한 주요 사용자 흐름과 분기 경로',
+    blocks: [{ t: 'embed', src: 'arc-flow.html',
+      alt: 'ARC. 사용자 플로우 — 플로우 목록, 플로우차트, 경로 패널',
+      title: 'ARC. 인터랙티브 사용자 플로우',
+      note: '앱 시작 · 홈 · 운동 · 더보기 · 캘린더 · 마이페이지의 흐름을 직접 따라가 보세요. 상세 노드 선택, 경로 하이라이트, 확대·축소와 드래그를 지원합니다. 점선은 추가 설계 제안입니다.' }]
+  });
+  (A.chapters || []).forEach(function(ch){
+    var i = ch.scenes.indexOf('ia');
+    if (i >= 0 && ch.scenes.indexOf('flow') < 0) ch.scenes.splice(i + 1, 0, 'flow');
+  });
+})();
+</script>
 <script src="app.js?v=204"></script>
 <script src="intro.js?v=2"></script>
 <script src="viewer.js?v=8"></script>
