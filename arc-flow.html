@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARC. 사용자 플로우 · 정보구조도</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0f13);--panel:light-dark(#fafbfc,#12151b);--ink:light-dark(#0e1116,#eceef2);--mute:light-dark(#727985,#8f96a3);--faint:light-dark(#a9afb8,#5d6470);
+--line:light-dark(#e6e8ec,#232833);--lane:light-dark(#f6f7f9,#151920);--acc:#2f6bff;--acct:light-dark(#eef3ff,#16213b);--red:light-dark(#e5484d,#ff6b6f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.55 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;font-weight:400}
+b,strong,h1,h2,h3{font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-columns:232px minmax(0,1fr) 340px;height:100%}
+aside{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel);overflow:auto}
+.brand{padding:26px 24px 22px}
+.brand h1{margin:0;font-size:30px;line-height:1.05;font-weight:100;letter-spacing:-.01em}
+.brand p{margin:6px 0 0;font-size:12px;color:var(--mute)}
+.lbl{font-size:11.5px;color:var(--mute);padding:0 24px;margin:6px 0 8px}
+#nav{display:flex;flex-direction:column;padding:0 12px}
+#nav button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:none;cursor:pointer;text-align:left;font-size:14.5px;color:var(--mute)}
+#nav button span{font-size:11.5px;color:var(--faint)}
+#nav button:hover{background:light-dark(#f0f2f5,#1a1e26);color:var(--ink)}
+#nav button[aria-current=true]{color:var(--ink);background:var(--bg);box-shadow:inset 2px 0 0 var(--acc)}
+#basis{margin:22px 24px 0;padding-top:20px;border-top:1px solid var(--line)}
+#basis .lbl{padding:0;margin:0 0 10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
+.seg button{min-height:36px;border:0;border-radius:6px;background:none;cursor:pointer;font-size:12.5px;color:var(--mute);padding:4px 6px;line-height:1.25}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#bdesc{margin:12px 0 0;font-size:12.5px;color:var(--mute)}
+#bdesc dt{color:var(--ink);margin-bottom:4px}
+#bdesc dd{margin:0 0 3px}
+.foot{margin-top:auto;padding:20px 24px 24px;font-size:11.5px;color:var(--faint)}
+main{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+#top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding:22px 28px 16px;border-bottom:1px solid var(--line)}
+#top h2{margin:0;font-size:32px;line-height:1.05;font-weight:100;letter-spacing:-.01em}
+#top p{margin:6px 0 0;font-size:12.5px;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tools .grp{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tools button{min-height:34px;min-width:36px;padding:0 12px;border:0;background:var(--bg);cursor:pointer;font-size:12.5px;color:var(--mute)}
+.tools .grp button+button{border-left:1px solid var(--line)}
+.tools button:hover{color:var(--ink);background:light-dark(#f4f5f7,#1a1e26)}
+.tools button:disabled{opacity:.35;cursor:default}
+#zv{min-width:56px}
+#stage{position:relative;overflow:hidden;overflow:clip;background:var(--bg)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#cv.drag{cursor:grabbing}
+#world{transform-origin:0 0}
+#world.cam{transition:transform .6s cubic-bezier(.4,0,.2,1)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<div id="app">
+<aside>
+  <div class="brand"><h1>ARC.</h1><p>사용자 플로우 · 정보구조도</p></div>
+  <div class="lbl">보기</div><div class="seg" id="mode" style="margin:0 24px 18px"><button data-mode="flow" aria-pressed="true">사용자 플로우</button><button data-mode="ia" aria-pressed="false">정보구조도</button></div><div class="lbl" id="navlabel">플로우</div>
+  <nav id="nav" aria-label="플로우 선택"></nav>
+  <section id="basis" aria-label="기준">
+    <div class="lbl">기준</div>
+    <div class="seg" id="seg"><button data-v="A" aria-pressed="false">원본</button><button data-v="B" aria-pressed="true">디벨롭</button></div>
+    <dl id="bdesc"></dl>
+  </section>
+  <div class="foot">ARC. · 정보구조도 1차<br>하위 사용자 플로우는 설계 제안</div>
+</aside>
+<main>
+  <div id="top">
+    <div><h2 id="ttl"></h2><p id="sub"></p></div>
+    <div class="tools" role="toolbar" aria-label="보기 도구">
+      <div class="grp"><button data-act="back" id="bback">뒤로</button><button data-act="home">처음</button><button data-act="def">기본 경로</button></div>
+      <div class="grp"><button data-act="zo" aria-label="축소">−</button><button data-act="fit" id="zv" title="전체 보기 (클릭)">100%</button><button data-act="zi" aria-label="확대">+</button></div>
+    </div>
+  </div>
+  <div id="stage">
+    <svg id="cv" role="img" aria-label="사용자 플로우 차트">
+      <defs>
+        <marker id="m-flow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--ink)" stroke-width="1.3"/></marker>
+        <marker id="m-back" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--red)" stroke-width="1.3"/></marker>
+        <marker id="m-auto" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--ink)" stroke-width="1.3"/></marker>
+        <marker id="m-req" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--mute)" stroke-width="1.3"/></marker>
+        <marker id="m-res" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--acc)" stroke-width="1.3"/></marker>
+        <marker id="m-ai" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--acc)" stroke-width="1.3"/></marker>
+      </defs>
+      <g id="world"></g>
+    </svg>
+  </div>
+</main>
+<style>
+#insp{display:grid;grid-template-rows:auto minmax(0,1fr);border-left:1px solid var(--line);background:var(--panel);overflow:hidden}
+#itabs{display:flex;gap:4px;padding:18px 20px 0;border-bottom:1px solid var(--line)}
+#itabs button{min-height:40px;padding:0 10px;border:0;background:none;cursor:pointer;font-size:13.5px;color:var(--mute);box-shadow:inset 0 -1px 0 transparent}
+#itabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+#ibody{overflow:auto;padding:20px 22px 40px}
+.st{font-size:13px;color:var(--mute);margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.st em{font-style:normal;color:var(--ink)}
+.st.go{border-color:var(--acc);color:var(--ink)}
+.st.go em{color:var(--acc)}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:16px 18px;margin:0 0 22px}
+.card .k{font-size:11.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.card h3{margin:4px 0 8px;font-size:20px;line-height:1.3;font-weight:100}
+.card p{margin:0 0 8px;font-size:13px}
+.card .src{font-size:12px;color:var(--mute)}
+.card .x{float:right;border:0;background:none;cursor:pointer;color:var(--mute);font-size:18px;line-height:1;width:32px;height:32px;margin:-8px -10px 0 0;border-radius:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.opts button,.lnk{min-height:34px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:12.5px}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lnk{border-color:var(--acc);color:var(--acc);margin:10px 6px 0 0}
+.sh{font-size:11.5px;color:var(--mute);margin:0 0 10px}
+ol.path{list-style:none;margin:0;padding:0;position:relative}
+ol.path li{position:relative;padding:0 0 0 22px}
+ol.path li::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:1px;background:var(--line)}
+ol.path li:last-child::before{bottom:50%}
+ol.path li:first-child::before{top:50%}
+ol.path li::after{content:"";position:absolute;left:1px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;border:1px solid var(--faint);background:var(--panel)}
+ol.path li.d::after{transform:rotate(45deg);border-radius:1px}
+ol.path li.now::after{border-color:var(--acc);background:var(--acc)}
+ol.path button{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:36px;padding:6px 8px;border:0;border-radius:6px;background:none;cursor:pointer;text-align:left;font-size:13px}
+ol.path button:hover{background:light-dark(#f0f2f5,#1a1e26)}
+ol.path button span{color:var(--acc);font-size:12px;white-space:nowrap}
+ol.path li.sel button{background:var(--acct)}
+.ilist{display:flex;flex-direction:column;gap:8px;margin:0 0 24px}
+.ip{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ip>button{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;width:100%;padding:12px 14px;border:0;background:none;cursor:pointer;text-align:left}
+.ip>button i{font-style:normal;font-size:12px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--ink)}
+.ip.u>button i{border-color:var(--acc);color:var(--acc)}
+.ip>button b{display:block;font-size:13.5px}
+.ip>button small{display:block;font-size:11.5px;color:var(--mute)}
+.ip.on{border-color:var(--acc)}
+.ip dl{margin:0;padding:0 14px 14px 46px;display:grid;gap:8px;font-size:12.5px}
+.ip dt{color:var(--mute);font-size:11.5px}
+.ip dd{margin:0}
+.ip ul{margin:0;padding-left:1.1em}
+.lg{display:grid;gap:4px;margin:0 0 20px}
+.lg div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;min-height:46px}
+.lg svg{width:64px;height:40px;overflow:visible}
+.lg b{display:block;font-size:13px}
+.lg small{display:block;font-size:11.5px;color:var(--mute)}
+.note{font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:1100px){#app{grid-template-columns:200px minmax(0,1fr) 300px}.brand h1{font-size:26px}}
+@media(max-width:860px){
+ body{overflow:auto}
+ #app{display:flex;flex-direction:column;height:auto;min-height:100%}
+ aside{border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+ .brand{padding:18px 16px 10px}.brand h1{font-size:24px}
+ aside>.lbl,.foot{display:none}
+ #nav{flex-direction:row;overflow-x:auto;padding:0 10px 6px}
+ #nav button{flex:none;min-height:40px}
+ #nav button span{display:none}
+ #nav button[aria-current=true]{box-shadow:inset 0 -2px 0 var(--acc)}
+ #basis{margin:4px 16px 14px;padding-top:12px}
+ main{height:64vh;min-height:420px}
+ #top{padding:14px 16px 12px}#top h2{font-size:24px}
+ #insp{border-left:0;border-top:1px solid var(--line);overflow:visible}
+ #ibody{overflow:visible}
+}
+</style>
+<section id="insp" aria-label="세부 정보">
+  <div id="itabs" role="tablist"><button role="tab" data-tab="path" aria-selected="true">경로</button><button role="tab" data-tab="imp" aria-selected="false">개선 포인트</button><button role="tab" data-tab="leg" aria-selected="false">표기</button></div>
+  <div id="ibody"></div>
+</section>
+</div>
+<style>
+.lane2{fill:var(--lane)}
+.ln{stroke:var(--line)}
+.lnt{font-size:13px;fill:var(--ink)}.lns{font-size:11px;fill:var(--mute)}
+.stl{stroke:var(--line);stroke-width:1}.stl.on{stroke:var(--acc);stroke-width:2}
+.stt{font-size:12.5px;fill:var(--mute)}.stt.on{fill:var(--acc)}
+.e{fill:none;stroke-linejoin:round;stroke-linecap:round;transition:opacity .3s}
+.e.flow{stroke:var(--ink);stroke-width:1}
+.e.auto{stroke:var(--ink);stroke-width:1;stroke-dasharray:6 4}
+.e.back{stroke:var(--red);stroke-width:1;stroke-dasharray:4 3}
+.e.req{stroke:var(--mute);stroke-width:1;stroke-dasharray:1.5 3.5}
+.e.res,.e.ai{stroke:var(--acc);stroke-width:1;stroke-dasharray:1.5 3.5}
+.e.on.flow,.e.on.auto,.e.on.back{stroke-width:1.6}
+.e.on.req,.e.on.res,.e.on.ai{stroke-width:1.4;animation:march 1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-10}}
+.el{font-size:10.5px;transition:opacity .3s}.el.req{fill:var(--mute)}.el.res,.el.ai{fill:var(--acc)}
+.off{opacity:.16}
+.n{cursor:pointer;transition:opacity .3s}
+.n:focus{outline:none}.n:focus-visible .bx{stroke:var(--acc);stroke-width:2}
+.bx{fill:var(--bg);stroke:var(--faint);stroke-width:1;transition:stroke .3s,fill .3s}
+.n .l{fill:var(--ink);font-size:13.5px}.n .s{fill:var(--mute);font-size:11px}
+.term .bx{stroke:var(--ink)}
+.dec .l{font-size:12.5px}
+.ai .bx,.sys .bx,.db .bx{fill:var(--bg)}
+.tg{font-size:9.5px;fill:var(--mute)}.ai .tg{fill:var(--acc)}
+.ex .bx{stroke:var(--red)}.ex .l{fill:var(--red)}
+.prop .bx{stroke:var(--acc);stroke-dasharray:4 3}
+.gap .bx{stroke-dasharray:3 3}.gap .l,.gap .s{fill:var(--mute)}
+.out{font-size:10px;fill:var(--acc)}
+.n.on .bx{stroke:var(--ink);stroke-width:1.2}
+.n.on.prop .bx{stroke:var(--acc)}.n.on.ex .bx{stroke:var(--red)}
+.n.cur .bx{stroke:var(--acc);stroke-width:1.8}
+.n.iamenu .bx{fill:var(--acct);stroke:var(--acc)}
+.n.sel .bx{fill:var(--acct);stroke:var(--acc)}
+.ch{cursor:pointer;transition:opacity .3s}
+.ch .c{fill:var(--bg);stroke:var(--faint);stroke-width:1}
+.ch text{font-size:11px;fill:var(--mute)}
+.ch.on .c{fill:var(--ink);stroke:var(--ink)}.ch.on text{fill:var(--bg)}
+.ch.cur .c{stroke:var(--acc);animation:pulse 1.6s ease-in-out infinite}.ch.cur text{fill:var(--acc)}
+@keyframes pulse{50%{stroke-width:3;stroke-opacity:.5}}
+.ch:hover .c{stroke:var(--ink)}
+.hit{fill:transparent}
+.bd{cursor:pointer;transition:opacity .3s}.bd .b{fill:var(--bg);stroke:var(--ink)}.bd text{font-size:10.5px;fill:var(--ink)}
+.bd.u .b{stroke:var(--acc)}.bd.u text{fill:var(--acc)}
+.bd.on .b{fill:var(--ink)}.bd.on text{fill:var(--bg)}.bd.u.on .b{fill:var(--acc);stroke:var(--acc)}
+#frame{fill:none;stroke:var(--acc);stroke-width:1;stroke-dasharray:5 4;transition:opacity .3s}
+#frameT{fill:var(--acc);font-size:12px}
+</style>
+<script>
+{
+const LT=84,LM=560,LB=800,AY=690,NO='상세 화면 설계 확인 필요';
+const SZ={term:[150,56],proc:[150,56],io:[162,56],doc:[150,64],dec:[150,88],ai:[156,72],sys:[156,72],db:[100,72],gap:[150,56]};
+const n=(id,t,x,y,l,s,o)=>Object.assign({id,t,x,y:y||330,l,s},o||{});
+const VN={A:'정보구조도',B:'사용자 플로우'};
+const MENUS=[
+ {id:'home',l:'홈 화면',desc:'훈련 정보와 AI 코칭, 스카우팅을 확인하는 진입 화면',items:[
+ ['training','훈련 정보','목표에 맞는 훈련 정보 탐색','훈련 정보 확인','훈련 내용 확인','운동 탭으로 이동','exercise'],
+ ['coach','AI 코칭','훈련 데이터를 바탕으로 코칭 확인','AI 코칭 요청','코칭 결과 확인','훈련 계획에 반영','exercise'],
+ ['scout','스카우팅','스카우팅 관련 정보를 탐색','스카우팅 목록','관심 정보 확인','스카웃/기회로 이동','more']]},
+ {id:'exercise',l:'운동',desc:'훈련 기록부터 성적 통계 분석까지 운동 이력을 관리',items:[
+ ['record','훈련 기록','훈련 날짜와 내용, 성과를 기록','훈련 내용 입력','기록 저장','훈련 기록 확인'],
+ ['journal','훈련 일지','훈련 후 경험과 내용을 정리','일지 작성','일지 저장','훈련 일지 확인'],
+ ['compare','기록 비교','기존 훈련 기록을 비교','비교 기록 선택','기록 비교 확인','운동 탭으로 복귀'],
+ ['stats','성적 통계 분석','누적 기록의 변화와 통계를 확인','기간 선택','성적 통계 확인','운동 탭으로 복귀']]},
+ {id:'more',l:'더보기',desc:'운동 생활과 관련한 커뮤니티, 기회 및 지원 메뉴',items:[
+ ['community','커뮤니티','관련 글을 둘러보고 소통','게시글 목록','게시글 상세','커뮤니티 확인'],
+ ['opportunity','스카웃/기회','스카웃 및 참여 기회 정보를 확인','기회 목록','기회 상세 확인','관심 활동 확인','my'],
+ ['info','정보 센터','관련 정보와 자료를 확인','정보 목록','정보 상세 확인','정보 탐색 완료'],
+ ['market','상점/나눔','관련 물품과 나눔 정보를 탐색','상점/나눔 목록','상세 확인','정보 탐색 완료'],
+ ['support','고객 지원','서비스 이용 관련 지원을 확인','지원 항목 선택','지원 정보 확인','고객 지원 완료']]},
+ {id:'calendar',l:'캘린더',desc:'일정을 한곳에서 확인하고 관리',items:[
+ ['allcal','통합 캘린더','훈련 및 관련 일정을 통합하여 확인','날짜 선택','일정 상세 확인','캘린더 복귀'],
+ ['schedule','일정 관리','등록된 일정이나 새 일정을 관리','일정 입력·수정','일정 저장','통합 캘린더 확인']]},
+ {id:'my',l:'마이페이지',desc:'개인 정보, 포트폴리오, 관심 활동 관리',items:[
+ ['personal','개인 정보','등록한 개인 정보를 조회하고 관리','개인 정보 확인','정보 수정·저장','개인 정보 확인'],
+ ['portfolio','포트폴리오 관리','운동 이력과 성과를 정리','포트폴리오 편집','내용 확인·저장','포트폴리오 확인'],
+ ['interest','관심 활동','관심 등록한 활동과 기회 확인','관심 목록','활동 상세 확인','관심 활동 관리']]}
+];
+const src='첨부 정보구조도 1차',draft='사용자 플로우 설계 제안 · 상세 화면 미확정';
+const spec=(d,extra={})=>({d,sc:src,...extra});
+const proposed=(d,extra={})=>({d,sc:draft,prop:true,...extra});
+const FL={};
+FL.onboard={name:'앱 시작',L:['사용자','가입 및 초기 설정'],W:1840,start:'start',PH:[{l:'서비스 실행 · 회원 여부 · 프로필 및 목표 설정'}],ST:[{l:'1. 서비스 시작',a:100,b:510},{l:'2. 회원 확인',a:510,b:900},{l:'3. 초기 정보 입력',a:900,b:1620},{l:'4. 홈 진입',a:1620,b:1840}],DEF:{member:'N'},
+ N:[
+  n('start','term',190,330,'서비스 실행',0,spec('ARC. 서비스를 실행합니다.')),
+  n('onboarding','proc',370,330,'온보딩',0,spec('서비스 안내와 초기 진입 화면을 확인합니다.')),
+  n('member','dec',550,330,'회원\n여부?',0,spec('기존 회원인지 신규 회원인지에 따라 로그인 또는 회원가입으로 분기합니다.')),
+  n('login','proc',800,170,'로그인',0,spec('기존 회원은 로그인 후 홈 화면으로 진입합니다.')),
+  n('join','proc',800,330,'회원가입',0,spec('신규 회원은 계정을 생성한 뒤 초기 정보를 입력합니다.')),
+  n('profile','io',980,330,'프로필 입력',0,spec('서비스 이용에 필요한 프로필 정보를 입력합니다.')),
+  n('grade','proc',1160,330,'장애 등급 산출',0,spec('정보구조도에 포함된 장애 등급 산출 단계입니다. 산출 기준과 방법은 별도 정의가 필요합니다.')),
+  n('health','io',1340,330,'건강 정보 입력',0,spec('개인의 건강 정보를 입력합니다. 구체적 수집 항목은 미정입니다.')),
+  n('goal','io',1520,330,'목표 입력',0,spec('개인의 운동 목표를 입력합니다.')),
+  n('done','term',1750,330,'홈 화면 진입',0,spec('등록 이후 홈 화면에 진입합니다.',{go:'home'}))
+ ],E:[
+ {f:'start',t:'onboarding'},{f:'onboarding',t:'member'},
+ {f:'member',t:'login',b:'Y',s:'t>l'},{f:'member',t:'join',b:'N'},
+ {f:'join',t:'profile'},{f:'profile',t:'grade'},{f:'grade',t:'health'},{f:'health',t:'goal'},{f:'goal',t:'done'},
+ {f:'login',t:'done',s:'r>t',via:[[1680,170],[1750,170]]}
+ ]};
+for(const menu of MENUS){
+ const count=menu.items.length, W=1510;
+ const N=[n('entry','term',190,330,menu.l+' 진입',0,spec(menu.desc)), n('select','dec',400,330,'이용할\n기능 선택',0,proposed('원하는 하위 기능을 선택합니다.'))];
+ const E=[{f:'entry',t:'select'}];
+ menu.items.forEach((item,i)=>{
+  const [id,label,desc,a,b,c,go]=item,y=330+(i-(count-1)/2)*90;
+  N.push(n(id,'proc',660,y,label,0,spec(desc)),n(id+'a','io',900,y,a,0,proposed(desc+'을 위한 선택 또는 입력 단계입니다.')),n(id+'b','doc',1120,y,b,0,proposed('선택한 기능의 내용을 확인하거나 처리 결과를 확인합니다.')),n(id+'c','term',1350,y,c,0,proposed('해당 기능 이용을 마무리합니다.',go?{go}:{})));
+  E.push({f:'select',t:id,b:label,branchEnd:true},{f:id,t:id+'a'},{f:id+'a',t:id+'b'},{f:id+'b',t:id+'c'});
+ });
+ if(menu.id==='home'){
+  const m=N.find(m=>m.id==='coacha');m.t='proc';
+  N.push(n('aicoach','ai',1010,AY,'AI 코칭 처리','세부 방식 미정',proposed('훈련 데이터에 기반한 코칭 생성 처리의 제안입니다. 입력·모델·검증 방식은 미정입니다.')));
+  E.push({f:'coacha',t:'aicoach',k:'req',s:'b>t',l:'코칭 요청'},{f:'aicoach',t:'coachb',k:'res',s:'t>b',l:'코칭 결과'});
+ }
+ if(menu.id==='exercise'){
+  N.push(n('recordsdb','db',900,AY,'훈련 데이터',0,proposed('훈련 기록과 일지를 저장하고 분석 시 활용하는 데이터 구조의 제안입니다.')));
+  E.push({f:'recordb',t:'recordsdb',k:'req',s:'b>t'},{f:'journalb',t:'recordsdb',k:'req',s:'b>t'},{f:'recordsdb',t:'statsb',k:'res',s:'t>b'});
+ }
+ FL[menu.id]={name:menu.l,L:['사용자',menu.desc],W,start:'entry',PH:[{l:menu.desc+' · 사용자 플로우 설계 제안'}],ST:[{l:'1. 메뉴 진입',a:100,b:490},{l:'2. 기능 선택',a:490,b:780},{l:'3. 이용 및 확인',a:780,b:1230},{l:'4. 완료',a:1230,b:W}],DEF:{select:menu.items[0][1]},N,E};
+}
+const IA={name:'정보구조도',L:['',''],W:1140,H:775,start:'start',PH:[{l:'Information Architecture · 1차 정보구조도 기준'}],ST:[],DEF:{},N:[],E:[],ia:true};
+const ia=(id,t,x,y,l,d,more={})=>IA.N.push(n(id,t,x,y,l,0,spec(d,more)));
+const ie=(f,t,s='b>t',extra={})=>IA.E.push({f,t,s,...extra});
+ia('start','term',570,45,'서비스 실행','ARC.의 서비스 진입 단계입니다.');
+ia('onboarding','proc',570,115,'온보딩','서비스 안내 및 초기 진입 단계입니다.');
+ia('member','dec',570,198,'회원 여부','기존 회원은 로그인, 신규 회원은 회원가입으로 분기합니다.');
+ia('login','proc',110,295,'로그인','기존 회원의 로그인 단계입니다.');
+ia('join','proc',310,295,'회원가입','신규 회원의 가입 단계입니다.');
+ia('profile','io',490,295,'프로필 입력','신규 사용자 프로필 입력 단계입니다.');
+ia('grade','proc',670,295,'장애 등급 산출','장애 등급 산출 항목입니다. 산출 방식은 미정입니다.');
+ia('health','io',850,295,'건강 정보 입력','신규 사용자 건강 정보 입력 단계입니다.');
+ia('goal','io',1030,295,'목표 입력','신규 사용자 목표 입력 단계입니다.');
+ie('start','onboarding');ie('onboarding','member');ie('member','login');ie('member','join');
+ie('join','profile','r>l');ie('profile','grade','r>l');ie('grade','health','r>l');ie('health','goal','r>l');
+MENUS.forEach((menu,i)=>{
+ const x=110+i*230;
+ ia(menu.id,'proc',x,409,menu.l,menu.desc,{go:menu.id,menu:true});
+ ie('login',menu.id,'b>t',{trunk:true});ie('goal',menu.id,'b>t',{trunk:true});
+ menu.items.forEach((item,j)=>{
+  ia(menu.id+'_'+item[0],'proc',x,480+j*61,item[1],item[2],{go:menu.id,branch:item[1],parent:menu.id});
+  ie(menu.id,menu.id+'_'+item[0],'l>l',{rail:true});
+ });
+});
+FL.ia=IA;
+const C=[
+ {id:1,f:'onboard',a:['grade'],n:['profile','grade','health'],src:'s',sc:'1차 정보구조도',t:'장애 등급 산출 기준 정의',b:'장애 등급 산출의 입력 항목과 기준이 아직 제공되지 않았습니다.',c:['산출 기준 및 근거 정의','정확하지 않은 결과에 대한 안내와 수정 흐름 검토'],r:'사용자가 민감한 건강 관련 정보를 입력하는 만큼 산출 근거와 결과의 의미가 명확해야 합니다.',ai:'자동 산출 여부와 세부 로직은 미정입니다.'},
+ {id:2,f:'home',a:['coach'],n:['coach','coacha','coachb','aicoach'],src:'u',sc:'설계 제안',t:'AI 코칭 결과의 근거 확인',b:'AI 코칭은 정보구조도에 있으나 상세 기능은 미확정입니다.',c:['코칭에 필요한 데이터 정의','결과와 근거를 함께 확인할 수 있는 화면 검토'],r:'코칭 결과가 어떤 정보에서 비롯되었는지 사용자가 이해하도록 합니다.',ai:'코칭 모델, 안전 검토 및 예외 처리는 별도 정의가 필요합니다.'},
+ {id:3,f:'exercise',a:['record'],n:['record','recorda','recordb','recordsdb'],src:'u',sc:'설계 제안',t:'훈련 기록과 분석 연결',b:'훈련 기록, 일지, 비교, 통계 분석이 각각 독립 메뉴로 제시되어 있습니다.',c:['기록의 공통 데이터 항목 정의','기록 비교와 성적 통계의 조회 기준 통일'],r:'동일한 훈련 기록을 기준으로 성과를 일관되게 확인할 수 있도록 합니다.',ai:'저장 및 통계 처리 정책은 별도 정의가 필요합니다.'},
+ {id:4,f:'calendar',a:['schedule'],n:['schedule','schedulea','scheduleb','schedulec'],src:'u',sc:'설계 제안',t:'통합 캘린더와 일정 관리 연결',b:'두 하위 메뉴의 상세 이동 방식은 미정입니다.',c:['일정 수정 후 통합 캘린더에서 변경 결과 확인'],r:'일정 관리 결과를 즉시 확인하도록 하기 위함입니다.',ai:'저장 및 동기화 방식 미정.'},
+ {id:5,f:'my',a:['portfolio'],n:['portfolio','portfolioa','portfoliob','portfolioc'],src:'u',sc:'설계 제안',t:'포트폴리오와 훈련 이력 연결',b:'포트폴리오 관리의 세부 항목이 제공되지 않았습니다.',c:['기록을 포트폴리오에 활용하는 범위 정의','개인 정보와 공개 항목 구분'],r:'성과를 정리하면서 사용자 정보가 불필요하게 노출되지 않도록 합니다.',ai:'연계 데이터와 공개 정책은 미정입니다.'}
+];
+const SIDE=e=>e.k&&e.k!=='back'&&e.k!=='auto';
+Object.values(FL).forEach(Fl=>{
+ if(Fl.ia){Fl.N.forEach(m=>{m.w=155;m.h=m.t==='dec'?70:44});Fl.B=Object.fromEntries(Fl.N.map(m=>[m.id,m]));return;}
+ const dx=[...new Set(Fl.N.filter(m=>m.t==='dec'&&m.y!==AY&&Fl.E.some(e=>e.f===m.id&&e.b&&(e.s||'r>l').startsWith('r'))).map(m=>m.x))];
+ const sh=x=>x+50*dx.filter(d=>d<x).length;
+ Fl.N.forEach(m=>{m.x=sh(m.x)});
+ Fl.E.forEach(e=>{if(e.via)e.via=e.via.map(v=>[sh(v[0]),v[1]])});
+ const W0=Fl.W;[...Fl.ST,...Object.values(Fl.STv||{}).flat()].forEach(o=>{o.a=sh(o.a);o.b=o.b>=W0?W0+50*dx.length:sh(o.b)});
+ Fl.W+=50*dx.length;
+ Fl.N.forEach(m=>{[m.w,m.h]=SZ[m.t]});
+ Fl.B=Object.fromEntries(Fl.N.map(m=>[m.id,m]));
+ Fl.E.forEach(e=>{if(e.k==='req'){e.s=e.s||'b>t';e.fo??=-22;e.to??=-22}if(e.k==='res'||e.k==='ai'&&!e.s){e.s=e.s||'t>b';e.fo??=22;e.to??=22}});
+ Fl.H=Fl.H||LB+24;
+});
+const KEYS=Object.keys(FL).filter(k=>k!=='ia');
+const S={f:'onboard',v:{},ch:{},focus:null,sel:null,tab:'path'};
+Object.keys(FL).forEach(k=>{S.v[k]=FL[k].vd||'B';S.ch[k]={}});
+const hist=[],T={x:0,y:0,k:1};
+const $=id=>document.getElementById(id);
+const stage=$('stage'),world=$('world'),cv=$('cv'),ibody=$('ibody');
+const F=()=>FL[S.f],V=()=>S.v[S.f],CH=()=>S.ch[S.f];
+const STS=Fl=>(Fl.STv&&Fl.vn&&Fl.STv[S.v[S.f]])||Fl.ST;
+const START=()=>{const s=F().start;return typeof s==='string'?s:s[V()]};
+const nv=m=>!!m&&(!m.v||!F().vn||m.v===V());
+const ev=e=>(!e.v||!F().vn||e.v===V())&&nv(F().B[e.f])&&nv(F().B[e.t]);
+const fc=()=>{const c=S.focus?C.find(x=>x.id===S.focus):null;return c&&c.f===S.f?c:null};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const one=t=>t.replace(/\n/g,' ');
+
+function port(m,s,o){o=o||0;if(s==='l'||s==='r'){const i=m.t==='io'?6:0;return [s==='r'?m.x+m.w/2-i:m.x-m.w/2+i,m.y+o]}
+ if(m.t==='dec'){const r=m.h/2*(1-Math.min(1,Math.abs(o)/(m.w/2)));return [m.x+o,s==='t'?m.y-r:m.y+r]}
+ if(m.t==='doc')return [m.x+o,s==='t'?m.y-28:m.y+28];
+ return s==='t'?[m.x+o,m.y-m.h/2]:[m.x+o,m.y+m.h/2]}
+function route(e){
+ if(F().ia){const a=F().B[e.f],b=F().B[e.t];
+ if(e.trunk)return [[a.x,a.y+a.h/2],[a.x,361],[b.x,361],[b.x,b.y-b.h/2]];
+ if(e.rail){const x=a.x-a.w/2-19;return [[a.x-a.w/2,a.y],[x,a.y],[x,b.y],[b.x-b.w/2,b.y]];}
+ }
+ const [fs,ts]=(e.s||'r>l').split('>'),B=F().B,p1=port(B[e.f],fs,e.fo),p2=port(B[e.t],ts,e.to),h=s=>s==='l'||s==='r';
+ if(e.via){const pts=[p1];e.via.forEach(v=>pts.push([...v]));const L=pts[pts.length-1];
+  if(h(ts))L[1]=p2[1];else L[0]=p2[0];const P=pts[1];if(h(fs))P[1]=p1[1];else P[0]=p1[0];pts.push(p2);return pts}
+ if(h(fs)&&h(ts)){if(p1[1]===p2[1])return [p1,p2];const m=(p1[0]+p2[0])/2;return [p1,[m,p1[1]],[m,p2[1]],p2]}
+ if(!h(fs)&&!h(ts)){if(p1[0]===p2[0])return [p1,p2];const m=(p1[1]+p2[1])/2;return [p1,[p1[0],m],[p2[0],m],p2]}
+ return h(fs)?[p1,[p2[0],p1[1]],p2]:[p1,[p1[0],p2[1]],p2];
+}
+function walk(){
+ const Fl=F(),B=Fl.B,ns=new Set(),es=new Set(),seq=[];let cur=START(),g=0,loop=false,stop=null,last=cur;
+ while(cur&&g++<99){ns.add(cur);last=cur;const st={id:cur};seq.push(st);const outs=Fl.E.filter(x=>x.f===cur&&!SIDE(x)&&ev(x));let nx;
+  if(B[cur].t==='dec'){const c=CH()[cur];if(!c){stop=cur;break}nx=outs.find(x=>x.b===c);st.b=c}else nx=outs[0];
+  if(!nx)break;es.add(nx);if(ns.has(nx.t)){loop=true;last=nx.t;seq.push({id:nx.t,back:1});break}cur=nx.t}
+ const side=Fl.E.filter(x=>SIDE(x)&&ev(x));
+ for(let i=0;i<3;i++)side.forEach(x=>{if(ns.has(x.f)&&B[x.t].y===AY)ns.add(x.t);if(ns.has(x.t)&&B[x.f].y===AY)ns.add(x.f)});
+ side.forEach(x=>{if(ns.has(x.f)&&ns.has(x.t))es.add(x)});
+ return {n:ns,e:es,stop,last,loop,seq};
+}
+const tw=s=>[...s].reduce((a,c)=>a+(c.charCodeAt(0)>255?12:7),0);
+function shape(m,x,y,w,h){
+ const x0=x-w/2,y0=y-h/2,x1=x+w/2,y1=y+h/2;
+ switch(m){
+  case 'dec':return `<polygon class="bx" points="${x},${y0} ${x1},${y} ${x},${y1} ${x0},${y}"/>`;
+  case 'term':return `<rect class="bx" x="${x0}" y="${y0}" width="${w}" height="${h}" rx="${h/2}"/>`;
+  case 'io':return `<polygon class="bx" points="${x0+12},${y0} ${x1},${y0} ${x1-12},${y1} ${x0},${y1}"/>`;
+  case 'doc':return `<path class="bx" d="M${x0} ${y-24}H${x1}V${y1-12}C${x1-w*.28} ${y1-26} ${x0+w*.3} ${y1+4} ${x0} ${y1-10}Z"/>`;
+  case 'ai':case 'sys':return `<rect class="bx" x="${x0}" y="${y0}" width="${w}" height="${h}" rx="4"/><text class="tg" x="${x0+10}" y="${y0+15}">${m==='ai'?'AI':'시스템'}</text>`;
+  case 'db':{const r=w/2;return `<path class="bx" d="M${x0} ${y0+9}a${r} 9 0 0 0 ${w} 0v${h-18}a${r} 9 0 0 1 -${w} 0z"/><ellipse class="bx" cx="${x}" cy="${y0+9}" rx="${r}" ry="9"/>`}
+  default:return `<rect class="bx" x="${x0}" y="${y0}" width="${w}" height="${h}" rx="4"/>`;
+ }
+}
+function label(m){
+ const L=m.l.split('\n');
+ if(m.t==='dec'){const y0=m.y-(L.length-1)*8+4;return L.map((l,i)=>`<text class="l" x="${m.x}" y="${y0+i*16}" text-anchor="middle">${l}</text>`).join('')}
+ const dy=m.t==='ai'||m.t==='sys'?8:m.t==='doc'?-4:m.t==='db'?6:0;
+ return m.s?`<text class="l" x="${m.x}" y="${m.y-3+dy}" text-anchor="middle">${m.l}</text><text class="s" x="${m.x}" y="${m.y+14+dy}" text-anchor="middle">${m.s}</text>`:`<text class="l" x="${m.x}" y="${m.y+5+dy}" text-anchor="middle">${m.l}</text>`;
+}
+const KIND=m=>m.t==='gap'?'설계서에 없음':m.prop?'디벨롭 제안':m.ex?'예외 · 안내':({term:'시작 / 끝',proc:'처리',io:'입력 / 선택',doc:'결과 화면',dec:'판단',ai:'AI',sys:'시스템',db:'저장소'})[m.t];
+let NE={},EE=[],CE=[],BE=[],prevOn=new Set();
+
+function build(){
+ const Fl=F(),W=Fl.W;let s='';
+ if(!Fl.ia){s+=`<rect class="lane2" x="0" y="${LM}" width="${W}" height="${LB-LM}"/><line class="ln" x1="0" x2="${W}" y1="${LM}" y2="${LM}"/>`;
+ s+=`<text class="lnt" x="20" y="${LT+30}">${Fl.L[0]}</text><text class="lns" x="20" y="${LT+48}">${Fl.L[1]}</text>`;
+ s+=`<text class="lnt" x="20" y="${LM+30}">ARC.</text><text class="lns" x="20" y="${LM+48}">시스템 · AI</text>`;
+ }
+ STS(Fl).forEach((st,i)=>{s+=`<line class="stl" data-st="${i}" x1="${st.a+6}" x2="${st.b-6}" y1="34" y2="34"/><text class="stt" data-st="${i}" x="${st.a+6}" y="58">${st.l}</text>`});
+ s+=`<rect id="frame" rx="10" opacity="0"/><text id="frameT" opacity="0"></text>`;
+ EE=[];const vis=Fl.E.filter(ev);
+ vis.forEach((e,i)=>{const k=e.k||'flow',pts=route(e);EE.push({e,i,k});
+  s+=`<polyline class="e ${k}" data-e="${i}" points="${pts.join(' ')}" marker-end="${Fl.ia?'none':'url(#m-'+k+')'}"/>`;
+  if(e.l){let best=null;for(let j=0;j<pts.length-1;j++){const a=pts[j],b=pts[j+1],len=Math.abs(b[1]-a[1]);if(a[0]===b[0]&&(!best||len>best.len))best={x:a[0],y:(a[1]+b[1])/2,len}}
+   const r=k!=='req';
+   if(best&&best.len>40)s+=`<text class="el ${k}" data-el="${i}" x="${best.x+(r?6:-6)}" y="${best.y+(r?16:-6)}" text-anchor="${r?'start':'end'}">${e.l}</text>`;
+   else{let hb=null;for(let j=0;j<pts.length-1;j++){const a=pts[j],b=pts[j+1],len=Math.abs(b[0]-a[0]);if(a[1]===b[1]&&(!hb||len>hb.len))hb={x:(a[0]+b[0])/2,y:a[1],len}}
+    if(hb)s+=`<text class="el ${k}" data-el="${i}" x="${hb.x}" y="${hb.y-7}" text-anchor="middle">${e.l}</text>`}}
+ });
+ Fl.N.filter(nv).forEach(m=>{const cls=m.t+(m.menu?' iamenu':'')+(m.prop?' prop':'')+(m.ex?' ex':'');
+  const ot=m.out?`<text class="out" x="${m.x-m.w/2}" y="${m.y-m.h/2-8}">Output</text>`:'';
+  s+=`<g class="n ${cls}" data-n="${m.id}" tabindex="0" role="button" aria-label="${one(m.l)}">${shape(m.t,m.x,m.y,m.w,m.h)}${label(m)}${ot}</g>`});
+ vis.filter(e=>e.b).forEach(e=>{const pts=route(e),[a,b]=pts,dx=Math.sign(b[0]-a[0]),dy=Math.sign(b[1]-a[1]);
+  const len=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]),w=e.b.length<=1?22:Math.max(22,tw(e.b)+14),he=dx?w/2:11,last=pts.length===2;
+  let cx,cy;if(e.branchEnd){cx=pts[pts.length-1][0]-w/2-10;cy=pts[pts.length-1][1]-16}else if(2*he+6<=len-(last?14:4)){cx=a[0]+dx*(he+6);cy=a[1]+dy*(he+6)}else if(dx){cx=a[0]+dx*(w/2+2);cy=a[1]-40}else{cx=a[0]+w/2+10;cy=(a[1]+b[1])/2}
+  s+=`<g class="ch" data-d="${e.f}" data-b="${e.b}" tabindex="0" role="button" aria-label="${one(Fl.B[e.f].l)} ${e.b}"><rect class="hit" x="${cx-w/2-10}" y="${cy-20}" width="${w+20}" height="40"/><rect class="c" x="${cx-w/2}" y="${cy-10}" width="${w}" height="20" rx="10"/><text x="${cx}" y="${cy+4}" text-anchor="middle">${e.b}</text></g>`});
+ C.filter(c=>c.f===S.f).forEach(c=>{const m=c.a.map(i=>Fl.B[i]).find(nv);if(!m)return;const bx=m.t==='dec'?m.x-32:m.x+m.w/2-2,by=m.t==='dec'?m.y-m.h/2+10:m.y-m.h/2;
+  s+=`<g class="bd${c.src==='u'?' u':''}" data-g="${c.id}" tabindex="0" role="button" aria-label="개선 포인트 ${c.id}. ${c.t}"><circle class="hit" cx="${bx}" cy="${by}" r="18"/><circle class="b" cx="${bx}" cy="${by}" r="9.5"/><text x="${bx}" y="${by+3.5}" text-anchor="middle">${c.id}</text></g>`});
+ world.innerHTML=s;
+ NE={};world.querySelectorAll('[data-n]').forEach(el=>NE[el.dataset.n]=el);
+ const pl=world.querySelectorAll('[data-e]'),lb={};world.querySelectorAll('[data-el]').forEach(el=>lb[el.dataset.el]=el);
+ EE.forEach((o,j)=>{o.el=pl[j];o.lb=lb[o.i]});
+ CE=[...world.querySelectorAll('.ch')];BE=[...world.querySelectorAll('.bd')];prevOn=new Set();
+ chrome();
+}
+function chrome(){
+ const Fl=F();
+ $('nav').style.display=Fl.ia?'none':'';
+ $('navlabel').style.display=Fl.ia?'none':'';
+ [...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode==='ia')===!!Fl.ia));
+ $('nav').innerHTML=KEYS.map(k=>{const f=FL[k],cnt=f.N.filter(m=>m.y!==AY&&(!m.v||!f.vn||m.v===S.v[k])).length;return `<button data-flow="${k}" aria-current="${S.f===k}">${f.name}<span>${cnt}단계</span></button>`}).join('');
+ $('ttl').textContent=Fl.name;$('sub').textContent=Fl.PH[0].l;
+ const seg=$('seg'),bd=$('bdesc');
+ if(Fl.vn){seg.hidden=false;  [...seg.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V()));
+  const ab=Fl.AB&&Fl.AB[V()];bd.innerHTML=ab?`<dt>${ab.t}</dt>`+ab.ls.map(l=>`<dd>${l[0]?l[0]+' · ':''}${l[1]}</dd>`).join(''):''}
+ else{seg.style.display='none';bd.innerHTML=Fl.ia?'<dt>정보구조도 1차</dt><dd>5개 주요 메뉴와 17개 하위 기능을 반영했습니다. 항목을 선택하면 설명을 확인할 수 있습니다.</dd>':'<dt>정보구조도 1차</dt><dd>첨부 정보구조도의 메뉴를 기준으로 구성했습니다. 점선 도형은 추가 설계 제안입니다.</dd>'}
+}
+
+function update(anim){
+ const Fl=F(),B=Fl.B;
+ if(Fl.ia){
+  Object.entries(NE).forEach(([id,el])=>{el.classList.add('on');el.classList.toggle('sel',S.sel===id)});
+  EE.forEach(o=>o.el.classList.add('on'));
+  $('bback').disabled=!hist.length;
+  document.querySelector('[data-act="def"]').disabled=true;
+  [...$('itabs').children].forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===S.tab);b.style.display=b.dataset.tab==='imp'?'none':''});
+  if(S.tab==='leg'){ibody.innerHTML='<p class="sh">정보구조도 표기</p><div class="card"><h3>메뉴 구조</h3><p>둥근 도형 · 서비스 실행</p><p>마름모 · 회원 여부</p><p>파란색 배경 · 주요 메뉴</p><p>사각형 · 하위 기능 또는 화면</p><p>실선 · 구조 연결</p></div>';return {last:'start',n:new Set(),seq:[]};}
+  const m=B[S.sel];
+  ibody.innerHTML='<p class="st">정보구조도 · <em>5개 주요 메뉴</em> · 하위 기능 17개</p>'+(m?nodeCard(m):'<p class="st">항목을 선택하면 설명과 관련 사용자 플로우를 확인할 수 있습니다.</p>')+'<p class="sh">주요 메뉴 및 하위 기능</p>'+MENUS.map(menu=>'<div class="ip" style="margin-bottom:8px"><button data-pick="'+menu.id+'" style="display:block"><b>'+menu.l+'</b><small>'+menu.items.map(x=>x[1]).join(' · ')+'</small></button></div>').join('');
+  return {last:S.sel||'start',n:new Set(),seq:[]};
+ }
+ document.querySelector('[data-act="def"]').disabled=false;
+ [...$('itabs').children].forEach(b=>b.style.display='');
+ const P=walk(),fin=fc();
+ const litN=id=>fin?fin.n.includes(id):P.n.has(id);
+ Object.entries(NE).forEach(([id,el])=>{const l=litN(id);el.classList.toggle('off',!l);el.classList.toggle('on',l);el.classList.toggle('cur',!fin&&P.stop===id);el.classList.toggle('sel',S.sel===id)});
+ const on=new Set();
+ EE.forEach(o=>{const lit=fin?(fin.n.includes(o.e.f)&&fin.n.includes(o.e.t)):P.e.has(o.e);o.el.classList.toggle('off',!lit);o.el.classList.toggle('on',lit);if(o.lb)o.lb.classList.toggle('off',!lit);if(lit)on.add(o.el);
+  if(lit&&anim&&!RM&&!prevOn.has(o.el)&&o.el.getTotalLength&&(o.k==='flow'||o.k==='back')){const L=o.el.getTotalLength();
+   o.el.animate([{strokeDasharray:`${L} ${L}`,strokeDashoffset:L},{strokeDasharray:`${L} ${L}`,strokeDashoffset:0}],{duration:Math.min(800,260+L*.7),easing:'cubic-bezier(.4,0,.2,1)'})}});
+ prevOn=on;
+ CE.forEach(el=>{const d=el.dataset.d,b=el.dataset.b,c=CH()[d];el.classList.toggle('on',c===b);el.classList.toggle('cur',!fin&&P.stop===d);el.classList.toggle('off',fin?!fin.n.includes(d):!P.n.has(d));el.setAttribute('aria-pressed',c===b)});
+ BE.forEach(el=>el.classList.toggle('on',S.focus===+el.dataset.g));
+ const fr=$('frame'),ft=$('frameT');
+ if(fin){const vn=fin.n.map(i=>B[i]).filter(nv),top=vn.filter(m=>m.y!==AY),all=top.length?top:vn;
+  const x0=Math.min(...all.map(m=>m.x-m.w/2))-20,x1=Math.max(...all.map(m=>m.x+m.w/2))+20,y0=Math.min(...all.map(m=>m.y-m.h/2))-40,y1=Math.max(...all.map(m=>m.y+m.h/2))+20;
+  fr.setAttribute('x',x0);fr.setAttribute('y',y0);fr.setAttribute('width',x1-x0);fr.setAttribute('height',y1-y0);fr.setAttribute('opacity',1);
+  ft.setAttribute('x',x0+12);ft.setAttribute('y',y0+20);ft.textContent=`개선 ${fin.id} · ${fin.t}`;ft.setAttribute('opacity',1)}
+ else{fr.setAttribute('opacity',0);ft.setAttribute('opacity',0)}
+ const ax=fin?null:B[P.stop||P.last].x,ai=fin?-1:STS(Fl).findIndex(st=>ax>=st.a&&ax<st.b);
+ world.querySelectorAll('[data-st]').forEach(el=>el.classList.toggle('on',+el.dataset.st===ai));
+ $('bback').disabled=!hist.length;
+ panel(P);
+ return P;
+}
+function panel(P){
+ const Fl=F(),B=Fl.B;
+ [...$('itabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+ let h='';
+ if(S.tab==='path'){
+  const u=[...P.n].filter(id=>B[id].y!==AY).length,a=[...P.n].filter(id=>B[id].y===AY).length;
+  h+=P.stop?`<p class="st go">다음 갈림길 <em>${one(B[P.stop].l)}</em><br>선택지를 눌러 경로를 이어가세요.</p>`
+   :P.loop?`<p class="st"><em>${one(B[P.last].l)}</em>(으)로 되돌아가는 경로입니다. 뒤로를 눌러 다른 선택을 해보세요.</p>`
+   :`<p class="st">경로 완료 · 사용자 단계 <em>${u}</em> · 시스템 <em>${a}</em></p>`;
+  if(S.sel&&B[S.sel])h+=nodeCard(B[S.sel]);
+  h+=`<p class="sh">현재 경로</p><ol class="path">`+P.seq.map((x,i)=>{const m=B[x.id];return `<li class="${m.t==='dec'?'d':''}${x.id===P.stop||(!P.stop&&i===P.seq.length-1)?' now':''}${S.sel===x.id?' sel':''}"><button data-pick="${x.id}">${x.back?'↩ ':''}${one(m.l)}${x.b?`<span>${x.b}</span>`:''}</button></li>`}).join('')+`</ol>`;
+ }else if(S.tab==='imp'){
+  const grp=(src,t)=>`<p class="sh">${t}</p><div class="ilist">`+C.filter(c=>c.src===src).map(c=>{const on=S.focus===c.id;
+   return `<div class="ip${src==='u'?' u':''}${on?' on':''}"><button data-pg="${c.id}" aria-expanded="${on}"><i>${c.id}</i><span><b>${c.t}</b><small>${FL[c.f].name} · ${c.sc}</small></span></button>`+(on?`<dl><dt>${src==='u'?'문제':'이전'}</dt><dd>${c.b}</dd><dt>정리</dt><dd><ul>${c.c.map(x=>`<li>${x}</li>`).join('')}</ul></dd><dt>이유</dt><dd>${c.r}</dd><dt>시스템</dt><dd>${c.ai}</dd></dl>`:'')+`</div>`}).join('')+`</div>`;
+  h+=grp('s','상세 정의가 필요한 항목')+grp('u','디벨롭 제안');
+ }else{
+  const I=(svg,t,d)=>`<div><svg viewBox="-32 -20 64 40">${svg}</svg><span><b>${t}</b><small>${d}</small></span></div>`;
+  const box=(t,cls)=>`<g class="n ${cls||t} on" style="pointer-events:none">${shape(t,0,0,{dec:46,db:34}[t]||56,{dec:32,db:36}[t]||28)}</g>`;
+  h+=`<p class="sh">도형</p><div class="lg">`+[
+   [box('term'),'시작 / 끝','플로우의 시작과 끝'],[box('proc'),'처리','사용자가 하는 행동이나 보는 화면'],[box('io'),'입력 / 선택','사용자가 입력하거나 고르는 화면'],
+   [box('dec'),'판단','조건에 따라 갈라지는 지점'],[box('doc'),'결과 화면','완료·안내처럼 결과로 남는 화면'],[box('ai','ai'),'AI · 시스템','아래 칸에서 처리되는 단계'],
+   [box('db'),'저장소','정보가 보관되는 곳'],[box('proc','proc prop'),'디벨롭 제안','설계서에 없는 보완안'],[box('gap'),'설계서에 없음','정의되지 않은 구간']].map(x=>I(...x)).join('')+`</div>`;
+  const ln=(k,m)=>`<line class="e ${k} on" x1="-28" y1="0" x2="26" y2="0" marker-end="url(#m-${m||k})"/>`;
+  h+=`<p class="sh">선</p><div class="lg">`+[[ln('flow'),'선택 이동','터치·입력에 따른 화면 이동'],[ln('auto'),'자동 이동','조작 없이 다음 화면으로'],[ln('back'),'되돌아감','앞 단계로 돌아가는 경로'],
+   [ln('req'),'요청','화면이 시스템에 보내는 것'],[ln('res'),'결과','시스템이 화면에 돌려주는 것']].map(x=>I(...x)).join('')+`</div>`;
+  h+=`<p class="sh">표시</p><div class="lg">`+[
+   [`<g class="ch on"><rect class="c" x="-11" y="-10" width="22" height="20" rx="10"/><text x="0" y="4" text-anchor="middle">Y</text></g>`,'선택한 갈림길','파란 테두리는 지금 고를 차례'],
+   [`<g class="bd"><circle class="b" r="9.5"/><text y="3.5" text-anchor="middle">1</text></g>`,'개선 포인트','검은 번호 설계서 비교 · 파란 번호 사용자 경험']].map(x=>I(...x)).join('')+`</div>`;
+  h+=`<p class="note">기준: 첨부 ARC. 정보구조도 1차. 점선 도형은 상세 화면 설계 전의 제안입니다.</p>`;
+ }
+ ibody.innerHTML=h;
+}
+function nodeCard(m){
+ let h=`<div class="card"><button class="x" data-act="close" aria-label="닫기">×</button><div class="k"><span>${KIND(m)}${m.v&&F().vn?' · '+(m.v==='A'?'원본':F().vn.B):''}</span></div><h3>${one(m.l)}</h3><p>${m.d}</p>${m.sc?`<p class="src">${m.sc}</p>`:''}`;
+ if(m.t==='dec'){const bs=F().E.filter(e=>e.f===m.id&&e.b&&ev(e));h+=`<div class="opts">${bs.map(e=>`<button data-pd="${m.id}" data-pb="${e.b}" aria-pressed="${CH()[m.id]===e.b}">${e.b} → ${one(F().B[e.t].l)}</button>`).join('')}</div>`}
+ if(m.go)h+=`<button class="lnk" data-flow="${m.go}"${m.branch?' data-branch="'+m.branch+'"':''}>${FL[m.go].name} 플로우로</button>`;
+ const cc=C.find(x=>x.f===S.f&&x.n.includes(m.id)&&(!x.v||x.v===V()));if(cc)h+=`<button class="lnk" data-pg="${cc.id}">개선 ${cc.id} · ${cc.t}</button>`;
+ return h+`</div>`;
+}
+let camT=0,lastFlow='onboard';
+function apply(anim){const a=!!anim&&!RM;world.classList.toggle('cam',a);world.style.transform=`translate(${T.x}px,${T.y}px) scale(${T.k})`;$('zv').textContent=Math.round(T.k*100)+'%'}
+const vh=()=>stage.clientHeight-16;
+function clampX(){const sw=stage.clientWidth,W=F().W*T.k;if(W+40<sw)return;T.x=Math.min(16,Math.max(sw-W-24,T.x))}
+function startView(anim=true){if(F().ia){fitAll(anim);return;}T.k=Math.max(.38,Math.min(1,vh()/F().H));T.x=12;T.y=(stage.clientHeight-F().H*T.k)/2;if(T.y<4)T.y=4;apply(anim)}
+function fitAll(anim=true){const sw=stage.clientWidth,Fl=F();T.k=Math.min(1,(sw-32)/Fl.W,vh()/Fl.H);T.x=(sw-Fl.W*T.k)/2;T.y=Math.max(4,(stage.clientHeight-Fl.H*T.k)/2);apply(anim)}
+function follow(ids){
+ const B=F().B,ns=ids.map(i=>B[i]).filter(nv);if(!ns.length)return;const sw=stage.clientWidth;
+ const x0=Math.min(...ns.map(m=>m.x-m.w/2))-40,x1=Math.max(...ns.map(m=>m.x+m.w/2))+40,avail=sw-32;
+ const kH=Math.min(1,vh()/F().H);if((x1-x0)*T.k>avail||T.k<kH*.8)T.k=Math.max(.32,Math.min(kH,avail/(x1-x0)));
+ T.x=16+(avail-(x1-x0)*T.k)/2-x0*T.k;clampX();T.y=Math.max(4,(stage.clientHeight-F().H*T.k)/2);apply(true);
+}
+function view(ids){
+ const B=F().B,ns=ids.map(i=>B[i]).filter(nv);if(!ns.length)return;const sw=stage.clientWidth;
+ const x0=Math.min(...ns.map(m=>m.x-m.w/2))-40,x1=Math.max(...ns.map(m=>m.x+m.w/2))+40,avail=sw-40;
+ T.k=Math.max(.3,Math.min(1,avail/(x1-x0),vh()/F().H));T.x=20+(avail-(x1-x0)*T.k)/2-x0*T.k;T.y=Math.max(4,(stage.clientHeight-F().H*T.k)/2);apply(true);
+}
+const snap=()=>hist.push(JSON.stringify({f:S.f,v:S.v,ch:S.ch,focus:S.focus}));
+function choose(d,b){if(CH()[d]===b)return;snap();const before=walk().n;CH()[d]=b;S.focus=null;S.sel=null;S.tab='path';
+ const P=update(true),fresh=[...P.n].filter(i=>!before.has(i)&&F().B[i].y!==AY);follow([d,...fresh,...(P.stop?[P.stop]:[])])}
+function setF(f){if(S.f===f)return;snap();if(f!=='ia')lastFlow=f;S.f=f;S.sel=null;S.focus=null;S.tab='path';build();update(false);startView(false)}
+function setV(v){if(V()===v)return;snap();S.v[S.f]=v;S.focus=null;S.sel=null;build();update(true);startView(true)}
+function focusC(id){id=+id;if(S.focus===id){S.focus=null;update(false);return}snap();const c=C.find(x=>x.id===id);
+ const moved=c.f!==S.f,vch=c.v&&S.v[c.f]!==c.v;S.f=c.f;if(c.v)S.v[c.f]=c.v;if(c.ch)Object.assign(S.ch[c.f],c.ch);S.focus=id;S.sel=null;S.tab='imp';
+ if(moved||vch)build();update(false);view(c.n)}
+function select(id){S.sel=S.sel===id?null:id;S.focus=null;S.tab='path';update(false);if(S.sel&&!F().ia)view([id])}
+function act(a){
+ if(a==='zi'||a==='zo'){const k=Math.min(2,Math.max(.15,T.k*(a==='zi'?1.2:1/1.2))),px=stage.clientWidth/2,py=stage.clientHeight/2;T.x=px-(px-T.x)*k/T.k;T.y=py-(py-T.y)*k/T.k;T.k=k;apply(true)}
+ else if(a==='fit')fitAll();
+ else if(a==='back'){const h=hist.pop();if(!h)return;const o=JSON.parse(h),rb=o.f!==S.f||o.v[o.f]!==S.v[o.f];Object.assign(S,{f:o.f,v:o.v,ch:o.ch,focus:o.focus,sel:null});if(rb)build();const P=update(false);if(F().ia)fitAll();else if(fc())view(fc().n);else follow([P.stop||P.last])}
+ else if(a==='home'){snap();S.ch[S.f]={};S.focus=null;S.sel=null;S.tab='path';update(false);startView(true)}
+ else if(a==='def'){if(F().ia)return;snap();S.ch[S.f]={...F().DEF};S.focus=null;S.sel=null;S.tab='path';update(true);if((stage.clientWidth-32)/F().W<.3)startView(true);else fitAll(true)}
+ else if(a==='close'){S.sel=null;S.focus=null;update(false)}
+}
+function hit(el){
+ const ch=el.closest('[data-d]');if(ch){choose(ch.dataset.d,ch.dataset.b);return}
+ const bd=el.closest('[data-g]');if(bd){focusC(bd.dataset.g);return}
+ const nd=el.closest('[data-n]');if(nd){select(nd.dataset.n);return}
+ if(S.sel||S.focus){S.sel=null;S.focus=null;update(false)}
+}
+let dn=null;
+cv.addEventListener('pointerdown',e=>{if(e.button!==0)return;dn={x:e.clientX,y:e.clientY,tx:T.x,ty:T.y,el:e.target,mv:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(!dn.mv&&Math.hypot(dx,dy)>4){dn.mv=true;cv.classList.add('drag')}if(dn.mv){T.x=dn.tx+dx;T.y=dn.ty+dy;apply(false)}});
+cv.addEventListener('pointerup',()=>{if(!dn)return;const d=dn;dn=null;cv.classList.remove('drag');if(!d.mv)hit(d.el)});
+cv.addEventListener('pointercancel',()=>{dn=null;cv.classList.remove('drag')});
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();
+ if(e.ctrlKey||e.metaKey){const k=Math.min(2,Math.max(.15,T.k*Math.exp(-e.deltaY*.01))),px=e.clientX-r.left,py=e.clientY-r.top;T.x=px-(px-T.x)*k/T.k;T.y=py-(py-T.y)*k/T.k;T.k=k}
+ else{T.x-=e.shiftKey?e.deltaY:e.deltaX;T.y-=e.shiftKey?0:e.deltaY}apply(false)},{passive:false});
+cv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('[data-d],[data-g],[data-n]');if(t){e.preventDefault();hit(t)}}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cv.contains(b))return;
+ if(b.dataset.mode){setF(b.dataset.mode==='ia'?'ia':(S.f==='ia'?lastFlow:S.f));}else if(b.dataset.flow){setF(b.dataset.flow);if(b.dataset.branch)choose('select',b.dataset.branch);}else if(b.dataset.v)setV(b.dataset.v);else if(b.dataset.act)act(b.dataset.act);else if(b.dataset.tab){S.tab=b.dataset.tab;update(false)}
+ else if(b.dataset.pg)focusC(b.dataset.pg);else if(b.dataset.pd)choose(b.dataset.pd,b.dataset.pb);else if(b.dataset.pick)select(b.dataset.pick)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){S.sel=null;S.focus=null;update(false)}});
+new ResizeObserver(()=>{if(!dn)startView(false)}).observe(stage);
+window.__ARC={S,FL,build,update,fitAll,act,setF,setV,startView};
+build();update(false);startView(false);
+}
+</script>
+</body>
+</html>
