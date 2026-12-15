@@ -1,0 +1,70 @@
+/* All portfolio headers use the homepage grid, independently of the page content. */
+body[data-page] header.gnb .wrap.gnb__inner {
+  box-sizing: border-box;
+  width: 100% !important;
+  margin-inline: auto !important;
+  max-width: none !important;
+  padding-inline: clamp(20px, 2.5vw, 48px) !important;
+  position: relative;
+  top: 12px;
+}
+
+.gnb__navwrap.yb-in-gnb .gnb__bot {
+  display: block !important;
+  order: -1;
+}
+.gnb__navwrap.yb-in-gnb .gnb__bot .yb-launch:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (min-width: 981px) {
+  .gnb__navwrap.yb-in-gnb .gnb__bot .yb-tip {
+    left: auto !important;
+    right: calc(100% + 12px) !important;
+  }
+}
+@media (min-width: 1200px) {
+  body[data-page] header.gnb .wrap.gnb__inner {
+    padding-inline: clamp(30px, 2.25vw, 48px) !important;
+    max-width: 1904px !important;
+    top: 7px;
+  }
+  .gnb .gnb__logo { font-size: 17px !important; padding: 9px 18px; }
+  .gnb .gnb__nav { padding: 4px; }
+  .gnb .gnb__links .gnb__dd .gnb__sub a { padding-inline: 16px !important; }
+  .gnb .gnb__links > li > a {
+    font-size: 13.5px !important;
+    height: 39px;
+    padding-inline: 16px !important;
+  }
+  .gnb__navwrap.yb-in-gnb .gnb__bot,
+  .gnb__navwrap.yb-in-gnb .gnb__bot :is(.yb-launch, .yb-egg) {
+    width: 47px !important;
+    height: 47px !important;
+  }
+}
+@media (min-width: 981px) and (max-width: 1080px) {
+  .gnb__navwrap.yb-in-gnb .gnb__bot,
+  .gnb__navwrap.yb-in-gnb .gnb__bot :is(.yb-launch, .yb-egg) {
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+@media (max-width: 1080px) {
+  body.is-menu .gnb__bot .yb-tip { display: none; }
+}
+@media (max-width: 800px) {
+  body[data-page] header.gnb .wrap.gnb__inner { top: 7px; }
+}
+@media (max-width: 360px) {
+  header.gnb .gnb__inner { gap: 8px; }
+  header.gnb .gnb__logo { padding-inline: 12px; }
+}
+
+/* Keep the project chat controls clear of the fixed navigation. */
+@media (min-width: 901px) {
+  body.pv-page.pv-bot .yb .yb-panel {
+    top: calc(var(--gnb-h) + 10px) !important;
+    height: calc(100dvh - var(--gnb-h) - 10px) !important;
+  }
+}

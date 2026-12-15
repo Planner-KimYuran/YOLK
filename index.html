@@ -17,7 +17,6 @@
 <script>try{localStorage.removeItem("yolk-theme");if(localStorage.getItem("yolk-accent")==="on")document.documentElement.setAttribute("data-accent","yolk");}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=73949a7">
 <style>
-body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;padding-inline:clamp(20px,2.5vw,48px)!important;position:relative;top:12px}
 #home.hx{padding-block:calc(var(--gnb-h) + 36px) 42px}
 #home .wrap.hx__inner{position:relative;max-width:none!important;padding-inline:clamp(20px,2.5vw,48px)!important;min-width:0}
 #home .tour-dot{position:absolute;right:12%;top:85px;width:52px;height:52px;display:grid;place-items:center;border:0;background:none;cursor:pointer}
@@ -36,20 +35,15 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
 .featured-work span{font-size:calc(clamp(15px,1.05vw,20px) - 1px);margin-top:6px;color:#666}
 .featured-work .work-summary{display:block;margin-top:12px;max-width:32em;font-size:clamp(14px,.9vw,17px);font-weight:400;line-height:1.6;letter-spacing:-.015em;color:#505050;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .featured-work{margin-top:clamp(38px,7.5vh,81px)}
-@media(max-width:800px){.featured-work a{flex-basis:42%}.featured-work{--gap:14px}#home .tour-dot{top:auto;bottom:calc(100% - 30px);right:18px}body[data-page=home] header.gnb .wrap.gnb__inner{top:7px}}
+@media(max-width:800px){.featured-work a{flex-basis:42%}.featured-work{--gap:14px}#home .tour-dot{top:auto;bottom:calc(100% - 30px);right:18px}}
 @media(max-width:520px){.featured-work a{flex-basis:66%}}
 </style>
 <link rel="stylesheet" href="portfolio-layout.css?v=1">
 <style>
 /* Desktop home, calibrated for a 1920 × 1080 viewport. */
 @media (min-width:1200px){
- body[data-page=home] header.gnb .wrap.gnb__inner,
  #contact .wrap.ft__wrap,
  #home .wrap.hx__inner{padding-inline:clamp(30px,2.25vw,48px)!important;max-width:1904px!important}
- body[data-page=home] header.gnb .wrap.gnb__inner{top:7px}
- .gnb .gnb__logo{font-size:17px!important;padding:9px 18px}
- .gnb .gnb__nav{padding:4px}
- .gnb .gnb__links>li>a{font-size:13.5px!important;height:39px;padding-inline:16px!important}
  #home.hx{padding-block:calc(var(--gnb-h) + 28px) 42px}
  #home .hx__q{font-size:14px!important;line-height:20px}
  #home .hx__title{font-size:36px!important;margin-top:16px}
@@ -63,7 +57,6 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
  .featured-work strong{font-size:clamp(18px,1.25vw,24px);margin-top:17px}
  .featured-work span{font-size:clamp(14px,.89vw,17px)}
  .featured-work .work-summary{font-size:clamp(14px,.81vw,15.5px);margin-top:11px;max-width:27em}
- body[data-page=home] .yb-launch{scale:.91;right:44px;bottom:32px}
 }
 </style>
 <style>
@@ -85,6 +78,7 @@ body[data-page=home] header.gnb .wrap.gnb__inner{max-width:none!important;paddin
  #contact .ft__bar{width:100%;margin-top:clamp(36px,5vh,60px);padding:0}
 }
 </style>
+<link rel="stylesheet" href="portfolio-gnb.css?v=1">
 </head>
 <body data-page="home">
 <div class="loader" id="loader" role="status" aria-label="김유란의 포트폴리오 불러오는 중"><div class="loader__dots"><i></i><i></i><i></i><i></i><i></i></div><p class="loader__t">김유란의 포트폴리오</p></div>
@@ -201,7 +195,7 @@ tourDot.onpointerenter=e=>{if(e.pointerType==='mouse')hold=setTimeout(tour,650)}
 tourDot.onpointerleave=()=>clearTimeout(hold);
 </script>
 
-<script src="yolkbot.js?v=301"></script>
+<script src="yolkbot.js?v=302"></script>
 <script src="visits.js?v=2"></script>
 <script>
 (()=>{

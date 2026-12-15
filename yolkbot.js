@@ -326,14 +326,43 @@
     '</section>';
   document.body.appendChild(root);
 
-  /* 12. 14. — GNB 오른쪽 위 자리(.gnb__bot)가 있으면 실행 버튼을 그 안으로 옮김 */
-  var gnbSlot = document.querySelector('.gnb__bot');
-  /* 12. 14. — 다시 오른쪽 아래(탑 버튼 아래)로 되돌림 */
-  if (gnbSlot) gnbSlot.remove();
-  var launch = document.querySelector('.yb-launch'), panel = root.querySelector('.yb-panel'),
+  var launch = root.querySelector('.yb-launch'), panel = root.querySelector('.yb-panel'),
       log = root.querySelector('.yb-log'), chips = root.querySelector('.yb-chips'),
       form = root.querySelector('.yb-form'), input = root.querySelector('.yb-input');
   var started = false, busy = false;
+  var slot = document.querySelector('header.gnb .gnb__bot');
+  if (slot) {
+    slot.parentElement.classList.add('yb-in-gnb');
+    slot.appendChild(launch);
+  }
+
+  /* 상세 페이지에서는 같은 버튼으로 현재 프로젝트의 설명을 여닫는다. */
+  var projectTrigger = null;
+  function syncLauncher() {
+    var chatOpen = !panel.hidden;
+    var infoOpen = projectTrigger && projectTrigger.getAttribute('aria-expanded') === 'true';
+    var expanded = chatOpen || !!infoOpen;
+    launch.classList.toggle('is-open', expanded);
+    launch.setAttribute('aria-expanded', String(expanded));
+    launch.setAttribute('aria-controls', projectTrigger && !chatOpen ? 'pv-info' : 'yb-panel');
+    launch.setAttribute('aria-label', chatOpen ? '노른자 봇 닫기' :
+      projectTrigger ? (infoOpen ? '프로젝트 설명 닫기' : '노른자 봇 프로젝트 설명 듣기') :
+      '노른자 봇 열기 — 김유란에 대해 물어보기');
+  }
+  var detail = document.getElementById('detail');
+  if (slot && detail) {
+    function connectProject() {
+      projectTrigger = detail.querySelector('.pv-botfab');
+      if (!projectTrigger) return;
+      pending.disconnect();
+      launch.querySelector('.yb-tip').textContent = '프로젝트 설명 듣기';
+      new MutationObserver(syncLauncher).observe(projectTrigger, { attributes: true, attributeFilter: ['aria-expanded'] });
+      syncLauncher();
+    }
+    var pending = new MutationObserver(connectProject);
+    pending.observe(detail, { childList: true, subtree: true });
+    connectProject();
+  }
 
   /* 채팅 창 크기 조절 — 창의 왼쪽 · 위쪽 테두리와 왼쪽 위 모서리에 마우스를 올리면 조절 커서가 뜨고, 끌어서 가로 · 세로를 자유롭게 조절.
      테두리를 두 번 누르면 기본 크기. 크기는 이 브라우저에만 기억 */
@@ -408,11 +437,11 @@
   }
 
   function open() {
-    panel.hidden = false; root.classList.add('is-open'); launch.classList.add('is-open'); launch.setAttribute('aria-expanded', 'true'); dock(true);
+    panel.hidden = false; root.classList.add('is-open'); syncLauncher(); dock(true);
     if (!started) { started = true; addBot(byId.hi.a, function () { showChips(START); }); }
     setTimeout(function () { if (window.matchMedia('(min-width: 641px)').matches) input.focus(); }, 60);
   }
-  function close() { panel.hidden = true; root.classList.remove('is-open'); launch.classList.remove('is-open'); launch.setAttribute('aria-expanded', 'false'); dock(false); launch.focus(); }
+  function close() { panel.hidden = true; root.classList.remove('is-open'); if (projectTrigger) document.body.classList.remove('pv-bot'); syncLauncher(); dock(false); launch.focus(); }
   /* 데스크톱에서는 창이 내용을 덮지 않도록, 페이지를 창 폭만큼 왼쪽으로 비켜 줌 */
   var dro = null;
   function dock(on) {
@@ -426,7 +455,13 @@
   }
   addEventListener('resize', function () { if (!panel.hidden) { var de = document.documentElement; if (innerWidth < 1100) de.classList.remove('yb-docked'); else de.classList.add('yb-docked'); } });
 
-  launch.addEventListener('click', function () { panel.hidden ? open() : close(); });
+  launch.addEventListener('click', function () {
+    var menu = document.querySelector('.gnb__burger[aria-expanded="true"]');
+    if (menu) menu.click();
+    if (!panel.hidden) close();
+    else if (projectTrigger) projectTrigger.click();
+    else open();
+  });
   root.querySelector('.yb-close').addEventListener('click', close);
   root.querySelector('.yb-menu-btn').addEventListener('click', function () { if (!busy) { addUser('질문 목록 보기'); showMenu(); } });
   chips.addEventListener('click', function (e) { var b = e.target.closest('.yb-chip'); if (!b) return; var k = byId[b.dataset.q]; ask(k.label, k); });
