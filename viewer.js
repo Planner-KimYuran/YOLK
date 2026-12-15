@@ -59,6 +59,8 @@
     if (!r || !docs[r[0]] || findPage(r[0], r[1]) < 0) return '';
     return '<button type="button" class="pv-ref" data-rd="' + r[0] + '" data-rp="' + r[1] + '"><span>' + esc(r[2] || docs[r[0]].name) + '</span><em>' + esc(docs[r[0]].name) + ' ' + r[1] + '쪽</em>' + ICON.next + '</button>';
   }
+  /* 노른자 봇이 말풍선으로 프로젝트를 설명하는 오른쪽 패널 */
+  var EGG = '<span class="pv-egg" aria-hidden="true"><i></i><i></i></span>';
   function buildInfo(chips) {
     var I = (window.YOLK_INTRO || {})[id], b = P.brief || {};
     if (!I) I = {
@@ -66,27 +68,29 @@
       flow: P.pao ? [['문제', P.pao[0]], ['접근', P.pao[1]], ['결과', P.pao[2]]] : null,
       secs: [], role: P.role ? [['역할', P.role]] : null, asks: []
     };
-    var h = '<div class="pv-info__in">' +
-      '<header class="pv-info__hd"><div><p class="pv-info__k">' + esc(b.cat || '프로젝트 소개') + '</p><h2>' + esc(b.name || P.cardTitle || P.title) + '</h2></div>' +
-        '<button type="button" class="pv-info__x" data-a="info" aria-label="소개 닫기" title="닫기">' + ICON.close + '</button></header>' +
-      '<div class="pv-info__body">' +
-        '<ul class="pv-info__chips">' + chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
-        (I.lead ? '<p class="pv-info__lead">' + bold(I.lead) + '</p>' : '') +
-        (I.flow ? '<ol class="pv-info__flow">' + I.flow.map(function (f) { return '<li><b>' + esc(f[0]) + '</b><small>' + esc(f[1]) + '</small></li>'; }).join('') + '</ol>' : '');
+    var name = b.name || P.cardTitle || P.title, msgs = [];
+    var say = function (html, cls) { msgs.push('<div class="pv-msg' + (cls ? ' ' + cls : '') + '">' + html + '</div>'); };
+    say('<p>안녕하세요! 노른자 봇이에요.<br><strong>' + esc(name) + '</strong> 프로젝트를 설명 드릴게요.</p>' +
+      '<ul class="pv-info__chips">' + chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>', 'pv-msg--hi');
+    if (I.lead) say('<p>' + bold(I.lead) + '</p>');
+    if (I.flow) say('<p class="pv-msg__h">한눈에 보면 이런 흐름이에요.</p><ol class="pv-info__flow">' + I.flow.map(function (f) { return '<li><b>' + esc(f[0]) + '</b><small>' + esc(f[1]) + '</small></li>'; }).join('') + '</ol>');
     (I.secs || []).forEach(function (c) {
-      h += '<section class="pv-info__sec"><h3>' + esc(c.h) + '</h3>' +
+      say('<p class="pv-msg__h">' + esc(c.h) + '</p>' +
         (c.cmp ? '<div class="pv-info__cmp">' + c.cmp.map(function (x, k) { return '<div class="' + (k ? 'is-after' : '') + '"><span>' + esc(x[0]) + '</span><p>' + esc(x[1]) + '</p></div>'; }).join('') + '</div>' : '') +
         (c.p ? '<p>' + bold(c.p) + '</p>' : '') +
         (c.rows ? '<dl class="pv-info__dl">' + c.rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
-        (c.ref || c.link || c.flow ? '<div class="pv-info__refs">' + refBtn(c.ref) + (c.flow && flows.length ? '<button type="button" class="pv-ref pv-ref--flow" data-a="flow" data-k="0"><span>' + esc(c.flow) + '</span><em>인터랙티브</em>' + ICON.next + '</button>' : '') + (c.link ? '<a class="pv-ref pv-ref--out" href="' + esc(c.link[0]) + '" target="_blank" rel="noopener"><span>' + esc(c.link[1]) + '</span><em>새 창</em>' + ICON.out + '</a>' : '') + '</div>' : '') +
-        '</section>';
+        (c.ref || c.link || c.flow ? '<div class="pv-info__refs">' + refBtn(c.ref) + (c.flow && flows.length ? '<button type="button" class="pv-ref pv-ref--flow" data-a="flow" data-k="0"><span>' + esc(c.flow) + '</span><em>인터랙티브</em>' + ICON.next + '</button>' : '') + (c.link ? '<a class="pv-ref pv-ref--out" href="' + esc(c.link[0]) + '" target="_blank" rel="noopener"><span>' + esc(c.link[1]) + '</span><em>새 창</em>' + ICON.out + '</a>' : '') + '</div>' : ''));
     });
-    if (I.quote) h += '<blockquote class="pv-info__q">' + esc(I.quote) + '</blockquote>';
-    if (I.asks && I.asks.length) h += '<div class="pv-info__asks"><p>노른자 봇에게 물어보기</p>' + I.asks.map(function (q) { return '<button type="button" class="pv-ask" data-yolkbot data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
-    if (I.role) h += '<section class="pv-info__sec"><h3>제가 맡은 일</h3><dl class="pv-info__dl pv-info__dl--role">' + I.role.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl></section>';
-    if (I.result) h += '<div class="pv-info__res"><span>' + esc(I.result[0]) + '</span><p>' + esc(I.result[1]) + '</p></div>';
-    h += '</div><div class="pv-info__bar"><button type="button" class="pv-info__bot" data-yolkbot>노른자 봇에게 물어보기<span aria-hidden="true">→</span></button></div></div>';
-    return h;
+    if (I.quote) say('<blockquote class="pv-info__q">' + esc(I.quote) + '</blockquote>');
+    if (I.role) say('<p class="pv-msg__h">유란이 맡은 일은 이랬어요.</p><dl class="pv-info__dl pv-info__dl--role">' + I.role.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>');
+    if (I.result) say('<div class="pv-info__res"><span>' + esc(I.result[0]) + '</span><p>' + esc(I.result[1]) + '</p></div>');
+    say('<p>' + (I.asks && I.asks.length ? '더 궁금한 게 있으면 눌러 보세요. 제가 이어서 답해 드릴게요.' : '더 궁금한 게 있으면 아래에서 물어봐 주세요!') + '</p>' +
+      (I.asks && I.asks.length ? '<div class="pv-info__asks">' + I.asks.map(function (q) { return '<button type="button" class="pv-ask" data-yolkbot data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' : ''), 'pv-msg--end');
+    return '<div class="pv-info__in pv-chat">' +
+      '<header class="pv-chat__hd">' + EGG + '<div><b>노른자 봇</b><small>프로젝트를 설명 드릴게요!</small></div>' +
+        '<button type="button" class="pv-info__x" data-a="info" aria-label="설명 닫기" title="닫기">' + ICON.close + '</button></header>' +
+      '<div class="pv-info__body pv-chat__log" aria-live="polite">' + msgs.join('') + '<div class="pv-typing" aria-hidden="true">' + EGG + '<span><i></i><i></i><i></i></span></div></div>' +
+      '<div class="pv-info__bar"><button type="button" class="pv-info__bot" data-yolkbot>노른자 봇에게 더 물어보기<span aria-hidden="true">→</span></button></div></div>';
   }
 
   function build() {
@@ -111,7 +115,6 @@
       '<nav class="pv-group" aria-label="새 창으로 보기"><p class="pv-gh">보기</p>' +
         '<a class="pv-link pv-link--pdf" target="_blank" rel="noopener"><span>' + esc(docs[0].name) + ' 원본</span>' + ICON.out + '</a>' +
         links.map(function (l) { return '<a class="pv-link" href="' + esc(l.href) + '" target="_blank" rel="noopener"><span>' + esc(l.name) + '</span>' + ICON.out + '</a>'; }).join('') + '</nav>' +
-      '<button type="button" class="pv-more" data-a="info" aria-controls="pv-info" aria-expanded="false">' + ICON.info + '<span>프로젝트 소개</span></button>' +
       '<nav class="pv-pn" aria-label="이전 · 다음 프로젝트"><a href="project.html?id=' + prevId + '"><small>이전</small><span>' + esc(D.projects[prevId].cardTitle || D.projects[prevId].title) + '</span></a>' +
         '<a href="project.html?id=' + nextId + '"><small>다음</small><span>' + esc(D.projects[nextId].cardTitle || D.projects[nextId].title) + '</span></a></nav>';
 
@@ -142,7 +145,8 @@
           '<div class="pv-grid" hidden><div class="pv-grid__in"></div></div>' +
         '</section>' +
       '</div>' +
-      '<aside class="pv-info" id="pv-info" aria-label="프로젝트 소개" hidden>' + info + '</aside>' +
+      '<aside class="pv-info" id="pv-info" aria-label="노른자 봇의 프로젝트 설명" hidden>' + info + '</aside>' +
+      '<button type="button" class="pv-botfab" data-a="info" aria-controls="pv-info" aria-expanded="false">' + EGG + '<span>프로젝트 설명 듣기</span></button>' +
       (flows.length ? '<div class="pv-flow" role="dialog" aria-modal="true" aria-label="' + esc(flows[0].title) + '" hidden><div class="pv-flow__bar"><p><b>' + esc(flows[0].title) + '</b><small>드래그로 이동 · Ctrl(⌘) + 휠로 확대</small></p>' +
         '<a class="pv-flow__new" href="' + esc(flows[0].src) + '" target="_blank" rel="noopener">새 창에서 보기' + ICON.out + '</a>' +
         '<button type="button" class="pv-flow__x" data-a="flowx" aria-label="플로우 닫기">' + ICON.close + '</button></div><div class="pv-flow__body"></div></div>' : '');
@@ -273,8 +277,31 @@
       info.hidden = !on; pv.classList.toggle('is-info', on);
       pv.querySelectorAll('[aria-controls="pv-info"]').forEach(function (b) { b.setAttribute('aria-expanded', String(on)); b.classList.toggle('is-on', on); });
       if (!on) document.body.classList.remove('pv-bot');
-      try { localStorage.setItem('yolk-pv-info', on ? '1' : '0'); } catch (e) {}
-      if (!quiet) { settle(); if (on) info.querySelector('.pv-info__body').scrollTop = 0; }
+      try { localStorage.setItem('yolk-pv-bot', on ? '1' : '0'); } catch (e) {}
+      if (!quiet) settle();
+      if (on) play();
+    }
+    /* 말풍선을 하나씩 — 처음 열 때만, 로그를 누르면 바로 전부 */
+    var played = false, log = info.querySelector('.pv-chat__log'), typing = info.querySelector('.pv-typing');
+    var reduceM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function showAll() { played = true; log.querySelectorAll('.pv-msg').forEach(function (m) { m.classList.add('is-in'); }); typing.classList.remove('is-on'); }
+    function play() {
+      if (played) return; played = true;
+      var ms = [].slice.call(log.querySelectorAll('.pv-msg')), k = 0, stick = true;
+      if (reduceM) return showAll();
+      log.addEventListener('scroll', function () { stick = log.scrollHeight - log.scrollTop - log.clientHeight < 40; });
+      log.addEventListener('click', function sk(e) { if (e.target.closest('button, a')) return; showAll(); log.removeEventListener('click', sk); });
+      (function next() {
+        if (k >= ms.length || ms[ms.length - 1].classList.contains('is-in')) { typing.classList.remove('is-on'); return; }
+        typing.classList.add('is-on'); log.appendChild(typing); if (stick) log.scrollTop = log.scrollHeight;
+        var len = ms[k].textContent.length;
+        setTimeout(function () {
+          if (ms[k].classList.contains('is-in')) return;
+          typing.classList.remove('is-on'); ms[k].classList.add('is-in'); k++;
+          if (stick && k > 1) ms[k - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          setTimeout(next, 260);
+        }, Math.min(1100, 380 + len * 6));
+      })();
     }
     function askBot(q) {
       var n = 0, t = setInterval(function () {
@@ -284,9 +311,9 @@
       }, 150);
     }
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.yb-close')) document.body.classList.remove('pv-bot'); });
-    var sf = null, si = null; try { sf = localStorage.getItem('yolk-pv-fold'); si = localStorage.getItem('yolk-pv-info'); } catch (e) {}
+    var sf = null, si = null; try { sf = localStorage.getItem('yolk-pv-fold'); si = localStorage.getItem('yolk-pv-bot'); } catch (e) {}
     setFold(sf === '1', true);
-    setInfo(si ? si === '1' && innerWidth >= 1100 : innerWidth >= 1280, true);
+    setInfo(innerWidth >= 1100 && si !== '0', true);
 
     loadDoc(0);
   }

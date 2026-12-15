@@ -4557,3 +4557,73 @@ html.pv-flow-on, html.pv-flow-on body { overflow: hidden; }
   .ax-hero__cta { flex-direction: column; align-items: stretch; }
   .ax-hero__cta .ax-btn { justify-content: center; }
 }
+
+/* =========================================================
+   12. 15. — 상세 오른쪽: 노른자 봇이 말풍선으로 프로젝트 설명
+   ========================================================= */
+.pv-egg { position: relative; flex: none; display: inline-block; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFF3C4 0 12%, #FFC93C 46%, #F2A000 100%); box-shadow: 0 2px 6px rgba(200,130,0,.25); }
+.pv-egg i { position: absolute; top: 40%; width: 3.5px; height: 8px; border-radius: 3px; background: #3A2600; animation: pvBlink 4.2s infinite; }
+.pv-egg i:first-child { left: 35%; } .pv-egg i:last-child { right: 35%; }
+@keyframes pvBlink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.15); } }
+.pv-chat { background: #FAFAF9; }
+.pv-chat__hd { flex: none; display: flex; align-items: center; gap: 12px; padding: 20px 24px 16px; border-bottom: 1px solid #EFEFEE; background: #fff; }
+.pv-chat__hd > div { flex: 1; min-width: 0; }
+.pv-chat__hd b { display: block; font-size: 15px; font-weight: 700; color: #171717; }
+.pv-chat__hd small { display: block; margin-top: 2px; font-size: 12.5px; color: #8A8A8A; }
+.pv-chat__hd .pv-info__x { margin: 0 -8px 0 0; }
+.pv-chat__log { padding: 20px 20px 28px !important; display: flex; flex-direction: column; gap: 10px; }
+.pv-msg { position: relative; margin-left: 44px; padding: 14px 16px; border-radius: 4px 16px 16px 16px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 0 0 1px #EFEFEE; opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .35s ease; display: none; }
+.pv-msg.is-in { display: block; opacity: 1; transform: none; animation: pvMsgIn .38s ease; }
+@keyframes pvMsgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pv-msg--hi::before { content: ""; position: absolute; left: -44px; top: 0; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFF3C4 0 12%, #FFC93C 46%, #F2A000 100%); }
+.pv-msg--hi::after { content: ""; position: absolute; left: -32px; top: 13px; width: 3px; height: 7px; border-radius: 2px; background: #3A2600; box-shadow: 8px 0 0 #3A2600; }
+.pv-msg p { font-size: 14.5px; line-height: 1.7; color: #3F3F3F; word-break: keep-all; }
+.pv-msg p + *, .pv-msg * + p { margin-top: 10px; }
+.pv-msg p strong { font-weight: 650; color: #171717; background: linear-gradient(transparent 62%, #FFE9A6 62%); }
+.pv-msg__h { font-size: 15px !important; font-weight: 700; color: #171717 !important; letter-spacing: -0.02em; }
+.pv-msg .pv-info__chips { margin-top: 12px; }
+.pv-msg .pv-info__flow { margin: 12px 0 0; border: 0; padding: 0; }
+.pv-msg .pv-info__dl > div { grid-template-columns: 96px minmax(0, 1fr); }
+.pv-msg .pv-info__q { margin: 0; }
+.pv-msg .pv-info__res { margin: 0; padding: 0; background: none; }
+.pv-msg .pv-info__asks { margin-top: 12px; }
+.pv-msg .pv-ref { background: #fff; }
+.pv-typing { display: none; align-items: center; gap: 8px; }
+.pv-typing.is-on { display: flex; }
+.pv-typing .pv-egg { width: 34px; height: 34px; }
+.pv-typing > span:not(.pv-egg) { display: inline-flex; gap: 4px; padding: 12px 14px; border-radius: 4px 14px 14px 14px; background: #fff; box-shadow: 0 0 0 1px #EFEFEE; }
+.pv-typing > span:not(.pv-egg) i { width: 6px; height: 6px; border-radius: 50%; background: #C8C8C8; animation: pvDot 1s infinite; }
+.pv-typing > span:not(.pv-egg) i:nth-child(2) { animation-delay: .15s; } .pv-typing > span:not(.pv-egg) i:nth-child(3) { animation-delay: .3s; }
+@keyframes pvDot { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-3px); opacity: 1; } }
+.pv-chat .pv-info__bar { background: #fff; }
+/* 패널을 닫으면 오른쪽 아래 노른자 버튼으로 다시 열기 */
+.pv-botfab { position: fixed; right: 24px; bottom: 24px; z-index: 6; display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px 0 10px; border-radius: 999px; background: #fff; color: #171717; font-size: 14px; font-weight: 600; box-shadow: 0 12px 32px rgba(0,0,0,.14), 0 0 0 1px rgba(0,0,0,.05); transition: transform .15s; }
+.pv-botfab:hover { transform: translateY(-2px); }
+.pv.is-info .pv-botfab { display: none; }
+@media (max-width: 1099px) { .pv-botfab { right: 14px; bottom: 16px; height: 50px; } }
+
+/* 12. 15. — 상세 왼쪽 정보: 잘리지 않는 가벼운 목록형 */
+.pv-side__in { width: 100% !important; box-sizing: border-box; overflow-y: auto !important; scrollbar-width: thin !important; }
+@media (min-width: 901px) { .pv-side__in { padding: 26px 20px 20px 0 !important; gap: 22px !important; } }
+@media (max-width: 900px) { .pv-side__in { padding: 18px 20px 20px !important; gap: 18px !important; } }
+.pv-side__in::-webkit-scrollbar { display: block !important; width: 4px; } .pv-side__in::-webkit-scrollbar-thumb { background: #E2E2E0; border-radius: 4px; }
+.pv-side .pv-title { font-size: 18px !important; line-height: 1.45 !important; }
+.pv-side .pv-chips li { font-size: 12.5px !important; }
+.pv-side .pv-gh { margin-bottom: 2px !important; font-size: 11.5px !important; letter-spacing: .08em; color: #A3A3A3 !important; }
+.pv-side .pv-group { gap: 0 !important; }
+.pv-side .pv-doc, .pv-side .pv-link { min-height: 0 !important; padding: 9px 2px 9px 14px !important; border: 0 !important; border-radius: 0 !important; background: none !important; color: #4A4A4A !important; font-size: 14px !important; font-weight: 500 !important; position: relative; box-shadow: none !important; }
+.pv-side .pv-doc span, .pv-side .pv-link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-side .pv-doc::before { content: ""; position: absolute; left: 0; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #DADAD8; transition: background .15s; }
+.pv-side .pv-doc em { color: #A3A3A3 !important; }
+.pv-side .pv-doc:hover { color: #171717 !important; }
+.pv-side .pv-doc[aria-pressed="true"] { color: #171717 !important; font-weight: 700 !important; }
+.pv-side .pv-doc[aria-pressed="true"]::before { background: #FFC93C; box-shadow: 0 0 0 3px #FFF1C2; }
+.pv-side .pv-link { padding-left: 0 !important; border-bottom: 1px solid #F0F0EE !important; }
+.pv-side .pv-link:first-of-type { border-top: 1px solid #F0F0EE !important; }
+.pv-side .pv-link:hover { color: #171717 !important; } .pv-side .pv-link:hover svg { color: #171717 !important; }
+.pv-side .pv-flowbtn { width: 100%; box-sizing: border-box; }
+.pv-side .pv-pn { padding-top: 14px !important; }
+@media (max-height: 820px) and (min-width: 901px) { .pv-side .pv-chips { margin-top: 8px !important; } .pv-side__in { gap: 16px !important; } .pv-side .pv-doc, .pv-side .pv-link { padding-top: 7px !important; padding-bottom: 7px !important; } }
+/* 봇 입력 중 표시: 노른자 아이콘 안 눈은 점 애니메이션에서 제외 */
+.pv-typing span.pv-egg { padding: 0; box-shadow: 0 2px 6px rgba(200,130,0,.25); border-radius: 50%; background: radial-gradient(circle at 34% 30%, #FFF3C4 0 12%, #FFC93C 46%, #F2A000 100%); }
+.pv-typing span.pv-egg i { width: 3px; height: 7px; border-radius: 2px; background: #3A2600; opacity: 1; animation: none; }
