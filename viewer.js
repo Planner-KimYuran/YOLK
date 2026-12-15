@@ -49,7 +49,7 @@
   var docs = sources.filter(function (d) { return d.pages && d.pages.prefix && d.pages.count; }).map(function (d) {
     var slug = d.pages.prefix.replace(/^img\//, '').replace(/-p-$/, ''), st = d.pages.start || 1, list = [];
     for (var i = st; i < st + d.pages.count; i++) if ((d.pages.skip || []).indexOf(i) < 0) list.push({ big: d.pages.prefix + pad(i) + '.jpg', small: 'img/strip/' + slug + '-' + pad(i) + '.jpg' });
-    return { name: d.label && d.label !== d.type ? d.label : d.type, file: d.file, pages: list };
+    return { name: d.label && d.label !== d.type ? d.label : d.type, file: d.file, downloadName: d.dl, pages: list };
   });
   if (!docs.length) return;
 
@@ -210,7 +210,7 @@
       cur = k; var d = docs[k];
       tot.textContent = two(d.pages.length); track.setAttribute('aria-valuemax', d.pages.length);
       pdf.href = d.file; pdf.querySelector('span').textContent = d.name + ' 원본';
-      var dl = $('.pv-t--dl'); dl.href = d.file; dl.setAttribute('download', (P.cardTitle || P.title).replace(/[\\/:*?"<>|']/g, '').replace(/\s+/g, ' ').trim() + ' - ' + d.name + '.pdf'); dl.title = d.name + ' PDF 내려받기';
+      var dl = $('.pv-t--dl'); dl.href = d.file; dl.setAttribute('download', (id === '03' && d.downloadName) || (P.cardTitle || P.title).replace(/[\\/:*?"<>|']/g, '').replace(/\s+/g, ' ').trim() + ' - ' + d.name + '.pdf'); dl.title = d.name + ' PDF 내려받기';
       pv.querySelectorAll('.pv-doc').forEach(function (t) { t.setAttribute('aria-pressed', String(+t.getAttribute('data-d') === k)); });
       gin.innerHTML = d.pages.map(function (p, j) { return '<button type="button" class="pv-gi" data-k="' + j + '"><img loading="lazy" src="' + p.small + '" alt=""><span>' + (j + 1) + '</span></button>'; }).join('');
       show(0);
@@ -220,7 +220,7 @@
       page = Math.max(0, Math.min(n - 1, k));
       img.onload = function () { if (img.naturalWidth) { ratio = img.naturalWidth / img.naturalHeight; fit(); } };
       img.src = d.pages[page].big;
-      img.alt = (P.cardTitle || P.title) + ' ' + d.name + ' ' + (page + 1) + '쪽';
+      img.alt = (P.cardTitle || P.title) + (id === '03' ? '' : ' ' + d.name) + ' ' + (page + 1) + '쪽';
       cnt.textContent = two(page + 1);
       var r = n > 1 ? page / (n - 1) : 1; fill.style.width = (r * 100) + '%'; knob.style.left = (r * 100) + '%'; track.setAttribute('aria-valuenow', page + 1); track.setAttribute('aria-valuetext', (page + 1) + ' / ' + n + '쪽');
       pv.querySelectorAll('[data-a="prev"]').forEach(function (b) { b.disabled = page === 0; }); pv.querySelectorAll('[data-a="next"]').forEach(function (b) { b.disabled = page === n - 1; });

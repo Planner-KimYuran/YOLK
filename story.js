@@ -621,17 +621,20 @@
     ]
   });
 
-  /* ---------- 03 · 쿠팡 로켓프레시 ---------- */
+  /* ---------- 03 · 쿠팡 로켓프레시 2.1 ---------- */
+  function freshPage(n, cap) {
+    return {src: 'img/cp21-p-' + pad(n) + '.jpg', thumb: 'img/strip/cp21-' + pad(n) + '.jpg', cap: cap};
+  }
   Object.assign(P['03'], {
-    title: '쿠팡 로켓프레시 메인페이지 리뉴얼 기획서',
-    cardTitle: '쿠팡 로켓프레시 메인페이지 리뉴얼 기획서',
+    title: '쿠팡 로켓프레시 웹 메인화면 개선 기획서',
+    cardTitle: '쿠팡 로켓프레시 웹 메인화면 개선 기획서',
     team: '5인 팀 Team 456 (김유란 · 이한별 · 장혜연 · 정서영 · 최준혁)', period: '2025.11 — 12', end: 202512,
     course: '임정민 교수님', deliverable: '기획서 · 화면설계서 (PC · 태블릿 · 모바일)',
     role: '팀장 · 기획 총괄 · 화면설계서 전체 제작 (PC · 태블릿 · 모바일)',
     cardMeta: '2025.11 — 12 · 5인 팀 · 팀장',
     homeInfo: { period: '2025.11 — 12', role: '팀장 · 화면설계서 제작', team: '5인 팀' },
-    cover: pg('cp', 1, '표지'), thumb: pg('cp', 1, '표지'),
-    docs: [doc('기획서', 'coupang-rocketfresh.pdf', 'cp', 71, '김유란_쿠팡_로켓프레시_리뉴얼_기획서.pdf')],
+    cover: freshPage(1, '표지'), thumb: {src: 'img/cp21-p-001.jpg', uni: true},
+    docs: [doc('기획서', 'rocketfresh.html', 'cp21', 71, '김유란_쿠팡 로켓프레시 웹 메인화면 개선 기획서.pdf')],
     question: ['신선식품 서비스인데,', '왜 <em>신선 카테고리가 멀리 있을까?</em>'],
     tagline: '신선 식품도 이젠 쿠팡',
     pao: ['프로모션 중심 구조로 신선식품의 핵심 정보와 장보기 흐름이 드러나지 않음', '사용자 설문 · 자사 / 경쟁사 분석 · 스윗스팟 · SWOT · 포지셔닝 · 벤치마킹', '카테고리 체계 재구성 · 목적 기반 필터 · 퀵서비스 사이드바 · 테마별 추천'],
@@ -648,7 +651,7 @@
       { id: 'bg', name: 'Background', title: 'Background', lead: '로켓프레시 리뉴얼은 왜 필요할까?',
         blocks: [
           { t: 'callout', text: '프로모션 중심 구조로 인해 신선식품 서비스의 핵심 정보와 장보기 흐름이 충분히 드러나지 않으며, 정기 구매 고객의 반복 장보기 흐름, 1인 가구의 즉시 구매 니즈가 충분히 반영되지 않고 있다.' },
-          { t: 'gallery', items: [pg('cp', 3, 'Overview'), pg('cp', 4, 'Background · Project Goal'), pg('cp', 10, '설문 응답 분석'), pg('cp', 12, '설문 — 불편한 점')] }
+          { t: 'gallery', items: [freshPage(3, 'Overview'), freshPage(4, 'Background · Project Goal'), freshPage(10, '설문 응답 분석'), freshPage(12, '설문 — 불편한 점')] }
         ] },
       { id: 'goal', name: 'Project Goal', title: 'Project Goal', lead: '신선함, 신뢰, 편리함을 한눈에',
         blocks: [
@@ -666,10 +669,10 @@
             ['신선 중심이 아닌 카테고리', '신선 부분에 상온이 섞이고, 채소와 우유 · 유제품이 너무 멀리 있음'],
             ['목적 기반 장보기의 낮은 우선순위', '1인가구 · 산지직송 · BEST100 등 즉각적 니즈를 해결하는 기능이 중 · 하단에 위치']
           ] },
-          { t: 'gallery', items: [pg('cp', 16, '자사 분석 — 문제 1~3'), pg('cp', 17, '자사 분석 — 문제 4')] }
+          { t: 'gallery', items: [freshPage(16, '자사 분석 — 문제 1~3'), freshPage(17, '자사 분석 — 문제 4')] }
         ] },
       { id: 'ia', name: 'IA', title: '정보구조도', lead: 'AS-IS와 TO-BE 정보구조도',
-        blocks: [ { t: 'gallery', items: [pg('cp', 31, 'AS-IS — 정보구조도'), pg('cp', 34, 'TO-BE — 정보구조도')] } ] },
+        blocks: [ { t: 'gallery', items: [freshPage(31, 'AS-IS — 정보구조도'), freshPage(34, 'TO-BE — 정보구조도')] } ] },
       { id: 'asis', name: 'AS-IS / TO-BE', title: 'AS-IS → TO-BE', lead: '속성 중심에서 목적 중심으로',
         blocks: [
           { t: 'table', head: ['영역', 'AS-IS', 'TO-BE'], rows: [
@@ -679,10 +682,10 @@
             ['탐색 동선', '무수히 많은 배너', '카테고리 퀵서비스 아이콘 · 장바구니/최근 본 상품/TOP 사이드바'],
             ['테마 추천', '하단에 위치한 추천 테마 배너', '동일 이미지 타일로 통일, \'가성비 vs 프리미엄\' 대비 구성']
           ] },
-          { t: 'gallery', grid: true, items: [pg('cp', 36, '개선안 도출'), pg('cp', 63, '리뉴얼 요약 — 카테고리 · 필터'), pg('cp', 64, '리뉴얼 요약 — 퀵서비스 · 테마'), pg('cp', 67, '모바일 리뉴얼 요약')] }
+          { t: 'gallery', grid: true, items: [freshPage(36, '개선안 도출'), freshPage(63, '리뉴얼 요약 — 카테고리 · 필터'), freshPage(64, '리뉴얼 요약 — 퀵서비스 · 테마'), freshPage(67, '모바일 리뉴얼 요약')] }
         ] },
       { id: 'wire', name: '화면설계서', title: '화면설계서', lead: 'PC · 태블릿 · 모바일 화면설계서 — 전 페이지 직접 제작 (전체는 기획서 보기에서)',
-        blocks: [ { t: 'gallery', grid: true, items: [pg('cp', 46, 'PC 메인'), pg('cp', 52, '태블릿 메인'), pg('cp', 58, '모바일 메인'), pg('cp', 68, '모바일 리뉴얼 요약')] } ] }
+        blocks: [ { t: 'gallery', grid: true, items: [freshPage(46, 'PC 메인'), freshPage(52, '태블릿 메인'), freshPage(58, '모바일 메인'), freshPage(68, '모바일 리뉴얼 요약')] } ] }
     ]
   });
 })();
@@ -852,10 +855,6 @@
 
   /* ---------- 화면설계서 문서 추가 ---------- */
   P['02'].docs.push(doc('화면설계서', '와이어프레임 · 화면 설계', 'arcdot-screen-design.pdf', 'ad', 41, 12, '김유란_ArcDot_화면설계.pdf'));
-  P['03'].docs.push(
-    doc('화면설계서', '화면설계서 PC', 'coupang-screen-spec-pc.pdf', 'cp', 38, 14, '김유란_쿠팡_화면설계서_PC.pdf'),
-    doc('화면설계서', '화면설계서 태블릿', 'coupang-screen-spec-tablet.pdf', 'cp', 52, 6, '김유란_쿠팡_화면설계서_태블릿.pdf'),
-    doc('화면설계서', '화면설계서 모바일', 'coupang-screen-spec-mobile.pdf', 'cp', 58, 5, '김유란_쿠팡_화면설계서_모바일.pdf'));
   P['05'].docs.push(doc('화면설계서', '화면설계서 (모바일)', 'bluedog-screen-spec.pdf', 'bd', 98, 44, '블루독_화면설계서.pdf'));
 
   /* ---------- 07 · 위버스 — 보고서 원문 기준 ---------- */
@@ -1201,7 +1200,7 @@
 /* 카드 썸네일 통일 — 사진 + 차콜 그라데이션 + 흰 제목 (v2: 어두운 부분을 밝혀 사진이 더 보이게 · 상세 커버는 그대로) */
 (function () {
   var P = window.YOLK.projects;
-  ['01', '02', '03', '04', '05', '07', '08', '10'].forEach(function (id) {
+  ['01', '02', '04', '05', '07', '08', '10'].forEach(function (id) {
     if (P[id]) P[id].thumb = { src: 'img/th/' + id + '.jpg?v=2', thumb: 'img/th/' + id + '-t.jpg?v=2', uni: true };
   });
 })();
@@ -1443,7 +1442,7 @@
     '07': ['UX 리서치, 사용성 평가', '기준이 불분명한 카테고리 · 필터를 다시 설계해, 과업 성공률을 55%에서 92%로 높였습니다.', "미디어 탐색 경로 개선 보고서, '위버스'"],
     '02': ['서비스 기획, 데이터 서비스', '유망주가 정보가 없어 그만두지 않도록, 훈련 기록 · AI 코칭 · 스카우팅을 하나로 이었습니다.', "장애인 스포츠 매니지먼트 서비스, 'Arc.Dot'"],
     '05': ['서비스 기획, 지역 특화 서비스', '견사에 머물던 은퇴 경찰견과, 산책 · 교감에 참여하고 싶은 과천 시민을 이었습니다.', "과천 은퇴견 × 시민 상생 플랫폼, '블루독'"],
-    '03': ['UX 개선, 정보구조 설계', '프로모션 중심이던 메인페이지를, 목적 기반 카테고리로 장보기 흐름이 보이게 바꿨습니다.', "메인페이지 리뉴얼 기획서, '쿠팡 로켓프레시'"]
+    '03': ['UX 개선, 정보구조 설계', '장보기 목적에 따라 식재료를 찾을 수 있도록 로켓프레시의 카테고리와 필터를 다시 설계했습니다.', "쿠팡 로켓프레시 웹 메인화면 개선 기획서"]
   };
   var span = function (p) {
     var m = String(p.period || '').match(/^(\d{4})\.(\d{2}(?:\.\d{2})?)\s*[—–-]\s*(?:(\d{4})\.)?(\d{2}(?:\.\d{2})?)$/);
@@ -1584,10 +1583,9 @@
   (B.chapters || []).forEach(function (ch) { if (ch.name === '해결 설계' && ch.scenes.indexOf('flow') < 0) ch.scenes.splice(ch.scenes.indexOf('ia') + 1, 0, 'flow'); });
 })();
 
-/* 12. 15. — 쿠팡 로켓프레시(03) 삭제 · HAELON 기획서(19쪽) 삭제 (새 PDF로 교체 예정) */
+/* 12. 15. — HAELON 기획서(19쪽) 삭제 (새 PDF로 교체 예정) */
 (function () {
   var D = window.YOLK; if (!D) return;
-  delete D.projects['03'];
   var H = D.projects['01'];
   if (H && H.docs) H.docs = H.docs.filter(function (d) { return d.file !== 'haelon-presentation.pdf'; });
   ['curatedOrder', 'mainOrder'].forEach(function (o) { if (D[o]) D[o] = D[o].filter(function (k) { return D.projects[k]; }); });
