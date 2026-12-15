@@ -15,7 +15,8 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var pad = function (n) { return ('00' + n).slice(-3); };
   var ICON = {
-    back: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    panel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M9 4v16"/><path class="panel-dir" d="m14 9 3 3-3 3"/></svg>',
+    back: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     out: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 4 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     down: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     prev: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5 7 10l5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -107,7 +108,7 @@
 
     var side =
       '<div class="pv-top"><a class="pv-back" href="works.html">' + ICON.back + '<span>프로젝트 목록</span></a>' +
-        '<button type="button" class="pv-fold" data-a="fold" aria-expanded="true" aria-label="왼쪽 정보 접기" title="접기">' + ICON.up + '</button></div>' +
+        '<button type="button" class="pv-fold" data-a="fold" aria-expanded="true" aria-label="프로젝트 정보 닫기" aria-controls="pv-side" title="프로젝트 정보 닫기">' + ICON.panel + '</button></div>' +
       '<div class="pv-id"><p class="pv-kicker">' + esc(b.cat || '') + '</p>' +
         '<h1 class="pv-title" id="d-title">' + esc(P.cardTitle || P.title) + '</h1>' +
         '<ul class="pv-chips">' + chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
@@ -125,10 +126,10 @@
     var pv = document.createElement('div');
     pv.className = 'pv';
     pv.innerHTML =
-      '<aside class="pv-side" aria-label="프로젝트 정보와 문서 선택"><div class="pv-side__in">' + side + '</div></aside>' +
-      '<div class="pv-mini" aria-hidden="true"><a class="pv-mini__back" href="works.html" aria-label="프로젝트 목록" tabindex="-1">' + ICON.back + '</a>' +
+      '<aside id="pv-side" class="pv-side" aria-label="프로젝트 정보와 문서 선택"><div class="pv-side__in">' + side + '</div></aside>' +
+      '<div class="pv-mini" aria-hidden="true"><a class="pv-mini__back" href="works.html" aria-label="프로젝트 목록" tabindex="-1">' + ICON.back + '<span>프로젝트 목록</span></a>' +
         '<span class="pv-mini__t">' + esc(P.cardTitle || P.title) + '</span>' +
-        '<button type="button" class="pv-mini__open" data-a="fold" tabindex="-1">펼치기' + ICON.down + '</button></div>' +
+        '<button type="button" class="pv-mini__open" data-a="fold" tabindex="-1" aria-label="프로젝트 정보 열기" aria-controls="pv-side" title="프로젝트 정보 열기">' + ICON.panel + '</button></div>' +
       '<div class="pv-col">' +
         '<section class="pv-main" aria-label="원본 문서">' +
           '<div class="pv-stage" tabindex="0" aria-label="문서 — 좌우 방향키로 넘기기"><figure class="pv-slide"><img alt=""></figure></div>' +
