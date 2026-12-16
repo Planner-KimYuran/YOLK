@@ -51,6 +51,20 @@
     for (var i = st; i < st + d.pages.count; i++) if ((d.pages.skip || []).indexOf(i) < 0) list.push({ big: d.pages.prefix + pad(i) + '.jpg', small: 'img/strip/' + slug + '-' + pad(i) + '.jpg' });
     return { name: d.label && d.label !== d.type ? d.label : d.type, file: d.file, downloadName: d.dl, pages: list };
   });
+  // HAELON has no PDF. Keep the shared viewer and use the existing portfolio images.
+  var gallery = id === '01' && !docs.length;
+  if (gallery) {
+    function album(name, items) {
+      return {name:name, pages:items.map(function (item) {
+        return {big:item[0], small:item[0], caption:item[1]};
+      })};
+    }
+    docs = [
+      album('프로젝트 소개', [['img/th/01.jpg?v=3','HAELON 공항 관제 서비스'],['img/hl-web-exhibition.jpg','졸업 전시 웹사이트']]),
+      album('현장 리서치', [['img/hl-field-1.jpg','인천공항 제2여객터미널 모형'],['img/hl-field-2.jpg','여객기 조종석 현장 조사']]),
+      album('프로토타입', [['img/hl-proto-kiosk.jpg?v=2','가로형 키오스크'],['img/hl-proto-sec.jpg','보안요원용 디바이스']])
+    ];
+  }
   if (!docs.length) return;
 
   /* ---------- 보기 링크: 프로토타입 · 웹 · 영상 · 웹 문서 ---------- */
@@ -142,8 +156,8 @@
       '<div class="pv-id"><p class="pv-kicker">' + esc(b.cat || '') + '</p>' +
         '<h1 class="pv-title" id="d-title">' + esc(P.cardTitle || P.title) + '</h1>' +
         '<ul class="pv-chips">' + chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
-      '<nav class="pv-group" aria-label="문서"><p class="pv-gh">문서</p>' +
-        docs.map(function (d, k) { return '<button type="button" class="pv-doc" data-d="' + k + '" aria-pressed="' + (k === 0) + '"><span>' + esc(d.name) + '</span><em>' + d.pages.length + '쪽</em></button>'; }).join('') + '</nav>' +
+      '<nav class="pv-group" aria-label="문서"><p class="pv-gh">' + (gallery ? '프로젝트 자료' : '문서') + '</p>' +
+        docs.map(function (d, k) { return '<button type="button" class="pv-doc" data-d="' + k + '" aria-pressed="' + (k === 0) + '"><span>' + esc(d.name) + '</span><em>' + d.pages.length + (gallery ? '장' : '쪽') + '</em></button>'; }).join('') + '</nav>' +
       interactivePanel() +
       '<nav class="pv-group" aria-label="새 창으로 보기"><p class="pv-gh">보기</p>' +
         '<a class="pv-link pv-link--pdf" target="_blank" rel="noopener"><span>' + esc(docs[0].name) + ' 원본</span>' + ICON.out + '</a>' +
@@ -209,8 +223,10 @@
     function loadDoc(k) {
       cur = k; var d = docs[k];
       tot.textContent = two(d.pages.length); track.setAttribute('aria-valuemax', d.pages.length);
+      if (!gallery) {
       pdf.href = d.file; pdf.querySelector('span').textContent = d.name + ' 원본';
       var dl = $('.pv-t--dl'); dl.href = d.file; dl.setAttribute('download', (id === '03' && d.downloadName) || (P.cardTitle || P.title).replace(/[\\/:*?"<>|']/g, '').replace(/\s+/g, ' ').trim() + ' - ' + d.name + '.pdf'); dl.title = d.name + ' PDF 내려받기';
+      }
       pv.querySelectorAll('.pv-doc').forEach(function (t) { t.setAttribute('aria-pressed', String(+t.getAttribute('data-d') === k)); });
       gin.innerHTML = d.pages.map(function (p, j) { return '<button type="button" class="pv-gi" data-k="' + j + '"><img loading="lazy" src="' + p.small + '" alt=""><span>' + (j + 1) + '</span></button>'; }).join('');
       show(0);
@@ -221,8 +237,19 @@
       img.onload = function () { if (img.naturalWidth) { ratio = img.naturalWidth / img.naturalHeight; fit(); } };
       img.src = d.pages[page].big;
       img.alt = (P.cardTitle || P.title) + (id === '03' ? '' : ' ' + d.name) + ' ' + (page + 1) + '쪽';
+      if (gallery) {
+        var item = d.pages[page], dl = $('.pv-t--dl');
+        img.alt = item.caption;
+        pdf.href = dl.href = item.big;
+        pdf.querySelector('span').textContent = item.caption + ' 원본';
+        dl.download = 'HAELON_' + item.caption + '.jpg';
+        dl.title = '현재 이미지 내려받기';
+        dl.setAttribute('aria-label', dl.title);
+        stage.setAttribute('aria-label', item.caption + ' — 좌우 방향키로 넘기기');
+        $('.pv-main').setAttribute('aria-label', d.name);
+      }
       cnt.textContent = two(page + 1);
-      var r = n > 1 ? page / (n - 1) : 1; fill.style.width = (r * 100) + '%'; knob.style.left = (r * 100) + '%'; track.setAttribute('aria-valuenow', page + 1); track.setAttribute('aria-valuetext', (page + 1) + ' / ' + n + '쪽');
+      var r = n > 1 ? page / (n - 1) : 1; fill.style.width = (r * 100) + '%'; knob.style.left = (r * 100) + '%'; track.setAttribute('aria-valuenow', page + 1); track.setAttribute('aria-valuetext', (page + 1) + ' / ' + n + (gallery ? '장' : '쪽'));
       pv.querySelectorAll('[data-a="prev"]').forEach(function (b) { b.disabled = page === 0; }); pv.querySelectorAll('[data-a="next"]').forEach(function (b) { b.disabled = page === n - 1; });
       [page - 1, page + 1].forEach(function (j) { if (j >= 0 && j < n) { var im = new Image(); im.src = d.pages[j].big; } });
       gin.querySelectorAll('.pv-gi').forEach(function (g, j) { g.classList.toggle('is-on', j === page); });
