@@ -1601,3 +1601,9 @@
   var i=H.story.findIndex(function(s){return s.id==='solution';}); H.story.splice(i<0?H.story.length:i+1,0,sec);
   (H.chapters||[]).forEach(function(ch){if(ch.name==='해결 설계'&&ch.scenes.indexOf('flow')<0)ch.scenes.push('flow');});
 })();
+
+/* HAELON — 상세 하단 PDF 문서 뷰어 삭제 */
+(function () {
+  var H = window.YOLK && window.YOLK.projects['01']; if (!H) return;
+  H.docs = [];
+})();
