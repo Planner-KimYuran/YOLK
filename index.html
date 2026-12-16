@@ -25,6 +25,11 @@
 .featured-work{--gap:20px;overflow-x:auto;scrollbar-width:none;scroll-behavior:auto;overscroll-behavior-x:contain}
 .featured-track{display:flex;gap:var(--gap);will-change:transform}
 .featured-work::-webkit-scrollbar{display:none}
+@media (any-pointer:fine){
+ .featured-work,.featured-work a{cursor:grab;-webkit-user-select:none;user-select:none}
+ .featured-work.is-dragging,.featured-work.is-dragging *{cursor:grabbing}
+ .featured-work a,.featured-work img{-webkit-user-drag:none}
+}
 .featured-work a{display:block;flex:0 0 calc((100% - 40px)/3);min-width:0;color:#181818;text-decoration:none}
 .featured-work a:focus-visible{outline-offset:-2px}
 .featured-work a div{aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:#eee}
@@ -224,18 +229,65 @@ tourDot.onpointerleave=()=>clearTimeout(hold);
    speed=0;until=performance.now()+2200;
    if(x){const pos=x+row.scrollLeft;track.style.transform='none';x=0;row.scrollLeft=pos}
  }
- row.onpointerdown=()=>{touch=true;manual()};
+ // Keep touch scrolling native. Mouse dragging uses the same loop as autoplay.
+ let drag=null,ignoreClick=false;
+ row.addEventListener('dragstart',e=>e.preventDefault());
+ row.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0||drag)return;
+   ignoreClick=false;
+   if(e.pointerType!=='mouse'){touch=true;manual();return}
+   if(!cycle||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();
+   speed=0;
+   resume();
+   drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,target:e.target};
+   // Capture on the original target to preserve ordinary link clicks.
+   e.target.setPointerCapture(e.pointerId);
+ });
+ row.addEventListener('pointermove',e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   if(!(e.buttons&1)){release(e);return}
+   if(!ignoreClick){
+     if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5)return;
+     ignoreClick=true;
+     if(row.contains(document.activeElement))document.activeElement.blur();
+     row.classList.add('is-dragging');
+   }
+   x+=drag.lastX-e.clientX;
+   drag.lastX=e.clientX;
+   draw();
+ });
+ row.addEventListener('click',e=>{
+   if(ignoreClick&&e.detail>0){
+     e.preventDefault();
+     e.stopPropagation();
+     ignoreClick=false;
+   }
+ },true);
+ function release(e){
+   if(drag){
+     if(e.pointerId!=null&&e.pointerId!==drag.id)return;
+     const {target,id}=drag;
+     drag=null;
+     row.classList.remove('is-dragging');
+     if(target.hasPointerCapture(id))target.releasePointerCapture(id);
+   }else if(!touch)return;
+   touch=false;
+   until=performance.now()+2200;
+ }
+ window.addEventListener('pointerup',release);
+ window.addEventListener('pointercancel',release);
+ window.addEventListener('blur',release);
+ row.addEventListener('lostpointercapture',e=>{if(drag)release(e)});
  row.addEventListener('focusin',manual);
- function release(){if(touch){touch=false;until=performance.now()+2200}}
- window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
- row.addEventListener('wheel',manual,{passive:true});
+ row.addEventListener('wheel',()=>{if(!drag)manual()},{passive:true});
  row.addEventListener('scroll',()=>{if(!x&&row.scrollLeft)until=performance.now()+2200},{passive:true});
  function resume(){
    if(row.scrollLeft){x+=row.scrollLeft;row.scrollLeft=0;draw()}
  }
  function tick(t){
    const dt=Math.max(0,Math.min(50,t-last));last=t;
-   if(cycle&&!touch&&t>until&&!row.matches(':focus-within')&&row.getBoundingClientRect().bottom>0){
+   if(cycle&&!drag&&!touch&&t>until&&!row.matches(':focus-within')&&row.getBoundingClientRect().bottom>0){
      const goal=reduced.matches||over?0:.0145;
      speed+=(goal-speed)*(1-Math.exp(-dt/(goal?330:125)));
      if(speed<.00001)speed=0;
