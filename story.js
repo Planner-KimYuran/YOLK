@@ -1602,8 +1602,12 @@
   (H.chapters||[]).forEach(function(ch){if(ch.name==='해결 설계'&&ch.scenes.indexOf('flow')<0)ch.scenes.push('flow');});
 })();
 
-/* HAELON — 상세 하단 PDF 문서 뷰어 삭제 */
+/* HAELON — PDF 전부 삭제 (문서 뷰어 · 화면설계서 원본 · 발표 슬라이드 · 문서 목록) */
 (function () {
-  var H = window.YOLK && window.YOLK.projects['01']; if (!H) return;
+  var D = window.YOLK; var H = D && D.projects['01']; if (!H) return;
   H.docs = [];
+  var drop = ['spec', 'slides'];
+  H.story = (H.story || []).filter(function (s) { return drop.indexOf(s.id) < 0; });
+  (H.chapters || []).forEach(function (ch) { ch.scenes = ch.scenes.filter(function (x) { return drop.indexOf(x) < 0; }); });
+  if (D.documents) Object.keys(D.documents).forEach(function (t) { D.documents[t] = (D.documents[t] || []).filter(function (it) { return it.id !== '01'; }); });
 })();
